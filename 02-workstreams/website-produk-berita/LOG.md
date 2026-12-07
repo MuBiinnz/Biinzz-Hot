@@ -46,3 +46,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** kontributor dapat keuntungan dari tayangan; uang masuk ke website dulu; akhir bulan dihitung per penulis setelah dipotong bagian website.
 - **Dikerjakan:** keputusan #8 dicatat; draf dokumen desain `hasil/2026-12-07-desain-website.md` ditulis; reviewer (builder check) memeriksa dan mengajukan 6 pertanyaan; 4 diputuskan AI di dokumen (kolam bagi hasil diskalakan porsi tayangan, satu kolam penulis+developer, iklan di artikel/game/developer; GLB & demo web hanya diunggah admin; promo jasa web hanya admin; centang "bersponsor" → antrean persetujuan); 3 pertanyaan untuk user dicatat di §17.
 - **Hasil / status:** W3 berjalan, menunggu jawaban user (anggaran & skala, "produk lain", model 3D beranda) lalu persetujuan dokumen.
+
+### 14:52 — Jawaban anggaran, katalog, 3D → dokumen desain lengkap
+- **Perintah user:** anggaran Rp600 rb/bulan; katalog juga untuk produk lain, katalog berita memakai sampul; model 3D seadanya dulu, nanti otomasi via Blender.
+- **Dikerjakan:** keputusan #9–#11 dicatat; dokumen desain direvisi (§4 batasan anggaran, §6 arsitektur 1 VPS, §9 katalog umum bersampul, §12 3D placeholder, §15 tabel biaya, §17 tidak ada pertanyaan terbuka).
+- **Hasil / status:** dokumen desain siap disetujui user.
