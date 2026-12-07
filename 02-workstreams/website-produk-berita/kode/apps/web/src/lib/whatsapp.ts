@@ -12,13 +12,16 @@ export type DataBriefWa = {
   keinginanDesain: string
 }
 
+// Surrogate tunggal membuat encodeURIComponent melempar URIError.
+const bersihkanSurrogate = (s: string) =>
+  s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
+
 const label = (peta: Record<string, string>, kode: string) => peta[kode] ?? kode
 
 export function buatTautanWhatsApp(nomorAdmin: string, brief: DataBriefWa): string {
+  const titik = Array.from(brief.keinginanDesain)
   const desain =
-    brief.keinginanDesain.length > BATAS_DESAIN
-      ? `${brief.keinginanDesain.slice(0, BATAS_DESAIN)}…`
-      : brief.keinginanDesain
+    titik.length > BATAS_DESAIN ? `${titik.slice(0, BATAS_DESAIN).join('')}…` : brief.keinginanDesain
   const pesan = [
     'Halo, saya ingin konsultasi pembuatan website.',
     `No. brief: #${brief.id}`,
@@ -29,5 +32,5 @@ export function buatTautanWhatsApp(nomorAdmin: string, brief: DataBriefWa): stri
     `Anggaran: ${label(LABEL_ANGGARAN, brief.anggaranKisaran)}`,
     `Keinginan desain: ${desain}`,
   ].join('\n')
-  return `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesan)}`
+  return `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(bersihkanSurrogate(pesan))}`
 }

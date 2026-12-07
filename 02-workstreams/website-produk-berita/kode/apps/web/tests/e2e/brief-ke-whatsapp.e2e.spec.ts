@@ -32,3 +32,22 @@ test('jasa web -> brief -> whatsapp', async ({ page }) => {
   expect(docs[0].nama).toBe('Budi Santoso')
   expect(page.url()).toContain(encodeURIComponent(`#${docs[0].id}`))
 })
+
+test('kegagalan validasi menampilkan pesan dan mempertahankan isian', async ({ page }) => {
+  await page.goto('/jasa-web/brief')
+  await page.getByLabel('Nama', { exact: true }).fill('   ')
+  await page.getByLabel('Nomor WhatsApp').fill('081234567890')
+  await page.getByLabel('Nama usaha').fill('Toko Maju')
+  await page.getByLabel('Jenis website').selectOption('landing-page')
+  await page.getByLabel('Keinginan desain').fill('Warna biru')
+  await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue('', {
+    timeout: 30000,
+  })
+  await page.getByRole('button', { name: 'Kirim brief' }).click()
+
+  await expect(page.locator('p[role="alert"]')).toHaveText('Nama wajib diisi.')
+  await expect(page.getByLabel('Nomor WhatsApp')).toHaveValue('081234567890')
+  await expect(page.getByLabel('Nama usaha')).toHaveValue('Toko Maju')
+  await expect(page.getByLabel('Jenis website')).toHaveValue('landing-page')
+  await expect(page.getByLabel('Keinginan desain')).toHaveValue('Warna biru')
+})

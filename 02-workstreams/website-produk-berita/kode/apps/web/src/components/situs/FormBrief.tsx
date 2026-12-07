@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 import { kirimBrief } from '@/app/(situs)/jasa-web/brief/actions'
 import { LABEL_ANGGARAN, LABEL_JENIS_WEBSITE } from '@/lib/labelBrief'
 import { Turnstile } from './Turnstile'
@@ -10,18 +10,24 @@ type Props = { paket: { id: string; nama: string }[]; paketAwal?: string; siteKe
 const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2'
 
 export function FormBrief({ paket, paketAwal, siteKey }: Props) {
-  const [hasil, aksi, sedangKirim] = useActionState(
+  const [hasil, aksi] = useActionState(
     async (_: { ok: false; pesan: string } | null, fd: FormData) => kirimBrief(fd),
     null,
   )
   // Token Turnstile sekali pakai: remount widget setiap kali kirim gagal.
   const [percobaan, setPercobaan] = useState(0)
+  // onSubmit + transition (bukan <form action>) agar React 19 tidak mengosongkan field saat gagal.
+  const [sedangKirim, mulai] = useTransition()
 
   return (
     <form
-      action={async (fd) => {
-        await aksi(fd)
-        setPercobaan((n) => n + 1)
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fd = new FormData(e.currentTarget)
+        mulai(async () => {
+          await aksi(fd)
+          setPercobaan((n) => n + 1)
+        })
       }}
       className="mt-6 space-y-4"
     >

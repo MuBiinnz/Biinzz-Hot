@@ -53,4 +53,21 @@ describe('buatTautanWhatsApp', () => {
     const text = decodeURIComponent(url.split('?text=')[1])
     expect(text.endsWith(`Keinginan desain: ${'a'.repeat(500)}…`)).toBe(true)
   })
+
+  it('emoji di batas 500 tidak memecah surrogate dan tidak melempar', () => {
+    const desain = 'a'.repeat(499) + '😊' + 'b'
+    let url = ''
+    expect(() => {
+      url = buatTautanWhatsApp('6281234567890', { ...dasar, keinginanDesain: desain })
+    }).not.toThrow()
+    expect(decodeURIComponent(url.split('?text=')[1]).endsWith('😊…')).toBe(true)
+  })
+
+  it('surrogate tunggal di field lain tidak melempar', () => {
+    let url = ''
+    expect(() => {
+      url = buatTautanWhatsApp('6281234567890', { ...dasar, nama: '\uD83D' })
+    }).not.toThrow()
+    expect(decodeURIComponent(url.split('?text=')[1])).toContain('Nama: \uFFFD\n')
+  })
 })
