@@ -11,6 +11,11 @@ import { Media } from './collections/Media'
 import { Kategori } from './collections/Kategori'
 import { Produk } from './collections/Produk/index'
 import { Artikel } from './collections/Artikel/index'
+import { Paket } from './collections/Paket'
+import { Brief } from './collections/Brief'
+import { Faq } from './collections/Faq'
+import { Laporan } from './collections/Laporan'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
 
 const filename = fileURLToPath(import.meta.url)
@@ -19,15 +24,25 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    components: { beforeDashboard: ['@/components/admin/RingkasanDashboard'] },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Kategori, JenisProduk, Produk, Artikel],
+  collections: [Users, Media, Kategori, JenisProduk, Produk, Paket, Artikel, Brief, Faq, Laporan],
   upload: { limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true },
   onInit: async (payload) => {
     await seedJenisProduk(payload)
   },
+  ...(process.env.RESEND_API_KEY
+    ? {
+        email: resendAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || 'noreply@example.com',
+          defaultFromName: 'Biinzz',
+          apiKey: process.env.RESEND_API_KEY,
+        }),
+      }
+    : {}),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

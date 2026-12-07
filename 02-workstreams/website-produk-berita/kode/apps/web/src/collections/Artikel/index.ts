@@ -34,6 +34,7 @@ export const Artikel: CollectionConfig = {
     { name: 'ringkasan', type: 'textarea' },
     { name: 'konten', type: 'richText' },
     { name: 'produkTerkait', type: 'relationship', relationTo: 'produk' },
+    { name: 'paketTerkait', type: 'relationship', relationTo: 'paket' },
     { name: 'kategori', type: 'relationship', relationTo: 'kategori' },
     { name: 'penulis', type: 'relationship', relationTo: 'users', required: true, admin: { position: 'sidebar' } },
     {

@@ -72,7 +72,11 @@ export interface Config {
     kategori: Kategori;
     'jenis-produk': JenisProduk;
     produk: Produk;
+    paket: Paket;
     artikel: Artikel;
+    brief: Brief;
+    faq: Faq;
+    laporan: Laporan;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,7 +89,11 @@ export interface Config {
     kategori: KategoriSelect<false> | KategoriSelect<true>;
     'jenis-produk': JenisProdukSelect<false> | JenisProdukSelect<true>;
     produk: ProdukSelect<false> | ProdukSelect<true>;
+    paket: PaketSelect<false> | PaketSelect<true>;
     artikel: ArtikelSelect<false> | ArtikelSelect<true>;
+    brief: BriefSelect<false> | BriefSelect<true>;
+    faq: FaqSelect<false> | FaqSelect<true>;
+    laporan: LaporanSelect<false> | LaporanSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -279,6 +287,28 @@ export interface Produk {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paket".
+ */
+export interface Paket {
+  id: number;
+  nama: string;
+  /**
+   * Rupiah, bilangan bulat.
+   */
+  hargaMulai: number;
+  fitur?:
+    | {
+        teks: string;
+        id?: string | null;
+      }[]
+    | null;
+  contohHasil?: (number | Produk)[] | null;
+  urutan?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artikel".
  */
 export interface Artikel {
@@ -306,12 +336,55 @@ export interface Artikel {
     [k: string]: unknown;
   } | null;
   produkTerkait?: (number | null) | Produk;
+  paketTerkait?: (number | null) | Paket;
   kategori?: (number | null) | Kategori;
   penulis: number | User;
   jenis: 'biasa' | 'bersponsor' | 'promo-jasa-web' | 'kurasi';
   status: 'draf' | 'terbit' | 'menunggu-persetujuan' | 'diturunkan';
   tanggalTerbit?: string | null;
   sumberUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brief".
+ */
+export interface Brief {
+  id: number;
+  nama: string;
+  kontakWa: string;
+  namaUsaha?: string | null;
+  paket?: (number | null) | Paket;
+  jenisWebsite: 'company-profile' | 'toko-online' | 'landing-page' | 'aplikasi-web' | 'lainnya';
+  keinginanDesain?: string | null;
+  anggaranKisaran?: ('<2jt' | '2-5jt' | '5-10jt' | '>10jt' | 'belum-tahu') | null;
+  status: 'baru' | 'dihubungi' | 'selesai';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq".
+ */
+export interface Faq {
+  id: number;
+  pertanyaan: string;
+  jawaban: string;
+  urutan?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "laporan".
+ */
+export interface Laporan {
+  id: number;
+  jenisTarget: 'artikel' | 'produk';
+  idTarget: string;
+  alasan: string;
+  status: 'baru' | 'ditangani';
   updatedAt: string;
   createdAt: string;
 }
@@ -360,8 +433,24 @@ export interface PayloadLockedDocument {
         value: number | Produk;
       } | null)
     | ({
+        relationTo: 'paket';
+        value: number | Paket;
+      } | null)
+    | ({
         relationTo: 'artikel';
         value: number | Artikel;
+      } | null)
+    | ({
+        relationTo: 'brief';
+        value: number | Brief;
+      } | null)
+    | ({
+        relationTo: 'faq';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'laporan';
+        value: number | Laporan;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -522,6 +611,24 @@ export interface ProdukSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paket_select".
+ */
+export interface PaketSelect<T extends boolean = true> {
+  nama?: T;
+  hargaMulai?: T;
+  fitur?:
+    | T
+    | {
+        teks?: T;
+        id?: T;
+      };
+  contohHasil?: T;
+  urutan?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artikel_select".
  */
 export interface ArtikelSelect<T extends boolean = true> {
@@ -531,12 +638,52 @@ export interface ArtikelSelect<T extends boolean = true> {
   ringkasan?: T;
   konten?: T;
   produkTerkait?: T;
+  paketTerkait?: T;
   kategori?: T;
   penulis?: T;
   jenis?: T;
   status?: T;
   tanggalTerbit?: T;
   sumberUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brief_select".
+ */
+export interface BriefSelect<T extends boolean = true> {
+  nama?: T;
+  kontakWa?: T;
+  namaUsaha?: T;
+  paket?: T;
+  jenisWebsite?: T;
+  keinginanDesain?: T;
+  anggaranKisaran?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq_select".
+ */
+export interface FaqSelect<T extends boolean = true> {
+  pertanyaan?: T;
+  jawaban?: T;
+  urutan?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "laporan_select".
+ */
+export interface LaporanSelect<T extends boolean = true> {
+  jenisTarget?: T;
+  idTarget?: T;
+  alasan?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

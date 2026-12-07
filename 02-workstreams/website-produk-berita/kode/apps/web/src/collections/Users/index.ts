@@ -3,6 +3,7 @@ import { adminAtauPemilik, isAdmin, isKontributorAktif } from '@/access'
 import { fieldSlug } from '@/lib/slug'
 import type { User } from '@/payload-types'
 import {
+  beritahuAdminPendaftar,
   catatPersetujuan,
   dekripsiNomor,
   enkripsiNomor,
@@ -37,7 +38,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeChange: [paksaPendaftaranAman, catatPersetujuan],
-    afterChange: [turunkanKontenAkunBeku],
+    afterChange: [turunkanKontenAkunBeku, beritahuAdminPendaftar],
   },
   fields: [
     { name: 'email', type: 'email', required: true, unique: true, access: { read: pemilikAtauAdmin } },

@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access, FieldAccess } from 'payload'
 import type { User } from '@/payload-types'
 
 export const isAdmin = (user: User | null | undefined): boolean => user?.role === 'admin'
@@ -13,3 +13,7 @@ export const adminAtauPemilik =
     if (isAdmin(user as User)) return true
     return { [field]: { equals: user.id } }
   }
+
+export const hanyaAdmin: Access = ({ req: { user } }) => isAdmin(user as User | null)
+
+export const hanyaAdminField: FieldAccess = ({ req: { user } }) => isAdmin(user as User | null)
