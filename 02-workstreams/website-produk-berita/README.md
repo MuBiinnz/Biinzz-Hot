@@ -1,7 +1,7 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (pilih arsitektur)
+- **Status:** 🔄 Berjalan (dokumen desain)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
@@ -9,8 +9,8 @@
 | Tahap | Nama | Status |
 |-------|------|--------|
 | W1 | Brainstorming kebutuhan & tujuan | ✅ Selesai |
-| W2 | Pilih pendekatan arsitektur | 🔄 Berjalan |
-| W3 | Dokumen desain disetujui | ⏳ Belum |
+| W2 | Pilih pendekatan arsitektur | ✅ Selesai |
+| W3 | Dokumen desain disetujui | 🔄 Berjalan |
 | W4 | Rencana implementasi | ⏳ Belum |
 | W5 | Implementasi | ⏳ Belum |
 
@@ -56,11 +56,20 @@ sebagai alasan pengunjung kembali dan saluran promo.
    Alasan user: nanti bekerja sama dengan banyak pembuat game dan penulis penyuka game, sekaligus mempromosikan game yang bagus.
 
 5. **Kontributor luar mendaftar dan menulis sendiri di website (sistem akun).** Keputusan user: ada sistem "daftar menjadi penulis"; kontributor luar menulis langsung di sana.
-   Usulan AI (disodorkan 14:29, tidak dikoreksi user, dianggap disetujui): pendaftaran disetujui admin dulu; artikel kontributor masuk antrean dan tayang setelah disetujui; tiap kontributor punya halaman profil; pembuat game memakai sistem akun yang sama (peran "developer") untuk mengisi halaman game; sistem akun masuk peluncuran pertama.
-   Alternatif yang ditolak: lewat admin saja (admin jadi penyumbat), langsung tayang tanpa diperiksa (rawan spam).
+   Rincian (dikonfirmasi user 14:39, mengoreksi catatan 14:33):
+   - Pendaftaran penulis/developer masuk sebagai notifikasi di dashboard admin; admin cek, lalu setujui atau tolak. Akun belum disetujui tidak bisa menulis.
+   - **Tulisan TIDAK diperiksa sebelum tayang** (pemeriksaan memakan waktu), kecuali konten yang "betul-betul penting". Kriteria "penting" belum ditentukan.
+   - Tiap kontributor punya halaman profil (nama, foto, daftar tulisan). User menambahkan: **keuntungan dibagi juga ke pihak website**; mekanismenya belum jelas.
+   - Pembuat game punya **halaman developer sendiri** (dibuatkan), berisi profil + daftar game mereka.
+   - Sistem akun ada sejak peluncuran pertama.
+   Alternatif yang ditolak: lewat admin saja (admin jadi penyumbat). Catatan: "langsung tayang tanpa diperiksa" sempat ditolak AI karena rawan spam; user memilih tulisan tetap langsung tayang, tapi spam dicegah lewat persetujuan akun di depan.
 
 6. **Alur pebisnis = opsi B:** tombol "Lihat paket" → halaman paket harga "mulai dari" + contoh hasil kerja → form brief proyek (jenis website & keinginan desain) → hubungi via WhatsApp. Promo diskon di portal berita mengarah ke paket terkait.
    Alternatif yang ditolak: A (hanya WA + form singkat: harga dijelaskan manual satu per satu), C (order & bayar online: jasa web perlu diskusi dulu, menambah urusan pembayaran/refund/pajak).
+
+7. **Arsitektur = gabungan A + B (hybrid).** Keputusan user: gabungkan A dan B, maksimalkan agar berjalan tanpa hambatan.
+   Rancangan AI: Next.js + Payload CMS dalam satu aplikasi (tampilan, panel admin, akun, peran, konten) + layanan Hono di Bun terpisah (pencarian semantik, kurasi berita terjadwal, embedding, data statistik/bagi hasil). Keduanya memakai PostgreSQL yang sama; Payload pemilik tabel konten, Hono pemilik tabel layanannya sendiri dan hanya membaca tabel konten. Hosting: Vercel (Next.js + Payload), Railway/Fly/VPS (Hono-Bun), Neon (Postgres + pgvector), R2 (media & aset 3D), Upstash Redis (cache, rate limit, antrean tugas).
+   Alternatif: A murni (panel admin dibangun dari nol), B murni (Hono/tRPC keluar), C (Hono di Workers + Supabase, panel admin tetap bikin sendiri).
 
 ## Catatan brainstorming (belum diputuskan)
 
@@ -69,4 +78,6 @@ sebagai alasan pengunjung kembali dan saluran promo.
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
 - Info baru dari user: kontributor luar (banyak pembuat game + penulis). Artinya katalog bisa memuat game milik developer lain, bukan hanya game sendiri.
-- W2: pilihan arsitektur disodorkan ke user (A stack persis + admin bikin sendiri, B Next.js + Payload CMS, C Hono di Workers + Supabase); menunggu pilihan.
+- Pertanyaan terbuka: "keuntungan dibagi ke pihak web": keuntungan dari mana, dan siapa membayar siapa?
+- Pertanyaan terbuka: konten apa yang termasuk "betul-betul penting" sehingga tetap diperiksa sebelum tayang? Usulan AI: promo/diskon jasa web dan konten bersponsor/kerja sama.
+- Pertanyaan terbuka: berita kurasi otomatis tetap disetujui dulu, atau ikut langsung tayang?

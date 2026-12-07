@@ -36,3 +36,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** pilih B: lihat paket → form brief proyek (jenis & desain) → hubungi WhatsApp.
 - **Dikerjakan:** keputusan #6 dicatat; 5 usulan sistem kontributor dicatat sebagai disetujui (tidak dikoreksi); W1 ditandai selesai; 3 pilihan arsitektur disodorkan.
 - **Hasil / status:** W2 berjalan, menunggu pilihan arsitektur.
+
+### 14:39 — Koreksi sistem kontributor + arsitektur hybrid A+B
+- **Perintah user:** (1) pendaftaran masuk dashboard, admin cek & setujui; (2) tulisan tidak diperiksa sebelum tayang kecuali yang betul-betul penting; (3) profil kontributor ya, keuntungan dibagi juga ke pihak web; (4) developer punya halaman sendiri; (5) akun sejak peluncuran pertama; arsitektur: gabungkan A dan B.
+- **Dikerjakan:** catatan 14:33 yang menganggap "periksa sebelum tayang" disetujui dikoreksi; keputusan #7 arsitektur hybrid dicatat; W2 selesai, W3 dimulai; 3 pertanyaan terbuka dicatat.
+- **Hasil / status:** menunggu jawaban soal bagi hasil sebelum menulis dokumen desain.
