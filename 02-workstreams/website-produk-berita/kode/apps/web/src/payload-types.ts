@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    kategori: Kategori;
+    'jenis-produk': JenisProduk;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +80,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    kategori: KategoriSelect<false> | KategoriSelect<true>;
+    'jenis-produk': JenisProdukSelect<false> | JenisProdukSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -124,12 +128,16 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   nama: string;
+  /**
+   * Diisi otomatis dari judul/nama bila kosong.
+   */
   slug?: string | null;
   role: 'admin' | 'penulis' | 'developer';
   status: 'menunggu' | 'disetujui' | 'ditolak' | 'dibekukan';
   disetujuiPada?: string | null;
   alasanDaftar?: string | null;
   bio?: string | null;
+  foto?: (number | null) | Media;
   namaStudio?: string | null;
   rekening?: {
     bank?: string | null;
@@ -177,6 +185,34 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kategori".
+ */
+export interface Kategori {
+  id: number;
+  nama: string;
+  /**
+   * Diisi otomatis dari judul/nama bila kosong.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jenis-produk".
+ */
+export interface JenisProduk {
+  id: number;
+  nama: string;
+  /**
+   * Diisi otomatis dari judul/nama bila kosong.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -206,6 +242,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'kategori';
+        value: number | Kategori;
+      } | null)
+    | ({
+        relationTo: 'jenis-produk';
+        value: number | JenisProduk;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -261,6 +305,7 @@ export interface UsersSelect<T extends boolean = true> {
   disetujuiPada?: T;
   alasanDaftar?: T;
   bio?: T;
+  foto?: T;
   namaStudio?: T;
   rekening?:
     | T
@@ -304,6 +349,26 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kategori_select".
+ */
+export interface KategoriSelect<T extends boolean = true> {
+  nama?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jenis-produk_select".
+ */
+export interface JenisProdukSelect<T extends boolean = true> {
+  nama?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

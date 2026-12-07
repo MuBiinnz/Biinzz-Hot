@@ -4,9 +4,12 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users/index'
 import { Media } from './collections/Media'
+import { Kategori } from './collections/Kategori'
+import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +21,11 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Kategori, JenisProduk],
+  upload: { limits: { fileSize: 5 * 1024 * 1024 } },
+  onInit: async (payload) => {
+    await seedJenisProduk(payload)
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -30,5 +37,23 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    ...(process.env.R2_BUCKET
+      ? [
+          s3Storage({
+            collections: { media: true },
+            bucket: process.env.R2_BUCKET,
+            config: {
+              region: 'auto',
+              endpoint: process.env.R2_ENDPOINT,
+              credentials: {
+                accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+                secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+              },
+              forcePathStyle: true,
+            },
+          }),
+        ]
+      : []),
+  ],
 })

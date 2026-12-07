@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 import { adminAtauPemilik, isAdmin, isKontributorAktif } from '@/access'
+import { fieldSlug } from '@/lib/slug'
 import type { User } from '@/payload-types'
 import {
   catatPersetujuan,
@@ -39,7 +40,7 @@ export const Users: CollectionConfig = {
   fields: [
     { name: 'email', type: 'email', required: true, unique: true, access: { read: pemilikAtauAdmin } },
     { name: 'nama', type: 'text', required: true },
-    { name: 'slug', type: 'text', unique: true, index: true },
+    fieldSlug('nama'),
     {
       name: 'role',
       type: 'select',
@@ -68,6 +69,7 @@ export const Users: CollectionConfig = {
     { name: 'disetujuiPada', type: 'date', access: { update: hanyaAdmin } },
     { name: 'alasanDaftar', type: 'textarea', access: { read: pemilikAtauAdmin } },
     { name: 'bio', type: 'textarea' },
+    { name: 'foto', type: 'upload', relationTo: 'media' },
     { name: 'namaStudio', type: 'text', admin: { condition: (data) => data?.role === 'developer' } },
     {
       name: 'rekening',
