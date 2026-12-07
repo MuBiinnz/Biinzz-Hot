@@ -22,7 +22,7 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 | T2 | Hubungkan repo GitHub + aturan mekanisme git (pull → PR → merge → bersih) | ✅ Selesai | 2026-12-07 |
 | T3 | Rancang struktur folder workspace kerja harian | ✅ Selesai | 2026-12-07 |
 | T4 | Otomasi dinamis: template + `scripts/ws.sh` + `INDEX.md` | ✅ Selesai | 2026-12-07 |
-| T5 | Pemakaian hari kerja pertama (data nyata) | ⏳ Belum | |
+| T5 | Pemakaian hari kerja pertama (data nyata) | 🔄 Berjalan | |
 | T6 | Review user & finalisasi → PASS | ⏳ Belum | |
 
 **Progress menuju PASS: 67% (4/6)**
@@ -36,3 +36,4 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 ## Riwayat perubahan master plan
 
 - 2026-12-07: master plan dibuat (T1–T6), T1–T4 selesai dalam satu sesi.
+- 2026-12-07: T5 dimulai, workstream nyata pertama `website-produk-berita`.
