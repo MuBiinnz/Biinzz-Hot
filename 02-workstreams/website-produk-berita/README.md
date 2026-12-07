@@ -71,6 +71,13 @@ sebagai alasan pengunjung kembali dan saluran promo.
    Rancangan AI: Next.js + Payload CMS dalam satu aplikasi (tampilan, panel admin, akun, peran, konten) + layanan Hono di Bun terpisah (pencarian semantik, kurasi berita terjadwal, embedding, data statistik/bagi hasil). Keduanya memakai PostgreSQL yang sama; Payload pemilik tabel konten, Hono pemilik tabel layanannya sendiri dan hanya membaca tabel konten. Hosting: Vercel (Next.js + Payload), Railway/Fly/VPS (Hono-Bun), Neon (Postgres + pgvector), R2 (media & aset 3D), Upstash Redis (cache, rate limit, antrean tugas).
    Alternatif: A murni (panel admin dibangun dari nol), B murni (Hono/tRPC keluar), C (Hono di Workers + Supabase, panel admin tetap bikin sendiri).
 
+8. **Bagi hasil tayangan.** Keputusan user: kontributor mendapat keuntungan dari tayangan kontennya; semua uang masuk ke pihak website dulu; tiap akhir bulan dihitung per kontributor setelah dipotong bagi hasil untuk website (pemeliharaan, dll.).
+   Mekanisme rinci (AI): lihat dokumen desain bagian 11.
+
+## Dokumen desain
+
+- [hasil/2026-12-07-desain-website.md](hasil/2026-12-07-desain-website.md) (draf, menunggu persetujuan user)
+
 ## Catatan brainstorming (belum diputuskan)
 
 - Hono di runtime Bun tidak berjalan di Cloudflare Pages/Workers (runtime-nya berbeda). Pilihannya Hono di Workers, atau Bun di host terpisah.
@@ -78,6 +85,4 @@ sebagai alasan pengunjung kembali dan saluran promo.
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
 - Info baru dari user: kontributor luar (banyak pembuat game + penulis). Artinya katalog bisa memuat game milik developer lain, bukan hanya game sendiri.
-- Pertanyaan terbuka: "keuntungan dibagi ke pihak web": keuntungan dari mana, dan siapa membayar siapa?
-- Pertanyaan terbuka: konten apa yang termasuk "betul-betul penting" sehingga tetap diperiksa sebelum tayang? Usulan AI: promo/diskon jasa web dan konten bersponsor/kerja sama.
-- Pertanyaan terbuka: berita kurasi otomatis tetap disetujui dulu, atau ikut langsung tayang?
+- Dijawab AI di dokumen desain (user boleh koreksi): konten "penting" yang tetap diperiksa = promo/diskon jasa web + konten bersponsor; berita kurasi langsung tayang dari sumber tepercaya.
