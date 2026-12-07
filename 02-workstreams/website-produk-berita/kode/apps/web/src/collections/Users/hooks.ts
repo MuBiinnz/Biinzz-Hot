@@ -1,4 +1,5 @@
-import type { CollectionBeforeChangeHook, FieldHook } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+import type { CollectionBeforeChangeHook, FieldHook, PayloadRequest } from 'payload'
 import { isAdmin } from '@/access'
 import { dekripsi, enkripsi } from '@/lib/enkripsi'
 import type { User } from '@/payload-types'
@@ -6,19 +7,33 @@ import type { User } from '@/payload-types'
 // Hanya kode server yang bisa mengisi `context`; REST/GraphQL tidak bisa.
 export const KONTEKS_PERCAYA = 'percayaiPengisianUser'
 
+const KUNCI_ADMIN_PERTAMA = 7_301_001
+
+// Kunci advisory tingkat transaksi: dua pendaftaran anonim serentak diserialkan,
+// sehingga hanya satu yang melihat DB kosong. Gagal tertutup bila tanpa transaksi.
+async function kunciAdminPertama(req: PayloadRequest): Promise<void> {
+  const db = req.transactionID
+    ? (req.payload.db as unknown as { sessions: Record<string, { db: { execute: (q: unknown) => Promise<unknown> } }> })
+        .sessions[String(req.transactionID)]?.db
+    : undefined
+  if (!db) throw new Error('Pendaftaran admin pertama membutuhkan transaksi database.')
+  await db.execute(sql`select pg_advisory_xact_lock(${KUNCI_ADMIN_PERTAMA})`)
+}
+
 export const paksaPendaftaranAman: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
   if (operation !== 'create') return data
   if (isAdmin(req.user as User | null)) return data
   if (req.context[KONTEKS_PERCAYA]) return data
 
-  if (data.role === 'admin') {
+  if (!req.user) {
+    await kunciAdminPertama(req)
     const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
-    if (totalDocs === 0 && !req.user) {
-      // Alur "buat pengguna pertama" Payload: pengguna pertama menjadi admin.
-      return { ...data, status: 'disetujui' }
+    if (totalDocs === 0) {
+      // Alur "buat pengguna pertama" Payload: pengguna pertama selalu admin.
+      return { ...data, role: 'admin', status: 'disetujui' }
     }
-    throw new Error('Pendaftaran sebagai admin tidak diizinkan.')
   }
+  if (data.role === 'admin') throw new Error('Pendaftaran sebagai admin tidak diizinkan.')
   return { ...data, status: 'menunggu' }
 }
 

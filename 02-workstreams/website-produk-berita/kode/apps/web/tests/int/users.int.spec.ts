@@ -14,6 +14,7 @@ describe('koleksi users', () => {
 
   it('pendaftar anonim selalu berstatus menunggu', async () => {
     const payload = await getTestPayload()
+    await buatUser(payload, { role: 'admin' })
     const user = await payload.create({
       collection: 'users',
       data: { ...dataDasar(), role: 'penulis', status: 'disetujui' },
@@ -150,5 +151,42 @@ describe('koleksi users', () => {
     const res = await payload.find({ collection: 'users', overrideAccess: false })
     expect(res.docs.map((d) => d.id)).toEqual([aktif.id])
     expect(res.docs[0].email).toBeUndefined()
+  })
+
+  it('dua pendaftaran admin anonim serentak di DB kosong menghasilkan satu admin', async () => {
+    const payload = await getTestPayload()
+    const hasil = await Promise.allSettled(
+      Array.from({ length: 2 }, () =>
+        payload.create({
+          collection: 'users',
+          data: { ...dataDasar(), role: 'admin', status: 'menunggu' },
+          overrideAccess: false,
+        }),
+      ),
+    )
+    expect(hasil.filter((h) => h.status === 'fulfilled')).toHaveLength(1)
+    const admin = await payload.find({
+      collection: 'users',
+      where: { role: { equals: 'admin' } },
+      overrideAccess: true,
+    })
+    expect(admin.totalDocs).toBe(1)
+  })
+
+  it('pendaftar pertama anonim selalu menjadi admin disetujui, apa pun role-nya', async () => {
+    const payload = await getTestPayload()
+    const tanpaRole = await payload.create({
+      collection: 'users',
+      data: dataDasar() as never,
+      overrideAccess: false,
+    })
+    expect([tanpaRole.role, tanpaRole.status]).toEqual(['admin', 'disetujui'])
+    await bersihkan(payload)
+    const penulis = await payload.create({
+      collection: 'users',
+      data: { ...dataDasar(), role: 'penulis', status: 'menunggu' },
+      overrideAccess: false,
+    })
+    expect([penulis.role, penulis.status]).toEqual(['admin', 'disetujui'])
   })
 })
