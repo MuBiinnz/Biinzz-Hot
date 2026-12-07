@@ -1,7 +1,7 @@
 # Dokumen Desain — Website Produk, Game & Portal Berita
 
 - **Tanggal:** 2026-12-07
-- **Status:** Siap disetujui user (revisi 14:52: anggaran, katalog, 3D)
+- **Status:** Siap disetujui user (revisi 14:56: anggaran naik ke Rp700 rb)
 - **Workstream:** `02-workstreams/website-produk-berita`
 - **Sumber keputusan:** `../README.md` (bagian Keputusan 1–7) dan `../LOG.md`
 
@@ -63,7 +63,7 @@ panggung (profil, halaman developer) dan **bagian pendapatan dari tayangan** tul
 - Hono di Bun **tidak bisa** jalan di Cloudflare Pages/Workers, jadi harus di host terpisah. [AI]
 - Repo publik `MuBiinnz/Biinzz-Hot`: tidak boleh ada rahasia di kode; semua kunci di environment variable. [User, aturan workspace]
 - Bahasa antarmuka: Bahasa Indonesia. [AI]
-- **Anggaran operasional maksimal Rp600.000/bulan** untuk hosting & layanan. [User] Rancangan biaya di §15.
+- **Anggaran operasional maksimal Rp700.000/bulan** untuk hosting & layanan (naik dari Rp600 rb, 14:56). [User] Rancangan biaya di §15.
 - Jumlah pengunjung & kontributor awal belum diketahui; rancangan harus murah di skala kecil dan bisa ditingkatkan tanpa bongkar ulang. [AI]
 
 ## 5. Pendekatan yang dipertimbangkan
@@ -218,18 +218,20 @@ Mekanisme [AI]:
 
 ## 15. Hosting & biaya
 
-Anggaran maksimal Rp600.000/bulan [User]. Vercel Pro + Railway + Upstash (~Rp500–560 ribu) hampir menghabiskan anggaran tanpa sisa untuk kurs dan pertumbuhan, jadi dipilih **satu VPS + layanan gratis**. [AI]
+Anggaran maksimal Rp700.000/bulan [User]. Vercel Pro + Railway + Upstash + API AI (~Rp550–660 ribu) masih menyisakan cadangan sangat tipis untuk kurs dan pertumbuhan, jadi tetap dipilih **satu VPS + layanan gratis**. [AI]
+
+Tambahan anggaran Rp100 rb dipakai untuk [AI]: VPS naik ke 4 vCPU / 8 GB (lingkungan staging bisa berjalan di VPS yang sama tanpa berebut memori) dan kuota kurasi berita naik ke ±30/hari.
 
 | Komponen | Layanan | Perkiraan/bulan |
 |---|---|---|
-| `web` (Next.js + Payload), `svc` (Hono-Bun), Redis, Caddy | 1 VPS 2 vCPU / 4 GB RAM, Docker Compose, lokasi Jakarta atau Singapura | Rp150–250 rb |
+| `web` (Next.js + Payload), `svc` (Hono-Bun), Redis, Caddy | 1 VPS 4 vCPU / 8 GB RAM, Docker Compose, lokasi Jakarta atau Singapura | Rp250–400 rb |
 | PostgreSQL + pgvector | Neon Free (naik ke paket berbayar bila melewati kuota) | Rp0 |
 | Media, GLB, build demo | Cloudflare R2 (gratis 10 GB, tanpa biaya egress) | Rp0 |
 | DNS, CDN, SSL, Turnstile | Cloudflare Free | Rp0 |
 | Email notifikasi | Resend Free (3.000 email/bulan) | Rp0 |
-| Embedding + LLM ringkasan | API berbayar, dibatasi ±20 berita kurasi/hari | Rp50–100 rb |
+| Embedding + LLM ringkasan | API berbayar, dibatasi ±30 berita kurasi/hari | Rp75–125 rb |
 | Domain `.com` | registrar mana pun | ±Rp15 rb |
-| **Total** | | **±Rp215–365 rb** (sisa ±Rp235 rb cadangan) |
+| **Total** | | **±Rp340–540 rb** (sisa minimal ±Rp160 rb cadangan) |
 
 Angka adalah perkiraan; harga dolar mengikuti kurs.
 
@@ -240,7 +242,7 @@ Angka adalah perkiraan; harga dolar mengikuti kurs.
 ## 16. Diserahkan ke builder
 
 - Pilihan penyedia embedding & LLM peringkas (syarat: Bahasa Indonesia, biaya rendah, masuk anggaran §15).
-- Pilihan penyedia VPS (syarat: lokasi Jakarta/Singapura, 2 vCPU / 4 GB, ≤ Rp250 rb).
+- Pilihan penyedia VPS (syarat: lokasi Jakarta/Singapura, 4 vCPU / 8 GB, ≤ Rp400 rb).
 - Desain visual detail, palet, tipografi (mengikuti arah "showcase 3D" yang menarik bagi remaja tapi tetap tepercaya bagi pebisnis).
 - Struktur koleksi Payload yang tepat, nama tabel, indeks.
 - Strategi deteksi bot yang wajar untuk v1.
@@ -248,4 +250,4 @@ Angka adalah perkiraan; harga dolar mengikuti kurs.
 
 ## 17. Masih terbuka (perlu user)
 
-Tidak ada. Builder check (2026-12-07) menghasilkan 6 pertanyaan: 4 diputuskan AI (§8, §9, §11), 3 dijawab user 14:52 (anggaran Rp600 rb → §4/§15; "produk lain" → katalog produk umum bersampul §9; model 3D seadanya → §12).
+Tidak ada. Builder check (2026-12-07) menghasilkan 6 pertanyaan: 4 diputuskan AI (§8, §9, §11), 3 dijawab user 14:52 (anggaran Rp600 rb, dinaikkan ke Rp700 rb pukul 14:56 → §4/§15; "produk lain" → katalog produk umum bersampul §9; model 3D seadanya → §12).
