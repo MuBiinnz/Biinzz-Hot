@@ -1,6 +1,7 @@
 # Rahasia — repo ini publik
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 credentials*.json
@@ -15,3 +16,8 @@ Thumbs.db
 *.bak
 .vscode/
 .idea/
+
+# Build / dependensi
+**/node_modules
+**/.next
+**/.env

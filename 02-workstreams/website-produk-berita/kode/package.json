@@ -1,0 +1,5 @@
+{
+  "name": "biinzz",
+  "private": true,
+  "workspaces": ["apps/*"]
+}
