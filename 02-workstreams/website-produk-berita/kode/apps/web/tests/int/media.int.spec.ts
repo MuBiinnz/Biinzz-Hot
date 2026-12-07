@@ -70,4 +70,63 @@ describe('koleksi media', () => {
     const baca = await payload.findByID({ collection: 'media', id: media.id, overrideAccess: false })
     expect(baca.id).toBe(media.id)
   })
+
+  it('svg berkedok image/png dengan nama a.png ditolak (berdasar isi)', async () => {
+    const payload = await getTestPayload()
+    const penulis = await buatUser(payload, { role: 'penulis' })
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+    await expect(unggah(payload, penulis, svg, 'image/png', 'a.png')).rejects.toThrow()
+    expect((await payload.count({ collection: 'media' })).totalDocs).toBe(0)
+  })
+})
+
+describe('media lewat REST multipart', () => {
+  beforeEach(async () => {
+    await bersihkan(await getTestPayload())
+  })
+
+  const kirim = async (data: Buffer, mimetype: string, name: string) => {
+    const payload = await getTestPayload()
+    const acak = Math.random().toString(36).slice(2, 10)
+    const penulis = await buatUser(payload, { role: 'penulis', email: `${acak}@contoh.test`, password: `Sandi-${acak}-9!` })
+    const { token } = await payload.login({
+      collection: 'users',
+      data: { email: penulis.email, password: `Sandi-${acak}-9!` },
+    })
+    const { REST_POST } = await import('@payloadcms/next/routes')
+    const { default: config } = await import('@/payload.config')
+    const form = new FormData()
+    form.append('_payload', JSON.stringify({ alt: 'uji' }))
+    form.append('file', new Blob([new Uint8Array(data)], { type: mimetype }), name)
+    const res = await REST_POST(config)(
+      new Request('http://localhost/api/media', {
+        method: 'POST',
+        body: form,
+        headers: { Authorization: `JWT ${token}` },
+      }),
+      { params: Promise.resolve({ slug: ['media'] }) },
+    )
+    const tersimpan = (await payload.count({ collection: 'media', overrideAccess: true })).totalDocs
+    return { status: res.status, tersimpan }
+  }
+
+  it('png kecil diterima (kontrol harness)', async () => {
+    const { status, tersimpan } = await kirim(PNG_KECIL, 'image/png', 'ok.png')
+    expect(status).toBe(201)
+    expect(tersimpan).toBe(1)
+  })
+
+  it('png di atas 5 MB ditolak dan tidak tersimpan', async () => {
+    const besar = Buffer.concat([PNG_KECIL, Buffer.alloc(6 * 1024 * 1024)])
+    const { status, tersimpan } = await kirim(besar, 'image/png', 'besar.png')
+    expect(status).toBeGreaterThanOrEqual(400)
+    expect(tersimpan).toBe(0)
+  })
+
+  it('svg ditolak dan tidak tersimpan', async () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+    const { status, tersimpan } = await kirim(svg, 'image/svg+xml', 'x.svg')
+    expect(status).toBeGreaterThanOrEqual(400)
+    expect(tersimpan).toBe(0)
+  })
 })

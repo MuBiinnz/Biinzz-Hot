@@ -22,7 +22,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Kategori, JenisProduk],
-  upload: { limits: { fileSize: 5 * 1024 * 1024 } },
+  upload: { limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true },
   onInit: async (payload) => {
     await seedJenisProduk(payload)
   },
