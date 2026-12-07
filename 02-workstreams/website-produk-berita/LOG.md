@@ -51,3 +51,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** anggaran Rp600 rb/bulan; katalog juga untuk produk lain, katalog berita memakai sampul; model 3D seadanya dulu, nanti otomasi via Blender.
 - **Dikerjakan:** keputusan #9–#11 dicatat; dokumen desain direvisi (§4 batasan anggaran, §6 arsitektur 1 VPS, §9 katalog umum bersampul, §12 3D placeholder, §15 tabel biaya, §17 tidak ada pertanyaan terbuka).
 - **Hasil / status:** dokumen desain siap disetujui user.
+
+### 14:56 — Anggaran naik ke Rp700 rb
+- **Perintah user:** anggaran tambahan, total Rp700 rb/bulan.
+- **Dikerjakan:** desain §4 & §15 diperbarui: tetap 1 VPS (rute Vercel+Railway masih menyisakan cadangan tipis), VPS naik ke 4 vCPU/8 GB, kuota kurasi ±30/hari, total ±Rp340–540 rb; README keputusan #9 diperbarui.
+- **Hasil / status:** dokumen desain menunggu persetujuan user.
