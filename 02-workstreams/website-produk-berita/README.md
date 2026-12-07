@@ -1,7 +1,7 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (dokumen desain)
+- **Status:** 🔄 Berjalan (rencana implementasi)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
@@ -10,8 +10,8 @@
 |-------|------|--------|
 | W1 | Brainstorming kebutuhan & tujuan | ✅ Selesai |
 | W2 | Pilih pendekatan arsitektur | ✅ Selesai |
-| W3 | Dokumen desain disetujui | 🔄 Berjalan |
-| W4 | Rencana implementasi | ⏳ Belum |
+| W3 | Dokumen desain disetujui | ✅ Selesai |
+| W4 | Rencana implementasi | 🔄 Berjalan |
 | W5 | Implementasi | ⏳ Belum |
 
 ## Permintaan awal user (2026-12-07)
@@ -80,7 +80,12 @@ sebagai alasan pengunjung kembali dan saluran promo.
 
 ## Dokumen desain
 
-- [hasil/2026-12-07-desain-website.md](hasil/2026-12-07-desain-website.md) (lengkap, menunggu persetujuan user)
+- [hasil/2026-12-07-desain-website.md](hasil/2026-12-07-desain-website.md) (✅ disetujui user 2026-12-07 14:59)
+
+## Rencana implementasi
+
+- Peta fase F1–F6 + rencana rinci F1: [hasil/2026-12-07-rencana-fase-1-fondasi.md](hasil/2026-12-07-rencana-fase-1-fondasi.md) (menunggu review user & pilihan cara eksekusi)
+- Lokasi kode (keputusan AI): `02-workstreams/website-produk-berita/kode/`, karena user meminta semua kegiatan masuk ke repo ini.
 
 ## Catatan brainstorming (belum diputuskan)
 

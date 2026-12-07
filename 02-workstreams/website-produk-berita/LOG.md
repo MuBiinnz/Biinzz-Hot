@@ -56,3 +56,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** anggaran tambahan, total Rp700 rb/bulan.
 - **Dikerjakan:** desain §4 & §15 diperbarui: tetap 1 VPS (rute Vercel+Railway masih menyisakan cadangan tipis), VPS naik ke 4 vCPU/8 GB, kuota kurasi ±30/hari, total ±Rp340–540 rb; README keputusan #9 diperbarui.
 - **Hasil / status:** dokumen desain menunggu persetujuan user.
+
+### 14:59 — Dokumen desain disetujui; rencana Fase 1 ditulis
+- **Perintah user:** "setuju, lanjutkan".
+- **Dikerjakan:** W3 ditandai selesai; peta fase F1–F6 dan rencana rinci F1 (10 task, TDD, Vitest + Playwright) ditulis di `hasil/2026-12-07-rencana-fase-1-fondasi.md`; self-review terhadap desain (rate limit Redis dipindah ke F3, akses media kontributor diperjelas).
+- **Hasil / status:** W4 berjalan, menunggu user mereview rencana & memilih cara eksekusi.
