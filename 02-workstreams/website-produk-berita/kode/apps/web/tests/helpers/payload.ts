@@ -15,7 +15,8 @@ export async function getTestPayload(): Promise<Payload> {
 }
 
 export async function bersihkan(payload: Payload): Promise<void> {
-  for (const { slug } of payload.config.collections) {
+  // Urutan terbalik: koleksi yang merujuk (mis. artikel -> users/media) dihapus lebih dulu.
+  for (const { slug } of [...payload.config.collections].reverse()) {
     await payload.delete({ collection: slug, where: { id: { exists: true } }, overrideAccess: true })
   }
 }

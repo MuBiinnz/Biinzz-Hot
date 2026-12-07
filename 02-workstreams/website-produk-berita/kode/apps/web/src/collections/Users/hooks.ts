@@ -1,5 +1,5 @@
 import { sql } from '@payloadcms/db-postgres'
-import type { CollectionBeforeChangeHook, FieldHook, PayloadRequest } from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, FieldHook, PayloadRequest } from 'payload'
 import { isAdmin } from '@/access'
 import { dekripsi, enkripsi } from '@/lib/enkripsi'
 import type { User } from '@/payload-types'
@@ -51,3 +51,22 @@ export const enkripsiNomor: FieldHook = ({ value }) =>
 
 export const dekripsiNomor: FieldHook = ({ value }) =>
   typeof value === 'string' && value ? dekripsi(value) : value
+
+// Akun dibekukan: konten terbit/antreannya diturunkan. Konteks percaya melewati aturan hook Artikel.
+export const turunkanKontenAkunBeku: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  if (doc.status !== 'dibekukan' || previousDoc?.status === 'dibekukan') return doc
+  await req.payload.update({
+    collection: 'artikel',
+    where: {
+      and: [
+        { penulis: { equals: doc.id } },
+        { status: { in: ['terbit', 'menunggu-persetujuan'] } },
+      ],
+    },
+    data: { status: 'diturunkan' },
+    overrideAccess: true,
+    context: { [KONTEKS_PERCAYA]: true },
+    req,
+  })
+  return doc
+}

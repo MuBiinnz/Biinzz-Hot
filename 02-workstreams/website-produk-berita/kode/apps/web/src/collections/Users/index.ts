@@ -7,6 +7,7 @@ import {
   dekripsiNomor,
   enkripsiNomor,
   paksaPendaftaranAman,
+  turunkanKontenAkunBeku,
 } from './hooks'
 
 const hanyaAdmin: FieldAccess = ({ req: { user } }) => isAdmin(user as User | null)
@@ -36,6 +37,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeChange: [paksaPendaftaranAman, catatPersetujuan],
+    afterChange: [turunkanKontenAkunBeku],
   },
   fields: [
     { name: 'email', type: 'email', required: true, unique: true, access: { read: pemilikAtauAdmin } },
