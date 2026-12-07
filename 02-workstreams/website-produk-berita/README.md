@@ -74,9 +74,13 @@ sebagai alasan pengunjung kembali dan saluran promo.
 8. **Bagi hasil tayangan.** Keputusan user: kontributor mendapat keuntungan dari tayangan kontennya; semua uang masuk ke pihak website dulu; tiap akhir bulan dihitung per kontributor setelah dipotong bagi hasil untuk website (pemeliharaan, dll.).
    Mekanisme rinci (AI): lihat dokumen desain bagian 11.
 
+9. **Anggaran operasional maksimal Rp600.000/bulan** [User] → hosting diubah dari Vercel + Railway + Upstash menjadi 1 VPS (Docker Compose: Next.js+Payload, Hono-Bun, Redis) + layanan gratis (Neon Free, R2, Cloudflare, Resend), perkiraan Rp215–365 rb/bulan [AI]. Lihat desain §15.
+10. **Katalog produk umum** [User: "bisa yang lain juga"]: produk berjenis game, website/aplikasi, template, dll.; produk dan artikel tampil sebagai kartu bersampul (sampul wajib). Lihat desain §9.
+11. **Model 3D v1 seadanya** [User]: placeholder yang mudah diganti; otomasi pembuatan model 3D lewat Blender menjadi workstream terpisah nanti, setelah user menyiapkan Blender.
+
 ## Dokumen desain
 
-- [hasil/2026-12-07-desain-website.md](hasil/2026-12-07-desain-website.md) (draf, menunggu persetujuan user)
+- [hasil/2026-12-07-desain-website.md](hasil/2026-12-07-desain-website.md) (lengkap, menunggu persetujuan user)
 
 ## Catatan brainstorming (belum diputuskan)
 

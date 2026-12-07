@@ -1,7 +1,7 @@
 # Dokumen Desain — Website Produk, Game & Portal Berita
 
 - **Tanggal:** 2026-12-07
-- **Status:** Draf, menunggu persetujuan user
+- **Status:** Siap disetujui user (revisi 14:52: anggaran, katalog, 3D)
 - **Workstream:** `02-workstreams/website-produk-berita`
 - **Sumber keputusan:** `../README.md` (bagian Keputusan 1–7) dan `../LOG.md`
 
@@ -47,6 +47,7 @@ panggung (profil, halaman developer) dan **bagian pendapatan dari tayangan** tul
 - Pembayaran/order online jasa web (ditolak, keputusan #6). [User]
 - Toko game / penjualan game di website. [AI]
 - Pencairan dana otomatis ke rekening kontributor (v1: transfer manual oleh admin, sistem hanya menghitung). [AI]
+- Otomasi pembuatan model 3D via Blender (workstream terpisah nanti). [User]
 - Aplikasi mobile.
 
 **Anti-tujuan** (gagal walau secara teknis "jalan")
@@ -62,6 +63,8 @@ panggung (profil, halaman developer) dan **bagian pendapatan dari tayangan** tul
 - Hono di Bun **tidak bisa** jalan di Cloudflare Pages/Workers, jadi harus di host terpisah. [AI]
 - Repo publik `MuBiinnz/Biinzz-Hot`: tidak boleh ada rahasia di kode; semua kunci di environment variable. [User, aturan workspace]
 - Bahasa antarmuka: Bahasa Indonesia. [AI]
+- **Anggaran operasional maksimal Rp600.000/bulan** untuk hosting & layanan. [User] Rancangan biaya di §15.
+- Jumlah pengunjung & kontributor awal belum diketahui; rancangan harus murah di skala kecil dan bisa ditingkatkan tanpa bongkar ulang. [AI]
 
 ## 5. Pendekatan yang dipertimbangkan
 
@@ -77,20 +80,24 @@ panggung (profil, halaman developer) dan **bagian pendapatan dari tayangan** tul
 ## 6. Arsitektur
 
 ```text
-┌─ Vercel ─────────────────────────────┐     ┌─ Railway (Bun) ──────────────────┐
-│ Next.js (App Router) + Payload CMS   │     │ Hono                             │
-│ • semua halaman publik + 3D          │────▶│ • /search  (pencarian semantik)  │
-│ • panel admin & dashboard kontributor│ REST│ • /views   (catat tayangan)      │
-│ • akun, peran, konten, upload        │     │ • job: kurasi berita (cron)      │
-│ • hook: konten berubah → antre embed │     │ • job: embedding konten          │
-└──────────────┬───────────────────────┘     │ • job: tutup buku bulanan        │
-               │                             └──────────────┬───────────────────┘
-               └────────── Neon PostgreSQL + pgvector ──────┘
-            Cloudflare R2 (media, GLB, build demo game) · Upstash Redis (cache, rate limit, antrean)
+┌─ VPS (Docker Compose, di belakang Cloudflare) ──────────────────────────────┐
+│┌─ web ────────────────────────────────┐     ┌─ svc (Bun) ──────────────────┐│
+││ Next.js (App Router) + Payload CMS   │     │ Hono                         ││
+││ • semua halaman publik + 3D          │────▶│ • /search (cari semantik)    ││
+││ • panel admin & dashboard kontributor│ REST│ • /views  (catat tayangan)   ││
+││ • akun, peran, konten, upload        │     │ • job: kurasi berita (cron)  ││
+││ • hook: konten berubah → antre embed │     │ • job: embedding konten      ││
+│└──────────────┬───────────────────────┘     │ • job: tutup buku bulanan    ││
+│               │      Redis (cache, rate     └──────────────┬───────────────┘│
+│               │      limit, antrean)                       │                │
+└───────────────┼────────────────────────────────────────────┼────────────────┘
+                └──────── Neon PostgreSQL + pgvector ────────┘
+           Cloudflare: DNS, CDN, Turnstile · R2 (media, GLB, build demo game)
 ```
 
-- **Next.js + Payload** di Vercel: semua halaman, panel admin (`/admin`), dashboard kontributor, akun & peran, CRUD konten, upload ke R2 lewat adapter S3. [AI]
-- **Hono di Bun** di Railway: pencarian semantik, pencatat tayangan, dan job terjadwal (kurasi, embedding, tutup buku bulanan). [AI: Railway dipilih karena mendukung Bun dan cron; Fly/VPS setara]
+- **Next.js + Payload** (kontainer `web` di VPS): semua halaman, panel admin (`/admin`), dashboard kontributor, akun & peran, CRUD konten, upload ke R2 lewat adapter S3. [AI]
+- **Hono di Bun** (kontainer `svc` di VPS yang sama): pencarian semantik, pencatat tayangan, dan job terjadwal (kurasi, embedding, tutup buku bulanan). [AI: satu VPS dipilih karena anggaran, lihat §15]
+- **Redis** berjalan sebagai kontainer di VPS (bukan Upstash), karena pencatat tayangan memakai banyak perintah Redis dan kuota gratis Upstash bisa cepat habis. [AI]
 - **Komunikasi:** Next.js memanggil Hono lewat REST dengan klien bertipe dari Hono RPC. tRPC tidak dipakai, karena Payload sudah punya REST/GraphQL dan Hono RPC sudah memberi keamanan tipe. [AI]
 - **Database:** Neon PostgreSQL + pgvector. Supabase tidak dipakai karena login sudah ditangani Payload. [AI]
 - **Aturan kepemilikan tabel (wajib):**
@@ -130,12 +137,12 @@ Alur pendaftaran [User]:
 |---|---|---|
 | Beranda | Showcase 3D produk (game & jasa web), highlight berita, dua jalur jelas: "Untuk Gamer" & "Untuk Bisnis" | Ke katalog game / Lihat paket |
 | Tentang Kami | Profil studio & jasa | — |
-| Katalog Produk | Daftar game (milik sendiri + developer), produk lain, filter | — |
+| Katalog Produk | Kartu bersampul semua produk: game (milik sendiri + developer) dan produk lain (website/aplikasi, template, dll.), filter per jenis | — |
 | Detail Game | Model/visual 3D, trailer, screenshot, spesifikasi, developer, demo browser (jika ada) | **Main / Download di Play Store** |
 | Halaman Developer | Profil studio developer + daftar gamenya | — |
 | Jasa Web: Paket | Paket harga "mulai dari", portofolio/contoh hasil | **Lihat paket → Isi brief** |
 | Form Brief Proyek | Jenis website, keinginan desain, anggaran kisaran, kontak | Kirim → lanjut WhatsApp |
-| Portal Berita | Daftar artikel, kategori, pencarian semantik | — |
+| Portal Berita | Katalog artikel berupa kartu bersampul, kategori, pencarian semantik | — |
 | Detail Berita | Artikel, penulis, artikel terkait (pgvector), tombol laporkan | CTA kontekstual (game terkait / paket promo) |
 | Profil Penulis | Nama, foto, bio, daftar tulisan | — |
 | Kontak Kami | Form + WhatsApp + info | — |
@@ -147,6 +154,8 @@ Alur pendaftaran [User]:
 Detail alur brief → WhatsApp [User + AI]: brief disimpan di database (admin melihatnya di panel), lalu pengunjung diarahkan ke `wa.me/<nomor>?text=` berisi ringkasan brief + nomor brief, supaya percakapan WhatsApp langsung punya konteks.
 
 Demo game [User]: semua game punya trailer + screenshot + tombol toko. Game yang punya build web (WebGL/HTML5) bisa dimainkan di halaman detail lewat `iframe` ber-sandbox dari domain/subdomain terpisah untuk R2, dimuat **hanya setelah pengunjung menekan "Main demo"**. [AI]
+
+Katalog produk umum [User: "bisa yang lain juga"]: satu koleksi **Produk** dengan field `jenis` (game, website/aplikasi, template, lainnya; daftar jenis dikelola admin). Game punya field tambahan (tautan toko, demo web, developer). Setiap produk dan setiap artikel **wajib punya gambar sampul**, karena katalog produk dan katalog berita sama-sama tampil sebagai kartu bersampul. [AI, tafsiran jawaban user]
 
 Siapa mengunggah apa (v1) [AI]:
 - Developer mengunggah: logo, deskripsi, trailer (tautan YouTube), screenshot (gambar, batas ukuran), tautan toko.
@@ -190,6 +199,7 @@ Mekanisme [AI]:
   1. **Penuh:** WebGPURenderer, model detail, efek.
   2. **Standar:** WebGLRenderer, model LOD rendah.
   3. **Ringan:** gambar/video poster tanpa WebGL (HP spek rendah, `prefers-reduced-motion`, atau Save-Data). [User: keputusan #2]
+- **Model 3D v1 = seadanya** [User]: showcase beranda memakai model sederhana/placeholder (bentuk prosedural atau model bebas lisensi CC0) yang mudah diganti dari panel admin. Otomasi pembuatan model 3D lewat Blender direncanakan sebagai workstream terpisah setelah user menyiapkan Blender. [User]
 - Model GLB dikompres Draco, tekstur KTX2, disajikan dari R2 + CDN; scene 3D dimuat lazy setelah konten utama tampil.
 - Target: LCP < 2,5 dtk di HP kelas menengah 4G; JS awal halaman berita tanpa Three.js. [AI]
 - GSAP/Lenis hanya di halaman showcase; halaman berita & form memakai scroll bawaan. [AI]
@@ -202,25 +212,35 @@ Mekanisme [AI]:
 ## 14. Keamanan
 
 - Autentikasi & sesi lewat Payload; akses per koleksi berdasarkan peran + kepemilikan (penulis hanya bisa mengubah miliknya). [AI]
-- Rate limit (Upstash): login, daftar, form brief, laporkan, endpoint `/views` & `/search`. CAPTCHA ringan (Cloudflare Turnstile) di daftar & brief. [AI]
+- Rate limit (Redis): login, daftar, form brief, laporkan, endpoint `/views` & `/search`. CAPTCHA ringan (Cloudflare Turnstile) di daftar & brief. [AI]
 - Isi rich text dibersihkan (sanitize) sebelum render; upload dibatasi tipe & ukuran; demo game di-iframe sandbox dari origin terpisah. [AI]
 - Hono menerima panggilan dari Next.js dengan kunci layanan; endpoint publik (`/views`, `/search`) dibatasi rate & CORS. [AI]
 
-## 15. Hosting & lingkungan
+## 15. Hosting & biaya
 
-| Komponen | Layanan | Catatan |
+Anggaran maksimal Rp600.000/bulan [User]. Vercel Pro + Railway + Upstash (~Rp500–560 ribu) hampir menghabiskan anggaran tanpa sisa untuk kurs dan pertumbuhan, jadi dipilih **satu VPS + layanan gratis**. [AI]
+
+| Komponen | Layanan | Perkiraan/bulan |
 |---|---|---|
-| Next.js + Payload | Vercel | Preview per PR |
-| Hono-Bun + cron | Railway | [AI] |
-| PostgreSQL + pgvector | Neon | Branch DB untuk preview [AI] |
-| Media, GLB, build demo | Cloudflare R2 + CDN | Subdomain terpisah untuk demo |
-| Cache, rate limit, antrean | Upstash Redis | |
-| Email notifikasi | Resend (atau setara) | [AI] |
-| Embedding & LLM ringkasan | Penyedia API (ditentukan builder) | Biaya berjalan; wajib mendukung Bahasa Indonesia |
+| `web` (Next.js + Payload), `svc` (Hono-Bun), Redis, Caddy | 1 VPS 2 vCPU / 4 GB RAM, Docker Compose, lokasi Jakarta atau Singapura | Rp150–250 rb |
+| PostgreSQL + pgvector | Neon Free (naik ke paket berbayar bila melewati kuota) | Rp0 |
+| Media, GLB, build demo | Cloudflare R2 (gratis 10 GB, tanpa biaya egress) | Rp0 |
+| DNS, CDN, SSL, Turnstile | Cloudflare Free | Rp0 |
+| Email notifikasi | Resend Free (3.000 email/bulan) | Rp0 |
+| Embedding + LLM ringkasan | API berbayar, dibatasi ±20 berita kurasi/hari | Rp50–100 rb |
+| Domain `.com` | registrar mana pun | ±Rp15 rb |
+| **Total** | | **±Rp215–365 rb** (sisa ±Rp235 rb cadangan) |
+
+Angka adalah perkiraan; harga dolar mengikuti kurs.
+
+- Deploy: GitHub Actions membangun image Docker → VPS menarik & menjalankan ulang. Tidak ada preview per PR di v1; uji di lokal + satu lingkungan staging di VPS yang sama (port/subdomain terpisah). [AI]
+- Backup: dump Postgres harian ke R2 (selain backup bawaan Neon). [AI]
+- Jalur naik kelas tanpa bongkar ulang: VPS lebih besar → pisah `svc` ke VPS kedua → Neon berbayar. [AI]
 
 ## 16. Diserahkan ke builder
 
-- Pilihan penyedia embedding & LLM peringkas (syarat: Bahasa Indonesia, biaya rendah).
+- Pilihan penyedia embedding & LLM peringkas (syarat: Bahasa Indonesia, biaya rendah, masuk anggaran §15).
+- Pilihan penyedia VPS (syarat: lokasi Jakarta/Singapura, 2 vCPU / 4 GB, ≤ Rp250 rb).
 - Desain visual detail, palet, tipografi (mengikuti arah "showcase 3D" yang menarik bagi remaja tapi tetap tepercaya bagi pebisnis).
 - Struktur koleksi Payload yang tepat, nama tabel, indeks.
 - Strategi deteksi bot yang wajar untuk v1.
@@ -228,8 +248,4 @@ Mekanisme [AI]:
 
 ## 17. Masih terbuka (perlu user)
 
-Diperiksa reviewer (builder check) 2026-12-07. Empat pertanyaan diputuskan AI di dokumen ini (kolam bagi hasil §11, unggah 3D & demo §9, promo/bersponsor §8). Yang perlu user:
-
-1. **Anggaran bulanan & perkiraan skala** (pengunjung/bulan, jumlah kontributor awal). Website beriklan = komersial, jadi Vercel gratis (Hobby) tidak boleh; Railway, Neon, Upstash, email, dan API AI juga berbayar. Anggaran ketat bisa berarti layanan Hono digabung dulu ke Next.js atau kurasi otomatis ditunda.
-2. **"Produk lain" di katalog itu apa?** (template, aplikasi, layanan, dll.). Menentukan katalog khusus game atau katalog produk umum.
-3. **Model 3D untuk showcase beranda sudah ada atau belum?** Kalau belum, pembuatan model di Blender jadi pekerjaan tersendiri di luar kode.
+Tidak ada. Builder check (2026-12-07) menghasilkan 6 pertanyaan: 4 diputuskan AI (§8, §9, §11), 3 dijawab user 14:52 (anggaran Rp600 rb → §4/§15; "produk lain" → katalog produk umum bersampul §9; model 3D seadanya → §12).
