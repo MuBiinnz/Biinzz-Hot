@@ -16,3 +16,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** pengunjung = remaja pemain game (coba game → cari di Play Store) dan pebisnis startup/UMKM (cari jasa pembuatan web); portal berita untuk info teknologi/game + diskon pembuatan website.
 - **Dikerjakan:** jawaban dicatat di README (tabel audiens). Pertanyaan berikutnya: cara "mencoba game" di website.
 - **Hasil / status:** W1 brainstorming berjalan.
+
+### 14:23 — Keputusan: tombol utama, 3D ringan, cara mencoba game
+- **Perintah user:** setuju dua usulan (tombol utama per produk, 3D versi ringan untuk HP) dan memilih opsi C untuk mencoba game.
+- **Dikerjakan:** keputusan + alternatif yang ditolak dicatat di README. Pertanyaan berikutnya: sumber & pengisi berita.
+- **Hasil / status:** W1 brainstorming berjalan.
