@@ -26,3 +26,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** pilih opsi C (kurasi otomatis + tulisan sendiri); alasannya akan bekerja sama dengan banyak pembuat game dan penulis untuk saling promosi game.
 - **Dikerjakan:** keputusan #4 dicatat; info kontributor luar dicatat. Pertanyaan berikutnya: cara kontributor mengirim konten.
 - **Hasil / status:** W1 brainstorming berjalan.
+
+### 14:29 — Keputusan: sistem daftar penulis untuk kontributor luar
+- **Perintah user:** akan ada sistem daftar menjadi penulis; kontributor luar menulis di sana.
+- **Dikerjakan:** keputusan #5 dicatat beserta usulan AI yang belum dikonfirmasi (persetujuan admin, antrean, profil, peran developer, masuk peluncuran pertama). Pertanyaan berikutnya: alur pebisnis.
+- **Hasil / status:** W1 brainstorming berjalan, tinggal bagian terakhir.

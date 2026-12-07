@@ -55,6 +55,10 @@ sebagai alasan pengunjung kembali dan saluran promo.
    Alternatif yang ditolak: A (semua ditulis sendiri: portal berisiko sepi), B (semua kurasi: tidak ada konten promosi sendiri).
    Alasan user: nanti bekerja sama dengan banyak pembuat game dan penulis penyuka game, sekaligus mempromosikan game yang bagus.
 
+5. **Kontributor luar mendaftar dan menulis sendiri di website (sistem akun).** Keputusan user: ada sistem "daftar menjadi penulis"; kontributor luar menulis langsung di sana.
+   Usulan AI (belum dikonfirmasi user): pendaftaran disetujui admin dulu; artikel kontributor masuk antrean dan tayang setelah disetujui; tiap kontributor punya halaman profil; pembuat game memakai sistem akun yang sama (peran "developer") untuk mengisi halaman game; sistem akun masuk peluncuran pertama.
+   Alternatif yang ditolak: lewat admin saja (admin jadi penyumbat), langsung tayang tanpa diperiksa (rawan spam).
+
 ## Catatan brainstorming (belum diputuskan)
 
 - Hono di runtime Bun tidak berjalan di Cloudflare Pages/Workers (runtime-nya berbeda). Pilihannya Hono di Workers, atau Bun di host terpisah.
@@ -62,4 +66,4 @@ sebagai alasan pengunjung kembali dan saluran promo.
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
 - Info baru dari user: kontributor luar (banyak pembuat game + penulis). Artinya katalog bisa memuat game milik developer lain, bukan hanya game sendiri.
-- Pertanyaan terbuka: kontributor luar punya akun sendiri untuk mengirim konten, atau mengirim lewat Anda?
+- Pertanyaan terbuka: alur pebisnis dari melihat jasa web sampai menghubungi (WhatsApp, form brief, paket harga, atau order online).
