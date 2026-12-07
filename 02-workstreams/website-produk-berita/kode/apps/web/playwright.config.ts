@@ -10,6 +10,7 @@ import 'dotenv/config'
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  globalSetup: './tests/e2e/global-setup.ts',
   testDir: './tests/e2e',
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
@@ -22,7 +23,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3100',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -34,8 +35,16 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'bun run dev',
-    reuseExistingServer: true,
-    url: 'http://localhost:3000',
+    command: 'bun run dev -- --port 3100',
+    reuseExistingServer: false,
+    url: 'http://localhost:3100',
+    timeout: 120000,
+    env: {
+      DATABASE_URI: process.env.DATABASE_URI_TEST ?? '',
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+      WA_ADMIN: '6281234567890',
+    },
   },
 })

@@ -1,0 +1,93 @@
+'use client'
+
+import { useActionState, useState } from 'react'
+import { kirimBrief } from '@/app/(situs)/jasa-web/brief/actions'
+import { LABEL_ANGGARAN, LABEL_JENIS_WEBSITE } from '@/lib/labelBrief'
+import { Turnstile } from './Turnstile'
+
+type Props = { paket: { id: string; nama: string }[]; paketAwal?: string; siteKey: string }
+
+const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2'
+
+export function FormBrief({ paket, paketAwal, siteKey }: Props) {
+  const [hasil, aksi, sedangKirim] = useActionState(
+    async (_: { ok: false; pesan: string } | null, fd: FormData) => kirimBrief(fd),
+    null,
+  )
+  // Token Turnstile sekali pakai: remount widget setiap kali kirim gagal.
+  const [percobaan, setPercobaan] = useState(0)
+
+  return (
+    <form
+      action={async (fd) => {
+        await aksi(fd)
+        setPercobaan((n) => n + 1)
+      }}
+      className="mt-6 space-y-4"
+    >
+      <label className="block">
+        Nama
+        <input name="nama" required maxLength={100} className={input} />
+      </label>
+      <label className="block">
+        Nomor WhatsApp
+        <input name="kontakWa" type="tel" required className={input} />
+      </label>
+      <label className="block">
+        Nama usaha
+        <input name="namaUsaha" maxLength={100} className={input} />
+      </label>
+      <label className="block">
+        Paket
+        <select name="paket" defaultValue={paketAwal ?? ''} className={input}>
+          <option value="">Belum memilih</option>
+          {paket.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nama}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        Jenis website
+        <select name="jenisWebsite" required defaultValue="" className={input}>
+          <option value="" disabled>
+            Pilih jenis website
+          </option>
+          {Object.entries(LABEL_JENIS_WEBSITE).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        Anggaran
+        <select name="anggaranKisaran" defaultValue="belum-tahu" className={input}>
+          {Object.entries(LABEL_ANGGARAN).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        Keinginan desain
+        <textarea name="keinginanDesain" rows={4} maxLength={2000} className={input} />
+      </label>
+      <Turnstile key={percobaan} siteKey={siteKey} />
+      {hasil && !hasil.ok && (
+        <p role="alert" className="text-red-700">
+          {hasil.pesan}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={sedangKirim}
+        className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50"
+      >
+        Kirim brief
+      </button>
+    </form>
+  )
+}
