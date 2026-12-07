@@ -35,6 +35,7 @@ export type HasilSeed = {
   developer: User
   produk: { gameUnggulan: Produk; gameTanpaDemo: Produk; gameDiturunkan: Produk; template: Produk }
   artikel: Artikel[]
+  penulis: User
 }
 
 export async function seedE2E(payload: Payload): Promise<HasilSeed> {
@@ -42,7 +43,7 @@ export async function seedE2E(payload: Payload): Promise<HasilSeed> {
   process.env.DEMO_ORIGIN = DEMO_ORIGIN
   await bersihkan(payload)
   await seedJenisProduk(payload)
-  const admin = await buatUser(payload, { role: 'admin' })
+  await buatUser(payload, { role: 'admin' })
   const paket: Paket[] = []
   for (const [urutan, p] of [
     { nama: 'Paket Mulai', hargaMulai: 1500000, fitur: ['Satu halaman', 'Desain responsif'] },
@@ -113,24 +114,57 @@ export async function seedE2E(payload: Payload): Promise<HasilSeed> {
   const gameDiturunkan = await buatProduk({ nama: 'Game Diturunkan', status: 'diturunkan' }, 'game')
   const template = await buatProduk({ nama: 'Template Toko' }, 'template')
 
+  const penulis = await buatUser(payload, { role: 'penulis', nama: 'Penulis Contoh', bio: 'Menulis soal game.' })
+  const kategoriGame = await payload.create({ collection: 'kategori', data: { nama: 'Kabar Game' }, overrideAccess: true })
+  const kategoriTips = await payload.create({ collection: 'kategori', data: { nama: 'Tips Web' }, overrideAccess: true })
+
+  const buatArtikel = (data: Partial<Artikel> & Pick<Artikel, 'judul'>): Promise<Artikel> =>
+    payload.create({
+      collection: 'artikel',
+      data: {
+        sampul: sampul.id,
+        ringkasan: `Ringkasan ${data.judul}`,
+        penulis: penulis.id,
+        jenis: 'biasa',
+        status: 'terbit',
+        tanggalTerbit: new Date(Date.UTC(2026, 11, 1)).toISOString(),
+        ...data,
+      },
+      overrideAccess: true,
+    })
+
   const artikel: Artikel[] = []
   for (const [i, judul] of ['Berita Satu', 'Berita Dua', 'Berita Tiga'].entries()) {
     artikel.push(
-      await payload.create({
-        collection: 'artikel',
-        data: {
-          judul,
-          sampul: sampul.id,
-          ringkasan: `Ringkasan ${judul}`,
-          penulis: admin.id,
-          jenis: 'biasa',
-          status: 'terbit',
-          tanggalTerbit: new Date(Date.UTC(2026, 11, 1 + i)).toISOString(),
-        },
-        overrideAccess: true,
+      await buatArtikel({
+        judul,
+        kategori: kategoriGame.id,
+        tanggalTerbit: new Date(Date.UTC(2026, 11, 1 + i)).toISOString(),
+        ...(i === 0 ? { konten: lexical('Isi lengkap berita satu.') as Artikel['konten'], produkTerkait: gameUnggulan.id } : {}),
+        ...(i === 1 ? { paketTerkait: paket[0].id } : {}),
       }),
     )
   }
+  // 12 arsip lebih lama dari tiga berita di atas: total 16 terbit (dengan kurasi) = 2 halaman.
+  for (let i = 1; i <= 12; i++) {
+    artikel.push(
+      await buatArtikel({
+        judul: `Arsip ${String(i).padStart(2, '0')}`,
+        kategori: kategoriTips.id,
+        tanggalTerbit: new Date(Date.UTC(2026, 10, i)).toISOString(),
+      }),
+    )
+  }
+  artikel.push(
+    await buatArtikel({
+      judul: 'Kurasi Pilihan',
+      jenis: 'kurasi',
+      sumberUrl: 'https://sumber.example.test/berita',
+      tanggalTerbit: new Date(Date.UTC(2026, 9, 1)).toISOString(),
+    }),
+    await buatArtikel({ judul: 'Berita Diturunkan', status: 'diturunkan' }),
+    await buatArtikel({ judul: 'Berita Menunggu', status: 'menunggu-persetujuan', jenis: 'bersponsor' }),
+  )
 
-  return { paket, developer, produk: { gameUnggulan, gameTanpaDemo, gameDiturunkan, template }, artikel }
+  return { paket, developer, penulis, produk: { gameUnggulan, gameTanpaDemo, gameDiturunkan, template }, artikel }
 }

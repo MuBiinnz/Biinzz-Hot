@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DemoGame } from '@/components/DemoGame'
+import { TombolLaporkan } from '@/components/TombolLaporkan'
 import { ambilProdukBySlug } from '@/lib/data'
 import { adalahUrlDemo, idYoutube } from '@/lib/validasi'
 import type { Media } from '@/payload-types'
@@ -130,6 +131,14 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
           </div>
         </section>
       ) : null}
+
+      <footer>
+        <TombolLaporkan
+          jenisTarget="produk"
+          idTarget={produk.id}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''}
+        />
+      </footer>
     </article>
   )
 }
