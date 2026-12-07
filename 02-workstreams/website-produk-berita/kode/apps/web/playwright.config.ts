@@ -45,6 +45,7 @@ export default defineConfig({
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
       TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
       WA_ADMIN: '6281234567890',
+      DEMO_ORIGIN: 'https://demo.example.test',
     },
   },
 })
