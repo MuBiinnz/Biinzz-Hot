@@ -44,11 +44,17 @@
 Kesimpulan sementara: website = etalase studio game + jasa pembuatan web, dengan portal berita
 sebagai alasan pengunjung kembali dan saluran promo.
 
+## Keputusan (2026-12-07)
+
+1. **Satu tombol utama per jenis produk.** Game: "Main / Download di Play Store". Jasa web: "Konsultasi gratis" (WhatsApp/form). Jalur remaja dan pebisnis tidak dicampur.
+2. **3D wajib punya versi ringan untuk HP spek rendah**, supaya halaman tetap cepat untuk pengunjung remaja yang mayoritas dari HP.
+3. **Cara "mencoba game" = campuran (opsi C):** semua game tampil dengan trailer + screenshot + tombol Play Store; game yang punya versi web/demo bisa dimainkan langsung di browser.
+   Alternatif yang ditolak: A (semua game wajib versi web: berat & butuh ekspor tiap game), B (tanpa demo sama sekali: pengunjung tidak benar-benar mencoba).
+
 ## Catatan brainstorming (belum diputuskan)
 
 - Hono di runtime Bun tidak berjalan di Cloudflare Pages/Workers (runtime-nya berbeda). Pilihannya Hono di Workers, atau Bun di host terpisah.
 - "CMS" belum ditentukan: Hono adalah framework API, bukan CMS. Perlu panel admin untuk menulis berita & mengelola produk (bangun sendiri atau pakai CMS jadi).
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
-- Remaja kebanyakan membuka dari HP; tampilan 3D perlu versi ringan untuk HP spek rendah (usulan AI, belum diputuskan).
-- Pertanyaan terbuka: game bisa dimainkan langsung di browser, atau cukup trailer + tautan Play Store?
+- Pertanyaan terbuka: siapa yang mengisi berita, dan apakah berita ditulis sendiri atau dikurasi dari sumber lain?
