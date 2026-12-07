@@ -41,3 +41,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** (1) pendaftaran masuk dashboard, admin cek & setujui; (2) tulisan tidak diperiksa sebelum tayang kecuali yang betul-betul penting; (3) profil kontributor ya, keuntungan dibagi juga ke pihak web; (4) developer punya halaman sendiri; (5) akun sejak peluncuran pertama; arsitektur: gabungkan A dan B.
 - **Dikerjakan:** catatan 14:33 yang menganggap "periksa sebelum tayang" disetujui dikoreksi; keputusan #7 arsitektur hybrid dicatat; W2 selesai, W3 dimulai; 3 pertanyaan terbuka dicatat.
 - **Hasil / status:** menunggu jawaban soal bagi hasil sebelum menulis dokumen desain.
+
+### 14:43 — Keputusan bagi hasil + draf dokumen desain
+- **Perintah user:** kontributor dapat keuntungan dari tayangan; uang masuk ke website dulu; akhir bulan dihitung per penulis setelah dipotong bagian website.
+- **Dikerjakan:** keputusan #8 dicatat; draf dokumen desain `hasil/2026-12-07-desain-website.md` ditulis; reviewer (builder check) memeriksa dan mengajukan 6 pertanyaan; 4 diputuskan AI di dokumen (kolam bagi hasil diskalakan porsi tayangan, satu kolam penulis+developer, iklan di artikel/game/developer; GLB & demo web hanya diunggah admin; promo jasa web hanya admin; centang "bersponsor" → antrean persetujuan); 3 pertanyaan untuk user dicatat di §17.
+- **Hasil / status:** W3 berjalan, menunggu jawaban user (anggaran & skala, "produk lain", model 3D beranda) lalu persetujuan dokumen.
