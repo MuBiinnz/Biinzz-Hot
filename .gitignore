@@ -1,0 +1,17 @@
+# Rahasia — repo ini publik
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+.claude/settings.local.json
+
+# Sampah OS / editor / sementara
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.tmp
+*.bak
+.vscode/
+.idea/
