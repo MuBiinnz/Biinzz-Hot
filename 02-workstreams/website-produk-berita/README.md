@@ -51,10 +51,15 @@ sebagai alasan pengunjung kembali dan saluran promo.
 3. **Cara "mencoba game" = campuran (opsi C):** semua game tampil dengan trailer + screenshot + tombol Play Store; game yang punya versi web/demo bisa dimainkan langsung di browser.
    Alternatif yang ditolak: A (semua game wajib versi web: berat & butuh ekspor tiap game), B (tanpa demo sama sekali: pengunjung tidak benar-benar mencoba).
 
+4. **Konten berita = campuran (opsi C):** berita umum teknologi/game dikurasi otomatis (judul + ringkasan pendek + tautan sumber asli, disetujui sebelum tayang); promo diskon jasa web, rilis game, dan artikel unggulan ditulis manusia. Tidak menyalin artikel utuh dari situs lain (hak cipta).
+   Alternatif yang ditolak: A (semua ditulis sendiri: portal berisiko sepi), B (semua kurasi: tidak ada konten promosi sendiri).
+   Alasan user: nanti bekerja sama dengan banyak pembuat game dan penulis penyuka game, sekaligus mempromosikan game yang bagus.
+
 ## Catatan brainstorming (belum diputuskan)
 
 - Hono di runtime Bun tidak berjalan di Cloudflare Pages/Workers (runtime-nya berbeda). Pilihannya Hono di Workers, atau Bun di host terpisah.
 - "CMS" belum ditentukan: Hono adalah framework API, bukan CMS. Perlu panel admin untuk menulis berita & mengelola produk (bangun sendiri atau pakai CMS jadi).
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
-- Pertanyaan terbuka: siapa yang mengisi berita, dan apakah berita ditulis sendiri atau dikurasi dari sumber lain?
+- Info baru dari user: kontributor luar (banyak pembuat game + penulis). Artinya katalog bisa memuat game milik developer lain, bukan hanya game sendiri.
+- Pertanyaan terbuka: kontributor luar punya akun sendiri untuk mengirim konten, atau mengirim lewat Anda?

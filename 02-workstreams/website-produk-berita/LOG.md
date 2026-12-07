@@ -21,3 +21,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** setuju dua usulan (tombol utama per produk, 3D versi ringan untuk HP) dan memilih opsi C untuk mencoba game.
 - **Dikerjakan:** keputusan + alternatif yang ditolak dicatat di README. Pertanyaan berikutnya: sumber & pengisi berita.
 - **Hasil / status:** W1 brainstorming berjalan.
+
+### 14:26 — Keputusan: konten berita opsi C + kontributor luar
+- **Perintah user:** pilih opsi C (kurasi otomatis + tulisan sendiri); alasannya akan bekerja sama dengan banyak pembuat game dan penulis untuk saling promosi game.
+- **Dikerjakan:** keputusan #4 dicatat; info kontributor luar dicatat. Pertanyaan berikutnya: cara kontributor mengirim konten.
+- **Hasil / status:** W1 brainstorming berjalan.
