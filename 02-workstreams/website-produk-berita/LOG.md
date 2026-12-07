@@ -11,3 +11,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** brainstorming website produk (web, game, lainnya) + portal berita, dengan tech stack & daftar halaman.
 - **Dikerjakan:** permintaan & temuan awal dicatat di README. Pertanyaan ke user: tujuan website & target pengunjung.
 - **Hasil / status:** menunggu jawaban user.
+
+### 14:19 — Jawaban user: audiens & tujuan
+- **Perintah user:** pengunjung = remaja pemain game (coba game → cari di Play Store) dan pebisnis startup/UMKM (cari jasa pembuatan web); portal berita untuk info teknologi/game + diskon pembuatan website.
+- **Dikerjakan:** jawaban dicatat di README (tabel audiens). Pertanyaan berikutnya: cara "mencoba game" di website.
+- **Hasil / status:** W1 brainstorming berjalan.

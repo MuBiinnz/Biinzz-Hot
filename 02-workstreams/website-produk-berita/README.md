@@ -33,9 +33,22 @@
 - Kontak Kami
 - FAQ & Dukungan
 
+## Audiens & tujuan (jawaban user, 2026-12-07)
+
+| Pengunjung | Yang mereka lakukan di website |
+|------------|--------------------------------|
+| Remaja pemain game | Mencoba game yang diposting, lalu mencarinya di Play Store dan platform lain |
+| Pebisnis startup / UMKM | Melihat bahwa di sini ada jasa pembuatan website yang mereka butuhkan |
+| Keduanya (portal berita) | Mengikuti info dunia teknologi & game, serta info diskon pembuatan website |
+
+Kesimpulan sementara: website = etalase studio game + jasa pembuatan web, dengan portal berita
+sebagai alasan pengunjung kembali dan saluran promo.
+
 ## Catatan brainstorming (belum diputuskan)
 
 - Hono di runtime Bun tidak berjalan di Cloudflare Pages/Workers (runtime-nya berbeda). Pilihannya Hono di Workers, atau Bun di host terpisah.
 - "CMS" belum ditentukan: Hono adalah framework API, bukan CMS. Perlu panel admin untuk menulis berita & mengelola produk (bangun sendiri atau pakai CMS jadi).
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
+- Remaja kebanyakan membuka dari HP; tampilan 3D perlu versi ringan untuk HP spek rendah (usulan AI, belum diputuskan).
+- Pertanyaan terbuka: game bisa dimainkan langsung di browser, atau cukup trailer + tautan Play Store?
