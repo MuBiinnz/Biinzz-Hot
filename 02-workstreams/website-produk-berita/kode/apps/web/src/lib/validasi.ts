@@ -19,7 +19,7 @@ export function idYoutube(url: string): string | null {
     else if (u.pathname.startsWith('/shorts/')) id = u.pathname.slice('/shorts/'.length)
   }
   id = id?.split('/')[0]
-  return id || null
+  return id && /^[\w-]+$/.test(id) ? id : null
 }
 
 export const adalahUrlYoutube = (url: string): boolean => idYoutube(url) !== null
