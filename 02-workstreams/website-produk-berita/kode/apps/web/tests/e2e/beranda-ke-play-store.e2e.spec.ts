@@ -20,11 +20,13 @@ test('beranda -> kartu game -> tombol Play Store dalam 2 klik', async ({ page })
   )
 })
 
-test('beranda: Untuk Bisnis menampilkan 3 berita terbaru dan Lihat paket ke /jasa-web', async ({ page }) => {
+test('beranda: 3 berita terbaru di bagian sendiri, Lihat paket ke /jasa-web', async ({ page }) => {
   await page.goto('/')
   const bisnis = page.locator('section', { has: page.getByRole('heading', { name: 'Untuk Bisnis' }) })
+  const berita = page.locator('section', { has: page.getByRole('heading', { name: 'Berita terbaru' }) })
   for (const judul of ['Berita Satu', 'Berita Dua', 'Berita Tiga']) {
-    await expect(bisnis.getByText(judul)).toBeVisible()
+    await expect(berita.getByText(judul)).toBeVisible()
+    await expect(bisnis.getByText(judul)).toHaveCount(0)
   }
   await bisnis.getByRole('link', { name: 'Lihat paket' }).click()
   await expect(page).toHaveURL(/\/jasa-web$/, { timeout: 30000 })

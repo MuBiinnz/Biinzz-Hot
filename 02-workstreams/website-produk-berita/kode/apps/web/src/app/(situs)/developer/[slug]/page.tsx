@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation'
 import { KartuSampul } from '@/components/KartuSampul'
 import { ambilDeveloperBySlug } from '@/lib/data'
 
+// Konten bisa diturunkan kapan saja; jangan di-cache.
+export const dynamic = 'force-dynamic'
+
 export default async function HalamanDeveloper({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const hasil = await ambilDeveloperBySlug(slug)

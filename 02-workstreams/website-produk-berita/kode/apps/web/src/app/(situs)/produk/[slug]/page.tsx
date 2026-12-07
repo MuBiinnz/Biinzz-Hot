@@ -4,8 +4,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DemoGame } from '@/components/DemoGame'
 import { ambilProdukBySlug } from '@/lib/data'
-import { idYoutube } from '@/lib/validasi'
+import { adalahUrlDemo, idYoutube } from '@/lib/validasi'
 import type { Media } from '@/payload-types'
+
+// Konten bisa diturunkan kapan saja; jangan di-cache.
+export const dynamic = 'force-dynamic'
 
 const LABEL_PLATFORM = {
   'play-store': 'Play Store',
@@ -27,8 +30,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
   const lainnya = tautan.filter((t) => t !== utama)
   const sampul = gambarMedia(produk.sampul)
   const idTrailer = produk.trailerUrl ? idYoutube(produk.trailerUrl) : null
-  const asalDemo = process.env.DEMO_ORIGIN
-  const demoSah = !!produk.demoUrl && !!asalDemo && produk.demoUrl.startsWith(asalDemo)
+  const demoSah = !!produk.demoUrl && adalahUrlDemo(produk.demoUrl, process.env.DEMO_ORIGIN)
   const dev = produk.pemilik
   const kelasTautan = 'inline-block rounded px-4 py-2 font-medium'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adalahUrlYoutube, idYoutube } from '@/lib/validasi'
+import { adalahUrlDemo, adalahUrlYoutube, idYoutube } from '@/lib/validasi'
 
 describe('adalahUrlYoutube', () => {
   it.each([
@@ -39,4 +39,23 @@ describe('idYoutube', () => {
     'https://www.youtube.com/shorts/a%22b',
   ])('null untuk id tidak aman %s', (url) => expect(idYoutube(url)).toBeNull())
   it('null bila bukan YouTube', () => expect(idYoutube('https://vimeo.com/1')).toBeNull())
+})
+
+describe('adalahUrlDemo', () => {
+  const asal = 'https://demo.example.test'
+  it('menerima URL di origin yang sama', () => {
+    expect(adalahUrlDemo('https://demo.example.test/game/', asal)).toBe(true)
+  })
+  it.each([
+    'https://demo.example.test.evil.com/x',
+    'https://demo.example.test@evil.com/',
+    'http://demo.example.test/x',
+    'bukan url',
+  ])('menolak %s', (url) => {
+    expect(adalahUrlDemo(url, asal)).toBe(false)
+  })
+  it('menolak bila asal tidak diatur atau tidak valid', () => {
+    expect(adalahUrlDemo('https://demo.example.test/', undefined)).toBe(false)
+    expect(adalahUrlDemo('https://demo.example.test/', 'rusak')).toBe(false)
+  })
 })

@@ -38,7 +38,11 @@ export default async function Beranda() {
         <Link href="/jasa-web" className="inline-block rounded bg-slate-900 px-4 py-2 font-medium text-white">
           Lihat paket
         </Link>
-        <div className="grid gap-4 pt-4 sm:grid-cols-2 md:grid-cols-3">
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold">Berita terbaru</h2>
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {berita.map((a) => (
             <KartuSampul key={a.id} href={`/berita/${a.slug}`} judul={a.judul} sampul={a.sampul} label="Berita" />
           ))}

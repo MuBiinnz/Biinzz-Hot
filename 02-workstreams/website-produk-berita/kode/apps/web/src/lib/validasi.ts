@@ -25,3 +25,12 @@ export function idYoutube(url: string): string | null {
 export const adalahUrlYoutube = (url: string): boolean => idYoutube(url) !== null
 
 export const adalahUrlHttps = (url: string): boolean => parse(url) !== null
+
+export function adalahUrlDemo(url: string, asal: string | undefined): boolean {
+  if (!asal) return false
+  try {
+    return new URL(url).origin === new URL(asal).origin
+  } catch {
+    return false
+  }
+}

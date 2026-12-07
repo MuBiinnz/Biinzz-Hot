@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 import { isAdmin, isKontributorAktif } from '@/access'
 import { fieldSlug } from '@/lib/slug'
-import { adalahUrlHttps, adalahUrlYoutube } from '@/lib/validasi'
+import { adalahUrlDemo, adalahUrlHttps, adalahUrlYoutube } from '@/lib/validasi'
 import type { User } from '@/payload-types'
 import { aturProduk } from './hooks'
 
@@ -89,11 +89,7 @@ export const Produk: CollectionConfig = {
         if (!nilai) return true
         const asal = process.env.DEMO_ORIGIN
         if (!asal) return 'DEMO_ORIGIN belum diatur, demo tidak dapat diisi'
-        try {
-          if (new URL(nilai).origin === new URL(asal).origin) return true
-        } catch {
-          // URL tidak valid: jatuh ke pesan di bawah.
-        }
+        if (adalahUrlDemo(nilai, asal)) return true
         return `Demo harus berada di ${asal}`
       },
     },
