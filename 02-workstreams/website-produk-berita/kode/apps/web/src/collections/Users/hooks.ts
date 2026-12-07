@@ -52,7 +52,7 @@ export const enkripsiNomor: FieldHook = ({ value }) =>
 export const dekripsiNomor: FieldHook = ({ value }) =>
   typeof value === 'string' && value ? dekripsi(value) : value
 
-// Akun dibekukan: konten terbit/antreannya diturunkan. Berjalan dengan req pemanggil (admin/server), jadi hook Artikel tidak memblokir; tanpa flag konteks agar tidak bocor ke hook lain.
+// Akun dibekukan: artikel dan produk terbit/antreannya diturunkan. Berjalan dengan req pemanggil (admin/server), jadi hook Artikel tidak memblokir; tanpa flag konteks agar tidak bocor ke hook lain.
 export const turunkanKontenAkunBeku: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
   if (doc.status !== 'dibekukan' || previousDoc?.status === 'dibekukan') return doc
   await req.payload.update({
@@ -63,6 +63,13 @@ export const turunkanKontenAkunBeku: CollectionAfterChangeHook = async ({ doc, p
         { status: { in: ['terbit', 'menunggu-persetujuan'] } },
       ],
     },
+    data: { status: 'diturunkan' },
+    overrideAccess: true,
+    req,
+  })
+  await req.payload.update({
+    collection: 'produk',
+    where: { and: [{ pemilik: { equals: doc.id } }, { status: { equals: 'terbit' } }] },
     data: { status: 'diturunkan' },
     overrideAccess: true,
     req,

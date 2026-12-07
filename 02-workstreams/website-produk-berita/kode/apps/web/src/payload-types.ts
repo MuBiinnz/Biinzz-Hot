@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     kategori: Kategori;
     'jenis-produk': JenisProduk;
+    produk: Produk;
     artikel: Artikel;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,6 +84,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     kategori: KategoriSelect<false> | KategoriSelect<true>;
     'jenis-produk': JenisProdukSelect<false> | JenisProdukSelect<true>;
+    produk: ProdukSelect<false> | ProdukSelect<true>;
     artikel: ArtikelSelect<false> | ArtikelSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -215,6 +217,68 @@ export interface JenisProduk {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "produk".
+ */
+export interface Produk {
+  id: number;
+  nama: string;
+  /**
+   * Diisi otomatis dari judul/nama bila kosong.
+   */
+  slug?: string | null;
+  jenis: number | JenisProduk;
+  sampul: number | Media;
+  deskripsi?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  spesifikasi?:
+    | {
+        label: string;
+        nilai: string;
+        id?: string | null;
+      }[]
+    | null;
+  galeri?:
+    | {
+        gambar: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  trailerUrl?: string | null;
+  tautanToko?:
+    | {
+        platform: 'play-store' | 'app-store' | 'steam' | 'itch-io' | 'lainnya';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Hanya admin. Harus berada di DEMO_ORIGIN.
+   */
+  demoUrl?: string | null;
+  pemilik: number | User;
+  /**
+   * Tampil di beranda.
+   */
+  unggulan?: boolean | null;
+  status: 'draf' | 'terbit' | 'diturunkan';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artikel".
  */
 export interface Artikel {
@@ -241,6 +305,7 @@ export interface Artikel {
     };
     [k: string]: unknown;
   } | null;
+  produkTerkait?: (number | null) | Produk;
   kategori?: (number | null) | Kategori;
   penulis: number | User;
   jenis: 'biasa' | 'bersponsor' | 'promo-jasa-web' | 'kurasi';
@@ -289,6 +354,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'jenis-produk';
         value: number | JenisProduk;
+      } | null)
+    | ({
+        relationTo: 'produk';
+        value: number | Produk;
       } | null)
     | ({
         relationTo: 'artikel';
@@ -415,6 +484,44 @@ export interface JenisProdukSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "produk_select".
+ */
+export interface ProdukSelect<T extends boolean = true> {
+  nama?: T;
+  slug?: T;
+  jenis?: T;
+  sampul?: T;
+  deskripsi?: T;
+  spesifikasi?:
+    | T
+    | {
+        label?: T;
+        nilai?: T;
+        id?: T;
+      };
+  galeri?:
+    | T
+    | {
+        gambar?: T;
+        id?: T;
+      };
+  trailerUrl?: T;
+  tautanToko?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  demoUrl?: T;
+  pemilik?: T;
+  unggulan?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artikel_select".
  */
 export interface ArtikelSelect<T extends boolean = true> {
@@ -423,6 +530,7 @@ export interface ArtikelSelect<T extends boolean = true> {
   sampul?: T;
   ringkasan?: T;
   konten?: T;
+  produkTerkait?: T;
   kategori?: T;
   penulis?: T;
   jenis?: T;

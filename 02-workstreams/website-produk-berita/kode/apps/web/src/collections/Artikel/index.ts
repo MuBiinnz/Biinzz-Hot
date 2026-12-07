@@ -33,6 +33,7 @@ export const Artikel: CollectionConfig = {
     { name: 'sampul', type: 'upload', relationTo: 'media', required: true },
     { name: 'ringkasan', type: 'textarea' },
     { name: 'konten', type: 'richText' },
+    { name: 'produkTerkait', type: 'relationship', relationTo: 'produk' },
     { name: 'kategori', type: 'relationship', relationTo: 'kategori' },
     { name: 'penulis', type: 'relationship', relationTo: 'users', required: true, admin: { position: 'sidebar' } },
     {

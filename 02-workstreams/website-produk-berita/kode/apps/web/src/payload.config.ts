@@ -9,6 +9,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { Users } from './collections/Users/index'
 import { Media } from './collections/Media'
 import { Kategori } from './collections/Kategori'
+import { Produk } from './collections/Produk/index'
 import { Artikel } from './collections/Artikel/index'
 import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
 
@@ -22,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Kategori, JenisProduk, Artikel],
+  collections: [Users, Media, Kategori, JenisProduk, Produk, Artikel],
   upload: { limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true },
   onInit: async (payload) => {
     await seedJenisProduk(payload)
