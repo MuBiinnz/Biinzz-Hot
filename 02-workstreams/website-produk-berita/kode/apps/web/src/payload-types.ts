@@ -123,6 +123,19 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  nama: string;
+  slug?: string | null;
+  role: 'admin' | 'penulis' | 'developer';
+  status: 'menunggu' | 'disetujui' | 'ditolak' | 'dibekukan';
+  disetujuiPada?: string | null;
+  alasanDaftar?: string | null;
+  bio?: string | null;
+  namaStudio?: string | null;
+  rekening?: {
+    bank?: string | null;
+    nomor?: string | null;
+    atasNama?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -241,6 +254,21 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  nama?: T;
+  slug?: T;
+  role?: T;
+  status?: T;
+  disetujuiPada?: T;
+  alasanDaftar?: T;
+  bio?: T;
+  namaStudio?: T;
+  rekening?:
+    | T
+    | {
+        bank?: T;
+        nomor?: T;
+        atasNama?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;

@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import type { User } from '@/payload-types'
 
 let instancia: Payload | undefined
 
@@ -17,4 +18,23 @@ export async function bersihkan(payload: Payload): Promise<void> {
   for (const { slug } of payload.config.collections) {
     await payload.delete({ collection: slug, where: { id: { exists: true } }, overrideAccess: true })
   }
+}
+
+export async function buatUser(
+  payload: Payload,
+  data: Partial<User> & { role: User['role']; status?: User['status'] },
+): Promise<User> {
+  const acak = Math.random().toString(36).slice(2, 10)
+  return payload.create({
+    collection: 'users',
+    data: {
+      email: `${acak}@contoh.test`,
+      password: `Sandi-${acak}-9!`,
+      nama: `Pengguna ${acak}`,
+      status: 'disetujui',
+      ...data,
+    },
+    overrideAccess: true,
+    context: { percayaiPengisianUser: true },
+  })
 }
