@@ -52,7 +52,7 @@ export const enkripsiNomor: FieldHook = ({ value }) =>
 export const dekripsiNomor: FieldHook = ({ value }) =>
   typeof value === 'string' && value ? dekripsi(value) : value
 
-// Akun dibekukan: konten terbit/antreannya diturunkan. Konteks percaya melewati aturan hook Artikel.
+// Akun dibekukan: konten terbit/antreannya diturunkan. Berjalan dengan req pemanggil (admin/server), jadi hook Artikel tidak memblokir; tanpa flag konteks agar tidak bocor ke hook lain.
 export const turunkanKontenAkunBeku: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
   if (doc.status !== 'dibekukan' || previousDoc?.status === 'dibekukan') return doc
   await req.payload.update({
@@ -65,7 +65,6 @@ export const turunkanKontenAkunBeku: CollectionAfterChangeHook = async ({ doc, p
     },
     data: { status: 'diturunkan' },
     overrideAccess: true,
-    context: { [KONTEKS_PERCAYA]: true },
     req,
   })
   return doc

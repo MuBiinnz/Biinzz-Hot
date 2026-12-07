@@ -26,6 +26,8 @@ export const aturStatusTerbit: CollectionBeforeChangeHook = async ({ data, origi
   const admin = !user || isAdmin(user)
 
   const sebelum = operation === 'update' ? originalDoc?.status : undefined
+  // Label sponsor terkunci bagi non-admin: tidak bisa dilepas untuk menghindari persetujuan ulang.
+  if (!admin && operation === 'update' && originalDoc?.jenis === 'bersponsor') data.jenis = 'bersponsor'
   const jenis = data.jenis ?? originalDoc?.jenis ?? 'biasa'
   let status = data.status ?? sebelum ?? 'draf'
 

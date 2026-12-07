@@ -92,6 +92,25 @@ describe('koleksi artikel', () => {
     expect(diedit.tanggalTerbit).toBe(disetujui.tanggalTerbit)
   })
 
+  it('penulis tidak bisa melepas label bersponsor (terbit yang disetujui)', async () => {
+    const admin = await buatUser(payload, { role: 'admin' })
+    const penulis = await buatUser(payload, { role: 'penulis' })
+    const a = await tulis(penulis, { jenis: 'bersponsor' })
+    await payload.update({ collection: 'artikel', id: a.id, data: { status: 'terbit' }, user: admin, overrideAccess: false })
+    const b = await payload.update({ collection: 'artikel', id: a.id, data: { jenis: 'biasa', judul: 'Edit' }, user: penulis, overrideAccess: false })
+    expect(b.jenis).toBe('bersponsor')
+    expect(b.status).toBe('menunggu-persetujuan')
+  })
+
+  it('penulis tidak bisa melepas label bersponsor lewat draf lalu terbit', async () => {
+    const penulis = await buatUser(payload, { role: 'penulis' })
+    const a = await tulis(penulis, { jenis: 'bersponsor' })
+    await payload.update({ collection: 'artikel', id: a.id, data: { status: 'draf' }, user: penulis, overrideAccess: false })
+    const b = await payload.update({ collection: 'artikel', id: a.id, data: { jenis: 'biasa', status: 'terbit' }, user: penulis, overrideAccess: false })
+    expect(b.jenis).toBe('bersponsor')
+    expect(b.status).toBe('menunggu-persetujuan')
+  })
+
   it.each(['promo-jasa-web', 'kurasi'] as const)('%s hanya admin', async (jenis) => {
     const penulis = await buatUser(payload, { role: 'penulis' })
     await expect(tulis(penulis, { jenis })).rejects.toThrow('Jenis ini hanya untuk admin')
@@ -170,6 +189,22 @@ describe('koleksi artikel', () => {
     expect(await status(antre.id)).toBe('diturunkan')
     expect(await status(draf.id)).toBe('draf')
     expect(await status(milikLain.id)).toBe('terbit')
+  })
+
+  it('pembekuan tidak membocorkan flag konteks percaya ke req', async () => {
+    const admin = await buatUser(payload, { role: 'admin' })
+    const penulis = await buatUser(payload, { role: 'penulis' })
+    const { turunkanKontenAkunBeku, KONTEKS_PERCAYA } = await import('@/collections/Users/hooks')
+    const req = { payload, user: admin, context: {} } as never
+    await turunkanKontenAkunBeku({
+      doc: { ...penulis, status: 'dibekukan' },
+      previousDoc: penulis,
+      req,
+      operation: 'update',
+      collection: payload.collections.users.config,
+      context: {},
+    } as never)
+    expect((req as { context: Record<string, unknown> }).context[KONTEKS_PERCAYA]).toBeUndefined()
   })
 })
 
