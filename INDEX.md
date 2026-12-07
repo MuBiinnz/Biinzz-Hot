@@ -8,7 +8,7 @@ _Dibuat otomatis oleh `scripts/ws.sh index`. Jangan edit manual._
 
 ## Workstream aktif
 
-_Belum ada._
+- [website-produk-berita](02-workstreams/website-produk-berita/) — 🔄 Berjalan (brainstorming)
 
 ## Catatan harian terbaru
 
