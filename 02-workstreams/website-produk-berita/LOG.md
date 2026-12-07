@@ -31,3 +31,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** akan ada sistem daftar menjadi penulis; kontributor luar menulis di sana.
 - **Dikerjakan:** keputusan #5 dicatat beserta usulan AI yang belum dikonfirmasi (persetujuan admin, antrean, profil, peran developer, masuk peluncuran pertama). Pertanyaan berikutnya: alur pebisnis.
 - **Hasil / status:** W1 brainstorming berjalan, tinggal bagian terakhir.
+
+### 14:33 — Keputusan: alur pebisnis opsi B; W1 selesai, W2 dimulai
+- **Perintah user:** pilih B: lihat paket → form brief proyek (jenis & desain) → hubungi WhatsApp.
+- **Dikerjakan:** keputusan #6 dicatat; 5 usulan sistem kontributor dicatat sebagai disetujui (tidak dikoreksi); W1 ditandai selesai; 3 pilihan arsitektur disodorkan.
+- **Hasil / status:** W2 berjalan, menunggu pilihan arsitektur.

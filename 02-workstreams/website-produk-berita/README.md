@@ -1,15 +1,15 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (brainstorming)
+- **Status:** 🔄 Berjalan (pilih arsitektur)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
 
 | Tahap | Nama | Status |
 |-------|------|--------|
-| W1 | Brainstorming kebutuhan & tujuan | 🔄 Berjalan |
-| W2 | Pilih pendekatan arsitektur | ⏳ Belum |
+| W1 | Brainstorming kebutuhan & tujuan | ✅ Selesai |
+| W2 | Pilih pendekatan arsitektur | 🔄 Berjalan |
 | W3 | Dokumen desain disetujui | ⏳ Belum |
 | W4 | Rencana implementasi | ⏳ Belum |
 | W5 | Implementasi | ⏳ Belum |
@@ -56,8 +56,11 @@ sebagai alasan pengunjung kembali dan saluran promo.
    Alasan user: nanti bekerja sama dengan banyak pembuat game dan penulis penyuka game, sekaligus mempromosikan game yang bagus.
 
 5. **Kontributor luar mendaftar dan menulis sendiri di website (sistem akun).** Keputusan user: ada sistem "daftar menjadi penulis"; kontributor luar menulis langsung di sana.
-   Usulan AI (belum dikonfirmasi user): pendaftaran disetujui admin dulu; artikel kontributor masuk antrean dan tayang setelah disetujui; tiap kontributor punya halaman profil; pembuat game memakai sistem akun yang sama (peran "developer") untuk mengisi halaman game; sistem akun masuk peluncuran pertama.
+   Usulan AI (disodorkan 14:29, tidak dikoreksi user, dianggap disetujui): pendaftaran disetujui admin dulu; artikel kontributor masuk antrean dan tayang setelah disetujui; tiap kontributor punya halaman profil; pembuat game memakai sistem akun yang sama (peran "developer") untuk mengisi halaman game; sistem akun masuk peluncuran pertama.
    Alternatif yang ditolak: lewat admin saja (admin jadi penyumbat), langsung tayang tanpa diperiksa (rawan spam).
+
+6. **Alur pebisnis = opsi B:** tombol "Lihat paket" → halaman paket harga "mulai dari" + contoh hasil kerja → form brief proyek (jenis website & keinginan desain) → hubungi via WhatsApp. Promo diskon di portal berita mengarah ke paket terkait.
+   Alternatif yang ditolak: A (hanya WA + form singkat: harga dijelaskan manual satu per satu), C (order & bayar online: jasa web perlu diskusi dulu, menambah urusan pembayaran/refund/pajak).
 
 ## Catatan brainstorming (belum diputuskan)
 
@@ -66,4 +69,4 @@ sebagai alasan pengunjung kembali dan saluran promo.
 - Pencarian semantik (pgvector) butuh layanan embedding (biaya per artikel/kueri).
 - Beberapa pilihan di stack masih "atau" (REST/tRPC, Pages/Vercel, Neon/Supabase) dan perlu satu keputusan.
 - Info baru dari user: kontributor luar (banyak pembuat game + penulis). Artinya katalog bisa memuat game milik developer lain, bukan hanya game sendiri.
-- Pertanyaan terbuka: alur pebisnis dari melihat jasa web sampai menghubungi (WhatsApp, form brief, paket harga, atau order online).
+- W2: pilihan arsitektur disodorkan ke user (A stack persis + admin bikin sendiri, B Next.js + Payload CMS, C Hono di Workers + Supabase); menunggu pilihan.
