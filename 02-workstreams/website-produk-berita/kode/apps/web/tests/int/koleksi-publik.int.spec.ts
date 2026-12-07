@@ -165,6 +165,7 @@ describe('email pendaftar baru', () => {
     process.env.ADMIN_EMAIL = 'admin@contoh.test'
     const spy = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined as never)
     await daftar()
+    await new Promise((r) => setImmediate(r))
     expect(spy).toHaveBeenCalledTimes(1)
     expect(spy.mock.calls[0][0]).toMatchObject({
       to: 'admin@contoh.test',
@@ -185,10 +186,19 @@ describe('email pendaftar baru', () => {
   it('kegagalan sendEmail tidak menggagalkan pendaftaran', async () => {
     process.env.ADMIN_EMAIL = 'admin@contoh.test'
     vi.spyOn(payload, 'sendEmail').mockRejectedValue(new Error('smtp mati'))
-    vi.spyOn(payload.logger, 'error').mockImplementation(() => payload.logger)
+    const err = vi.spyOn(payload.logger, 'error').mockImplementation(() => payload.logger)
+    const u = await daftar()
+    await new Promise((r) => setImmediate(r))
+    expect(u.status).toBe('menunggu')
+    expect(err).toHaveBeenCalled()
+  })
+
+  it('sendEmail yang menggantung tidak menahan pendaftaran', async () => {
+    process.env.ADMIN_EMAIL = 'admin@contoh.test'
+    vi.spyOn(payload, 'sendEmail').mockReturnValue(new Promise(() => {}) as never)
     const u = await daftar()
     expect(u.status).toBe('menunggu')
-  })
+  }, 10_000)
 
   it('tidak mengirim untuk akun yang dibuat langsung disetujui', async () => {
     process.env.ADMIN_EMAIL = 'admin@contoh.test'

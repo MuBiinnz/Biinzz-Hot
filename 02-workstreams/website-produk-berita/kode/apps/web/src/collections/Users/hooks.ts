@@ -84,14 +84,16 @@ export const beritahuAdminPendaftar: CollectionAfterChangeHook = async ({ doc, o
     req.payload.logger.warn('ADMIN_EMAIL belum diatur; notifikasi pendaftar baru dilewati.')
     return doc
   }
-  try {
-    await req.payload.sendEmail({
-      to: tujuan,
-      subject: `Pendaftar baru: ${doc.nama} (${doc.role})`,
-      text: `${doc.nama} (${doc.email}) mendaftar sebagai ${doc.role} dan menunggu persetujuan di dashboard admin.`,
-    })
-  } catch (err) {
-    req.payload.logger.error({ err }, 'Gagal mengirim email notifikasi pendaftar baru.')
-  }
+  // Tidak di-await: pengiriman email tidak boleh menahan request pendaftaran maupun transaksinya.
+  const { payload } = req
+  void Promise.resolve()
+    .then(() =>
+      payload.sendEmail({
+        to: tujuan,
+        subject: `Pendaftar baru: ${doc.nama} (${doc.role})`,
+        text: `${doc.nama} (${doc.email}) mendaftar sebagai ${doc.role} dan menunggu persetujuan di dashboard admin.`,
+      }),
+    )
+    .catch((err) => payload.logger.error({ err }, 'Gagal mengirim email notifikasi pendaftar baru.'))
   return doc
 }
