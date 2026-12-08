@@ -26,7 +26,10 @@ services:
       DATABASE_URI: ${SMOKE_DATABASE_URI:-postgresql://smoke:smoke@db:5432/smoke}
       PAYLOAD_SECRET: smoke-secret-hanya-untuk-uji-asap
       PAYOUT_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
-      NEXT_PUBLIC_SERVER_URL: http://localhost:3300
-      DEMO_ORIGIN: http://localhost:3300
+      SITE_URL: ${SMOKE_SITE_URL:-https://smoke.example}
+      DEMO_ORIGIN: https://demo.smoke.example
+      WA_ADMIN: '6281234567890'
+      TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
     ports:
       - '127.0.0.1:3300:3000'

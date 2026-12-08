@@ -22,6 +22,10 @@ import { migrations } from './migrations'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+// Dibaca saat server start (bukan dibakar saat `next build`): satu image untuk staging & produksi.
+const produksi = process.env.NODE_ENV === 'production'
+const situs = process.env.SITE_URL?.trim().replace(/\/+$/, '')
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -46,6 +50,9 @@ export default buildConfig({
     : {}),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
+  ...(produksi && situs
+    ? { serverURL: situs, cors: [situs], csrf: [situs], cookiePrefix: 'biinzz' }
+    : {}),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

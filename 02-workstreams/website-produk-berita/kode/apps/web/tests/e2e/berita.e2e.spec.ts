@@ -111,3 +111,21 @@ test('laporan ke artikel yang tidak terbit ditolak', async ({ page }) => {
   await expect(page.locator('p[role="alert"]')).toHaveText('Konten yang dilaporkan tidak ditemukan.')
   expect((await payload.count({ collection: 'laporan', overrideAccess: true })).totalDocs).toBe(sebelum)
 })
+
+test('halaman ekstrem dibatasi: 1e21 jadi halaman 1, 999 menampilkan kosong dengan tautan kembali', async ({ page }) => {
+  const res1 = await page.goto('/berita?halaman=1e21')
+  expect(res1?.status()).toBe(200)
+  await expect(kartu(page)).toHaveCount(12)
+
+  const res2 = await page.goto('/berita?halaman=999')
+  expect(res2?.status()).toBe(200)
+  await expect(kartu(page)).toHaveCount(0)
+  const kembali = page.getByRole('link', { name: /kembali ke halaman 1/i })
+  await expect(kembali).toBeVisible()
+  await kembali.click()
+  await expect(kartu(page)).toHaveCount(12)
+
+  expect((await page.goto('/berita?halaman=99999999999999999999999'))?.status()).toBe(200)
+  expect((await page.goto('/berita?halaman=abc'))?.status()).toBe(200)
+  expect((await page.goto(`/berita?q=${'a'.repeat(500)}`))?.status()).toBe(200)
+})

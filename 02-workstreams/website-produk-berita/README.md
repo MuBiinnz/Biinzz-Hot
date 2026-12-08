@@ -102,7 +102,7 @@ Kode: [`kode/`](kode/) (Bun monorepo, `apps/web` = Next.js 16 + Payload 3.94 + P
 - Set `serverURL` Payload (tautan email lupa sandi masih relatif), cookie `secure`, CORS/CSRF.
 - `DEMO_ORIGIN` produksi wajib berbeda origin dari situs; tolak saat boot bila sama.
 - Sanitasi tautan rich text (hanya http(s), mailto, relatif).
-- Validasi env saat boot (`WA_ADMIN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_SERVER_URL`).
+- Validasi env saat boot (`WA_ADMIN`, `TURNSTILE_SECRET_KEY`, `SITE_URL`).
 - Batas `?halaman=` dan panjang `?q=` di portal berita.
 - Rate limit (Redis) untuk login, daftar, brief, laporkan.
 - Runbook deploy: buat admin pertama segera setelah deploy.

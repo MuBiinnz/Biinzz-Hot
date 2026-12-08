@@ -111,6 +111,11 @@ export async function ambilArtikelTerbaru(limit: number): Promise<Artikel[]> {
 }
 
 export const ARTIKEL_PER_HALAMAN = 12
+export const HALAMAN_MAKS = 1000
+
+// Bilangan bulat 1..HALAMAN_MAKS; NaN/Infinity/notasi ilmiah besar menjadi 1 atau dibatasi.
+export const batasiHalaman = (n: number | undefined): number =>
+  Number.isFinite(n) ? Math.min(HALAMAN_MAKS, Math.max(1, Math.floor(n as number))) : 1
 
 const FIELD_PUBLIK_PENULIS = { ...FIELD_PUBLIK_USER, role: true } as const
 
@@ -141,7 +146,7 @@ export async function ambilArtikel(
   opsi: { kategori?: string; q?: string; halaman?: number } = {},
 ): Promise<{ docs: Artikel[]; halaman: number; totalHalaman: number }> {
   const payload = await ambilPayload()
-  const q = opsi.q?.trim()
+  const q = opsi.q?.trim().slice(0, 100)
   const { docs, page, totalPages } = await payload.find({
     collection: 'artikel',
     where: {
@@ -153,7 +158,7 @@ export async function ambilArtikel(
     },
     sort: '-tanggalTerbit',
     limit: ARTIKEL_PER_HALAMAN,
-    page: Math.max(1, Math.floor(opsi.halaman ?? 1) || 1),
+    page: batasiHalaman(opsi.halaman),
     depth: 1,
     select: { judul: true, slug: true, sampul: true, ringkasan: true, tanggalTerbit: true, kategori: true },
     populate: { kategori: { nama: true, slug: true } },

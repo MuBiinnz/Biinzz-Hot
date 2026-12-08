@@ -162,7 +162,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         <TombolLaporkan
           jenisTarget="produk"
           idTarget={produk.id}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''}
+          siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
         />
       </footer>
     </article>
