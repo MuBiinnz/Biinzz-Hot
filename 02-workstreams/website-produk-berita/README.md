@@ -1,7 +1,7 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (Fase 1 selesai, menunggu review user)
+- **Status:** 🔄 Berjalan (F1 & F2a selesai; deploy menunggu VPS & domain)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
@@ -12,7 +12,7 @@
 | W2 | Pilih pendekatan arsitektur | ✅ Selesai |
 | W3 | Dokumen desain disetujui | ✅ Selesai |
 | W4 | Rencana implementasi | ✅ Selesai |
-| W5 | Implementasi (F1–F6) | 🔄 Berjalan: F1 ✅, F2–F6 ⏳ |
+| W5 | Implementasi (F1–F6) | 🔄 Berjalan: F1 ✅, F2a ✅, F2b (deploy sungguhan) ⏳ menunggu VPS & domain, F3–F6 ⏳ |
 
 ## Permintaan awal user (2026-12-07)
 
@@ -98,15 +98,23 @@ Kode: [`kode/`](kode/) (Bun monorepo, `apps/web` = Next.js 16 + Payload 3.94 + P
 - **Tes:** Vitest (integrasi) + Playwright (e2e); semua hijau, angka terakhir ada di log 2026-12-08.
 - **Keputusan teknis AI:** [`03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`](../../03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md).
 
-### Backlog untuk F2 (dari review akhir, belum dikerjakan)
-- Set `serverURL` Payload (tautan email lupa sandi masih relatif), cookie `secure`, CORS/CSRF.
-- `DEMO_ORIGIN` produksi wajib berbeda origin dari situs; tolak saat boot bila sama.
-- Sanitasi tautan rich text (hanya http(s), mailto, relatif).
-- Validasi env saat boot (`WA_ADMIN`, `TURNSTILE_SECRET_KEY`, `SITE_URL`).
-- Batas `?halaman=` dan panjang `?q=` di portal berita.
-- Rate limit (Redis) untuk login, daftar, brief, laporkan.
-- Runbook deploy: buat admin pertama segera setelah deploy.
-- Tes e2e dijalankan `--workers=1` (paralel sering timeout saat kompilasi awal).
+### Backlog F2 (status setelah F2a)
+- ✅ Dikerjakan di F2a: `serverURL`, cookie `secure`, CORS/CSRF; validasi env saat boot; `DEMO_ORIGIN` wajib beda origin & https; sanitasi tautan rich text; batas `?halaman=`/`?q=`.
+- ⏳ F3: rate limit (Redis) untuk login, daftar, brief, laporkan.
+- ⏳ Saat deploy pertama (F2b): uji bucket R2 sungguhan, firewall Cloudflare, perpanjangan TLS lewat Cloudflare, login admin di balik Cloudflare + Caddy.
+- ⏳ Nanti: cek migrasi yang lupa dibuat di CI; tautan internal rich text; persempit blok demo di Caddy saat demo game pertama.
+
+## Hasil Fase 2a — Persiapan deploy (selesai 2026-12-08)
+
+Rencana: [hasil/2026-12-08-rencana-fase-2a-persiapan-deploy.md](hasil/2026-12-08-rencana-fase-2a-persiapan-deploy.md).
+
+- **Image Docker** (`kode/apps/web/Dockerfile`): satu image untuk produksi & staging; migrasi database jalan otomatis saat start, gagal → kontainer berhenti; `/api/sehat`.
+- **Server** (`kode/deploy/`): Docker Compose produksi (web, web-staging, Caddy), Caddyfile, contoh env produksi & staging.
+- **Pengerasan:** env wajib dicek saat start; tautan aman di artikel & deskripsi produk; batas input portal berita.
+- **CI** (`.github/workflows/`): tes otomatis di setiap PR; image ke GHCR saat `main` berubah; tombol deploy manual (aktif setelah secret VPS diisi).
+- **Backup:** harian ke bucket R2 **privat terpisah**, rotasi 14 harian + 8 mingguan, skrip restore dengan pengaman produksi; firewall khusus IP Cloudflare.
+- **Runbook deploy:** [kode/deploy/RUNBOOK.md](kode/deploy/RUNBOOK.md): langkah demi langkah dari sewa VPS sampai admin pertama, backup, dan rollback.
+- **Keputusan teknis AI:** [`03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-2a.md`](../../03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-2a.md).
 
 ## Catatan brainstorming (belum diputuskan)
 

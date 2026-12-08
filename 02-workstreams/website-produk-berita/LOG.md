@@ -75,3 +75,19 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **File berubah:** `kode/**` (20 commit di branch `feat/20261207-website-fase-1`), `README.md`, `LOG.md`.
 - **Hasil / status:** F1 selesai. Tes integrasi 146/146, e2e 23/23 (serial), tsc & build bersih. Menunggu review user sebelum F2 (deploy).
 - **PR:** #13
+
+## 2026-12-08
+
+### 10:00–13:30 — Fase 2a: persiapan deploy (tanpa VPS & domain)
+- **Perintah user:** "lanjutkan tapi untuk vps dan domain aku belum ada" → memilih "Persiapan deploy"; menyetujui rencana F2a; "lanjutkan sampai tuntas".
+- **Dikerjakan:**
+  - Rencana F2a (4 task) ditulis dan disetujui user, lalu dieksekusi dengan subagen dengan review per task dan review akhir.
+  - Task 1: migrasi Payload, image Docker, compose produksi, Caddy, `/api/sehat`.
+  - Task 2: validasi env, satu image untuk produksi & staging, tautan aman, batas input berita.
+  - Task 3: GitHub Actions (CI, image GHCR, deploy manual). CI sungguhan hijau di PR #14.
+  - Task 4: backup & restore, firewall Cloudflare, runbook.
+  - Review akhir: 1 temuan kritis (backup bisa diunduh publik) dan 1 penting (staging bisa mematikan produksi). Keduanya diperbaiki dan diperiksa ulang.
+  - 15 keputusan teknis AI dicatat di `03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-2a.md`.
+- **File berubah:** `kode/apps/web/**`, `kode/deploy/**`, `kode/README.md`, `.github/workflows/*`, `README.md`, `LOG.md`, `hasil/2026-12-08-rencana-fase-2a-persiapan-deploy.md`.
+- **Hasil / status:** F2a selesai; deploy sungguhan (F2b) menunggu VPS & domain.
+- **PR:** #14
