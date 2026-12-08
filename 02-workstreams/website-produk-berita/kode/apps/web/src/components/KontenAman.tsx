@@ -27,6 +27,6 @@ const konverter: JSXConverters = {
   },
 }
 
-export function KontenArtikel({ data }: { data: SerializedEditorState }) {
+export function KontenAman({ data }: { data: SerializedEditorState }) {
   return <RichText data={data} converters={konverter} />
 }

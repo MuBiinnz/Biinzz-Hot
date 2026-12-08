@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import { KontenArtikel } from '@/components/KontenArtikel'
+import { KontenAman } from '@/components/KontenAman'
 
 const teks = (t: string) => ({ type: 'text', version: 1, text: t, format: 0, detail: 0, mode: 'normal', style: '' })
 const tautan = (type: 'link' | 'autolink', url: string, label: string) => ({
@@ -20,10 +20,10 @@ const dok = (...anak: unknown[]) =>
     root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, children: anak }] },
   }) as unknown as SerializedEditorState
 
-describe('KontenArtikel tautan', () => {
+describe('KontenAman tautan', () => {
   it('membuang href untuk javascript: dan data:, mempertahankan teks', () => {
     const html = renderToStaticMarkup(
-      createElement(KontenArtikel, {
+      createElement(KontenAman, {
         data: dok(
           tautan('link', 'javascript:alert(1)', 'klik-js'),
           tautan('link', 'data:text/html,<script>1</script>', 'klik-data'),
@@ -41,9 +41,21 @@ describe('KontenArtikel tautan', () => {
 
   it('tautan aman tetap menjadi <a href>', () => {
     const html = renderToStaticMarkup(
-      createElement(KontenArtikel, { data: dok(tautan('link', 'https://aman.example/x', 'aman'), tautan('link', '/berita/y', 'dalam')) }),
+      createElement(KontenAman, { data: dok(tautan('link', 'https://aman.example/x', 'aman'), tautan('link', '/berita/y', 'dalam')) }),
     )
     expect(html).toContain('href="https://aman.example/x"')
     expect(html).toContain('href="/berita/y"')
+  })
+})
+
+describe('deskripsi produk (konverter yang sama dipakai halaman produk)', () => {
+  it('tautan javascript: dan data: pada deskripsi dirender tanpa href', () => {
+    const html = renderToStaticMarkup(
+      createElement(KontenAman, {
+        data: dok(tautan('link', 'javascript:void(0)', 'unduh'), tautan('link', 'data:text/html;base64,AAAA', 'lihat')),
+      }),
+    )
+    expect(html).toContain('unduh')
+    expect(html).not.toMatch(/javascript:|href="data:|<a/i)
   })
 })

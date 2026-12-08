@@ -56,6 +56,19 @@ describe('validasiEnv produksi', () => {
     }
   })
 
+  it('SITE_URL harus origin saja', () => {
+    for (const u of ['https://situs.example/blog', 'https://situs.example/?a=1', 'https://situs.example/#x']) {
+      expect(() => validasiEnv(ubah({ SITE_URL: u }), 'production')).toThrow(/origin saja/)
+    }
+    expect(validasiEnv(ubah({ SITE_URL: 'https://situs.example/' }), 'production')).toEqual([])
+  })
+
+  it('DEMO_ORIGIN harus https dan bukan origin opaque', () => {
+    for (const u of ['http://demo.example', 'javascript:alert(1)', 'data:text/html,x']) {
+      expect(() => validasiEnv(ubah({ DEMO_ORIGIN: u }), 'production')).toThrow(/DEMO_ORIGIN/)
+    }
+  })
+
   it('DEMO_ORIGIN harus beda origin dari SITE_URL', () => {
     expect(() => validasiEnv(ubah({ DEMO_ORIGIN: 'https://situs.example/jalur' }), 'production')).toThrow(/DEMO_ORIGIN/)
     expect(() => validasiEnv(ubah({ DEMO_ORIGIN: 'bukan-url' }), 'production')).toThrow(/DEMO_ORIGIN/)

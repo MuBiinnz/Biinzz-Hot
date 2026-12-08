@@ -26,12 +26,15 @@ export function validasiEnv(env: NodeJS.ProcessEnv, mode: ModeEnv): string[] {
   if (!env.SITE_URL?.trim()) masalah.push('SITE_URL wajib diisi')
   else if (!situs || situs.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(situs.hostname)) {
     masalah.push('SITE_URL harus URL https dan bukan localhost/127.0.0.1')
+  } else if ((situs.pathname !== '/' && situs.pathname !== '') || situs.search || situs.hash) {
+    masalah.push('SITE_URL harus berupa origin saja tanpa path, query, atau hash, mis. https://domain.com')
   }
 
   if (!env.DEMO_ORIGIN?.trim()) masalah.push('DEMO_ORIGIN wajib diisi')
   else {
     const demo = origin(env.DEMO_ORIGIN.trim())
     if (!demo) masalah.push('DEMO_ORIGIN bukan URL yang valid')
+    else if (demo.protocol !== 'https:' || demo.origin === 'null') masalah.push('DEMO_ORIGIN harus URL https')
     else if (situs && demo.origin === situs.origin) masalah.push('DEMO_ORIGIN harus beda origin dari SITE_URL')
   }
 

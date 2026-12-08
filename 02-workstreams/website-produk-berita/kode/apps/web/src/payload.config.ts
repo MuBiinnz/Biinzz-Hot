@@ -24,7 +24,13 @@ const dirname = path.dirname(filename)
 
 // Dibaca saat server start (bukan dibakar saat `next build`): satu image untuk staging & produksi.
 const produksi = process.env.NODE_ENV === 'production'
-const situs = process.env.SITE_URL?.trim().replace(/\/+$/, '')
+const situs = (() => {
+  try {
+    return process.env.SITE_URL?.trim() ? new URL(process.env.SITE_URL.trim()).origin : undefined
+  } catch {
+    return undefined // validasiEnv melaporkan nilai tidak valid saat boot
+  }
+})()
 
 export default buildConfig({
   admin: {

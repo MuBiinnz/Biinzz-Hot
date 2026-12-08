@@ -22,6 +22,7 @@ describe('tautanAman', () => {
     'vbscript:x',
     'file:///etc/passwd',
     '//evil.example/x',
+    '/\\evil.example',
     'contoh.example/x',
     '',
     undefined,

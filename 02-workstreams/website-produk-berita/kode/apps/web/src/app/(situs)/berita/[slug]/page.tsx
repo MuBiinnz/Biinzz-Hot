@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { KontenArtikel } from '@/components/KontenArtikel'
+import { KontenAman } from '@/components/KontenAman'
 import { KartuSampul } from '@/components/KartuSampul'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
 import type { Metadata } from 'next'
@@ -81,7 +81,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
         </div>
       ) : null}
 
-      {artikel.konten ? <KontenArtikel data={artikel.konten} /> : null}
+      {artikel.konten ? <KontenAman data={artikel.konten} /> : null}
 
       {sumber ? (
         <p>
