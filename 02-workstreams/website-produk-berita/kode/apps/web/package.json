@@ -5,6 +5,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "salin:decoder": "node scripts/salin-decoder.mjs",
+    "predev": "node scripts/salin-decoder.mjs",
+    "prebuild": "node scripts/salin-decoder.mjs",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
@@ -25,6 +28,8 @@
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/storage-s3": "3.94.2",
     "@payloadcms/ui": "3.94.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/postcss": "4",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
@@ -35,7 +40,8 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "sharp": "0.35.4",
-    "tailwindcss": "4"
+    "tailwindcss": "4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -44,6 +50,7 @@
     "@types/pg": "8.20.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "4.5.2",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
