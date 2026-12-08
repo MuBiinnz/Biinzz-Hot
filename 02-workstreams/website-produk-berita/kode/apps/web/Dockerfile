@@ -31,15 +31,18 @@ FROM node:22-slim AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    MEDIA_DIR=/app/media
 WORKDIR /app
 RUN groupadd --system --gid 1001 app && useradd --system --uid 1001 --gid app app
 COPY --from=build --chown=app:app /app/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=app:app /app/apps/web/public ./apps/web/public
+# Folder media fallback (bila R2 tidak diatur) harus bisa ditulis user non-root.
+RUN mkdir -p /app/media && chown app:app /app/media
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/sehat').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-# Migrasi dijalankan Payload saat start (prodMigrations, NODE_ENV=production).
+# Migrasi dijalankan saat boot oleh src/instrumentation.ts (prodMigrations); gagal -> proses exit 1.
 CMD ["node", "apps/web/server.js"]

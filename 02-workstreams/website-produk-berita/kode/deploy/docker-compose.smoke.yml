@@ -23,7 +23,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URI: postgresql://smoke:smoke@db:5432/smoke
+      DATABASE_URI: ${SMOKE_DATABASE_URI:-postgresql://smoke:smoke@db:5432/smoke}
       PAYLOAD_SECRET: smoke-secret-hanya-untuk-uji-asap
       PAYOUT_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       NEXT_PUBLIC_SERVER_URL: http://localhost:3300
