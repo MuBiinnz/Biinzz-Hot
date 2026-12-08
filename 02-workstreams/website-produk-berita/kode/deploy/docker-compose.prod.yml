@@ -1,0 +1,42 @@
+# Produksi + staging di satu VPS, di belakang Caddy (TLS otomatis).
+# Jalankan dari folder deploy/:  TAG=main docker compose -f docker-compose.prod.yml up -d
+# Variabel DOMAIN / DEMO_DOMAIN dibaca Caddy dari .env.prod (--env-file .env.prod) atau shell.
+services:
+  web:
+    image: ghcr.io/mubiinnz/biinzz-web:${TAG:-main}
+    env_file: .env.prod
+    restart: unless-stopped
+    mem_limit: 2g
+    expose:
+      - '3000'
+
+  web-staging:
+    image: ghcr.io/mubiinnz/biinzz-web:${TAG:-main}
+    env_file: .env.staging
+    restart: unless-stopped
+    mem_limit: 1g
+    expose:
+      - '3000'
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN wajib diisi}
+      DEMO_DOMAIN: ${DEMO_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - web-staging
+
+volumes:
+  caddy_data:
+  caddy_config:

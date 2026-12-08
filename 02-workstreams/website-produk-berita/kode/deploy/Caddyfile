@@ -1,0 +1,30 @@
+# Domain diisi lewat env: DOMAIN (wajib), DEMO_DOMAIN (opsional, lihat blok di bawah).
+
+(keamanan) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	import keamanan
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+staging.{$DOMAIN} {
+	import keamanan
+	encode zstd gzip
+	reverse_proxy web-staging:3000
+}
+
+# Origin demo terpisah (isolasi demo game). Aktifkan setelah DEMO_DOMAIN diarahkan ke VPS
+# dan origin demo siap; hapus tanda komentar blok di bawah.
+# {$DEMO_DOMAIN} {
+# 	import keamanan
+# 	encode zstd gzip
+# 	reverse_proxy web:3000
+# }

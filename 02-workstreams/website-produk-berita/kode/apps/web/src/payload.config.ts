@@ -17,6 +17,7 @@ import { Faq } from './collections/Faq'
 import { Laporan } from './collections/Laporan'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -52,6 +53,9 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
     },
+    // Dev/tes memakai schema push; produksi hanya menjalankan migrasi saat start.
+    push: process.env.NODE_ENV !== 'production',
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [
