@@ -1,9 +1,24 @@
 import { notFound } from 'next/navigation'
 import { KartuSampul } from '@/components/KartuSampul'
+import type { Metadata } from 'next'
 import { ambilDeveloperBySlug } from '@/lib/data'
+import { metaDetail, urlSampul } from '@/lib/seo'
 
 // Konten bisa diturunkan kapan saja; jangan di-cache.
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const hasil = await ambilDeveloperBySlug(slug)
+  if (!hasil) return { title: 'Developer tidak ditemukan | Biinzz' }
+  const { developer, produk } = hasil
+  return metaDetail({
+    judul: developer.namaStudio || developer.nama,
+    deskripsi: developer.bio,
+    path: `/developer/${developer.slug}`,
+    gambar: urlSampul(typeof developer.foto === 'object' ? developer.foto : null) ?? urlSampul(produk[0]?.sampul),
+  })
+}
 
 export default async function HalamanDeveloper({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { hanyaAdmin } from '@/access'
+import { hanyaAdmin, sembunyikanDariKontributor } from '@/access'
 
 export const Paket: CollectionConfig = {
   slug: 'paket',
   labels: { singular: 'Paket', plural: 'Paket' },
-  admin: { useAsTitle: 'nama' },
+  admin: { useAsTitle: 'nama', hidden: sembunyikanDariKontributor },
   access: { read: () => true, create: hanyaAdmin, update: hanyaAdmin, delete: hanyaAdmin },
   fields: [
     { name: 'nama', type: 'text', required: true },

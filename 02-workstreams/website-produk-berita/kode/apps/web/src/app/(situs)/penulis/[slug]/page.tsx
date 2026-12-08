@@ -1,10 +1,25 @@
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { KartuSampul } from '@/components/KartuSampul'
+import type { Metadata } from 'next'
 import { ambilPenulisBySlug } from '@/lib/data'
+import { metaDetail, urlSampul } from '@/lib/seo'
 
 // Konten bisa diturunkan kapan saja; jangan di-cache.
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const hasil = await ambilPenulisBySlug(slug)
+  if (!hasil) return { title: 'Penulis tidak ditemukan | Biinzz' }
+  const { penulis, artikel } = hasil
+  return metaDetail({
+    judul: penulis.nama,
+    deskripsi: penulis.bio,
+    path: `/penulis/${penulis.slug}`,
+    gambar: urlSampul(typeof penulis.foto === 'object' ? penulis.foto : null) ?? urlSampul(artikel[0]?.sampul as never),
+  })
+}
 
 export default async function HalamanPenulis({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

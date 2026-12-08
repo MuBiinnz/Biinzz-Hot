@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig, Where } from 'payload'
-import { isAdmin, isKontributorAktif } from '@/access'
+import { filterDaftarMilik, isAdmin, isKontributorAktif, tampilkanUntukPeran } from '@/access'
 import { fieldSlug } from '@/lib/slug'
 import type { User } from '@/payload-types'
 import { aturStatusTerbit } from './hooks'
@@ -15,7 +15,7 @@ const bacaArtikel: Access = ({ req: { user } }): boolean | Where => {
 export const Artikel: CollectionConfig = {
   slug: 'artikel',
   labels: { singular: 'Artikel', plural: 'Artikel' },
-  admin: { useAsTitle: 'judul' },
+  admin: { useAsTitle: 'judul', hidden: tampilkanUntukPeran('penulis'), baseFilter: filterDaftarMilik('penulis') },
   access: {
     read: bacaArtikel,
     create: ({ req: { user } }) => isAdmin(user as User | null) || penulisAktif(user as User | null),

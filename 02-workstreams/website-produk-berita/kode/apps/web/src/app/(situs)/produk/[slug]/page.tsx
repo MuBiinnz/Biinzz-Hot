@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DemoGame } from '@/components/DemoGame'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
+import type { Metadata } from 'next'
 import { ambilProdukBySlug } from '@/lib/data'
+import { jsonLdAman, metaDetail, urlAbsolut, urlSampul } from '@/lib/seo'
 import { adalahUrlDemo, idYoutube } from '@/lib/validasi'
 import type { Media } from '@/payload-types'
 
@@ -21,6 +23,18 @@ const LABEL_PLATFORM = {
 
 const gambarMedia = (m: Media | number): Media | null => (typeof m === 'object' && m.url ? m : null)
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const produk = await ambilProdukBySlug(slug)
+  if (!produk) return { title: 'Produk tidak ditemukan | Biinzz' }
+  return metaDetail({
+    judul: produk.nama,
+    deskripsi: produk.spesifikasi?.map((s) => `${s.label}: ${s.nilai}`).join(', '),
+    path: `/produk/${produk.slug}`,
+    gambar: urlSampul(produk.sampul),
+  })
+}
+
 export default async function DetailProduk({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const produk = await ambilProdukBySlug(slug)
@@ -33,10 +47,22 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
   const idTrailer = produk.trailerUrl ? idYoutube(produk.trailerUrl) : null
   const demoSah = !!produk.demoUrl && adalahUrlDemo(produk.demoUrl, process.env.DEMO_ORIGIN)
   const dev = produk.pemilik
+  const adalahGame = typeof produk.jenis === 'object' && produk.jenis?.slug === 'game'
+  const jsonLd = adalahGame
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoGame',
+        name: produk.nama,
+        url: urlAbsolut(`/produk/${produk.slug}`),
+        image: urlSampul(produk.sampul),
+        ...(dev ? { author: { '@type': 'Organization', name: dev.namaStudio || dev.nama } } : {}),
+      }
+    : null
   const kelasTautan = 'inline-block rounded px-4 py-2 font-medium'
 
   return (
     <article className="space-y-8">
+      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }} /> : null}
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{produk.nama}</h1>
         {dev?.slug ? (

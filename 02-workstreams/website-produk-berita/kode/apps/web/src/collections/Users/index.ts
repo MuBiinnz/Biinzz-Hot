@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
-import { adminAtauPemilik, isAdmin, isKontributorAktif } from '@/access'
+import { adminAtauPemilik, isAdmin, isKontributorAktif, sembunyikanDariKontributor } from '@/access'
 import { fieldSlug } from '@/lib/slug'
 import type { User } from '@/payload-types'
 import {
@@ -27,6 +27,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
     useAsTitle: 'nama',
+    hidden: sembunyikanDariKontributor,
   },
   auth: true,
   access: {

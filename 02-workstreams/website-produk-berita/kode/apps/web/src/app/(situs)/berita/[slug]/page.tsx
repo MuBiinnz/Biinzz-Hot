@@ -4,10 +4,25 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { KartuSampul } from '@/components/KartuSampul'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
+import type { Metadata } from 'next'
 import { ambilArtikelBySlug } from '@/lib/data'
+import { jsonLdAman, metaDetail, urlAbsolut, urlSampul } from '@/lib/seo'
 
 // Konten bisa diturunkan kapan saja; jangan di-cache.
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const artikel = await ambilArtikelBySlug(slug)
+  if (!artikel) return { title: 'Berita tidak ditemukan | Biinzz' }
+  return metaDetail({
+    judul: artikel.judul,
+    deskripsi: artikel.ringkasan,
+    path: `/berita/${artikel.slug}`,
+    gambar: urlSampul(artikel.sampul),
+    tipe: 'article',
+  })
+}
 
 export default async function DetailBerita({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -24,8 +39,20 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
     ? new Date(artikel.tanggalTerbit).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })
     : null
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: artikel.judul,
+    url: urlAbsolut(`/berita/${artikel.slug}`),
+    image: urlSampul(artikel.sampul),
+    datePublished: artikel.tanggalTerbit ?? undefined,
+    dateModified: artikel.updatedAt,
+    ...(penulis ? { author: { '@type': 'Person', name: penulis.nama } } : {}),
+  }
+
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }} />
       <header className="space-y-2">
         {artikel.jenis === 'kurasi' ? (
           <p className="inline-block rounded bg-slate-100 px-2 py-0.5 text-sm font-medium">Kurasi</p>

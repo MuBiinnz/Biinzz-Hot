@@ -1,0 +1,30 @@
+'use client'
+
+const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2'
+
+export function FormKontak({ wa }: { wa: string }) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fd = new FormData(e.currentTarget)
+        const nama = String(fd.get('nama') ?? '').trim()
+        const pesan = String(fd.get('pesan') ?? '').trim()
+        window.location.href = `https://wa.me/${wa}?text=${encodeURIComponent(`Halo, saya ${nama}. ${pesan}`)}`
+      }}
+      className="mt-6 space-y-4"
+    >
+      <label className="block">
+        Nama
+        <input name="nama" required maxLength={100} className={input} />
+      </label>
+      <label className="block">
+        Pesan
+        <textarea name="pesan" required rows={4} maxLength={1000} className={input} />
+      </label>
+      <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">
+        Kirim lewat WhatsApp
+      </button>
+    </form>
+  )
+}

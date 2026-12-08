@@ -206,3 +206,41 @@ export async function ambilPenulisBySlug(
   })
   return { penulis: publikPenulis(user), artikel: artikel as Artikel[] }
 }
+
+export type EntriSitemap = { slug: string; diperbarui: string }
+
+export async function ambilEntriSitemap(): Promise<{
+  artikel: EntriSitemap[]
+  produk: EntriSitemap[]
+  developer: EntriSitemap[]
+  penulis: EntriSitemap[]
+}> {
+  const payload = await ambilPayload()
+  const ambil = async (collection: 'artikel' | 'produk' | 'users', where: object) => {
+    const { docs } = await payload.find({
+      collection,
+      where: where as never,
+      limit: 1000,
+      depth: 0,
+      pagination: false,
+      select: { slug: true, updatedAt: true } as never,
+    })
+    return (docs as { slug?: string | null; updatedAt: string }[])
+      .filter((d) => d.slug)
+      .map((d) => ({ slug: d.slug!, diperbarui: d.updatedAt }))
+  }
+  const disetujui = { status: { equals: 'disetujui' } }
+  const [artikel, produk, developer, penulis] = await Promise.all([
+    ambil('artikel', { and: [{ status: TERBIT }, { jenis: { not_equals: 'kurasi' } }] }),
+    ambil('produk', { status: TERBIT }),
+    ambil('users', { and: [disetujui, { role: { equals: 'developer' } }] }),
+    ambil('users', { and: [disetujui, { role: { equals: 'penulis' } }] }),
+  ])
+  return { artikel, produk, developer, penulis }
+}
+
+export async function ambilFaq(): Promise<{ id: number; pertanyaan: string; jawaban: string }[]> {
+  const payload = await ambilPayload()
+  const { docs } = await payload.find({ collection: 'faq', sort: ['urutan', 'createdAt'], limit: 200, depth: 0, pagination: false })
+  return docs
+}

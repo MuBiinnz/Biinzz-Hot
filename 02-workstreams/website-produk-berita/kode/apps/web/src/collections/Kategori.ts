@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '@/access'
+import { isAdmin, sembunyikanDariKontributor } from '@/access'
 import type { User } from '@/payload-types'
 import { fieldSlug } from '@/lib/slug'
 
@@ -8,7 +8,7 @@ const hanyaAdmin = ({ req: { user } }: { req: { user: unknown } }) => isAdmin(us
 export const Kategori: CollectionConfig = {
   slug: 'kategori',
   labels: { singular: 'Kategori', plural: 'Kategori' },
-  admin: { useAsTitle: 'nama' },
+  admin: { useAsTitle: 'nama', hidden: sembunyikanDariKontributor },
   access: {
     read: () => true,
     create: hanyaAdmin,
