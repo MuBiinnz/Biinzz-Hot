@@ -7,7 +7,7 @@ import { Turnstile } from './Turnstile'
 
 type Props = { paket: { id: string; nama: string }[]; paketAwal?: string; siteKey: string }
 
-const input = 'mt-1 w-full rounded border border-garis bg-permukaan text-teks px-3 py-2'
+const input = 'mt-1 w-full rounded border border-kontrol bg-permukaan text-teks px-3 py-2'
 
 export function FormBrief({ paket, paketAwal, siteKey }: Props) {
   const [hasil, aksi] = useActionState(
@@ -84,14 +84,14 @@ export function FormBrief({ paket, paketAwal, siteKey }: Props) {
       </label>
       <Turnstile key={percobaan} siteKey={siteKey} />
       {hasil && !hasil.ok && (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-bahaya">
           {hasil.pesan}
         </p>
       )}
       <button
         type="submit"
         disabled={sedangKirim}
-        className="rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2 disabled:opacity-50"
+        className="min-h-11 rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2 disabled:opacity-50"
       >
         Kirim brief
       </button>

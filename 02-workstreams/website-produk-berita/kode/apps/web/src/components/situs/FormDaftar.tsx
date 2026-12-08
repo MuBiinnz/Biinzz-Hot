@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { daftarKontributor } from '@/app/(situs)/daftar/actions'
 import { Turnstile } from './Turnstile'
 
-const input = 'mt-1 w-full rounded border border-garis bg-permukaan text-teks px-3 py-2'
+const input = 'mt-1 w-full rounded border border-kontrol bg-permukaan text-teks px-3 py-2'
 const PESAN_SUKSES = 'Pendaftaran diterima. Akun Anda akan aktif setelah disetujui admin.'
 
 export function FormDaftar({ siteKey }: { siteKey: string }) {
@@ -60,14 +60,14 @@ export function FormDaftar({ siteKey }: { siteKey: string }) {
       </label>
       <Turnstile key={percobaan} siteKey={siteKey} />
       {hasil && !hasil.ok && (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-bahaya">
           {hasil.pesan}
         </p>
       )}
       <button
         type="submit"
         disabled={sedangKirim}
-        className="rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2 disabled:opacity-50"
+        className="min-h-11 rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2 disabled:opacity-50"
       >
         Daftar
       </button>

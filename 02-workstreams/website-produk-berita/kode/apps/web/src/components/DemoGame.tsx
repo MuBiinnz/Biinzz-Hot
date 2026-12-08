@@ -9,7 +9,7 @@ export function DemoGame({ url, judul }: { url: string; judul: string }) {
       <button
         type="button"
         onClick={() => setAktif(true)}
-        className="rounded border border-garis px-4 py-2 font-medium hover:bg-permukaan"
+        className="min-h-11 rounded border border-kontrol px-4 py-2 font-medium hover:bg-permukaan"
       >
         Main demo
       </button>

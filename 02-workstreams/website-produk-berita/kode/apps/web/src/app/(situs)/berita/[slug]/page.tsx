@@ -97,7 +97,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
           <p className="font-semibold">{paket.nama}</p>
           <Link
             href={`/jasa-web/brief?paket=${paket.id}`}
-            className="inline-block rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2"
+            className="inline-flex min-h-11 items-center rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2"
           >
             Kirim brief untuk paket ini
           </Link>

@@ -58,7 +58,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         ...(dev ? { author: { '@type': 'Organization', name: dev.namaStudio || dev.nama } } : {}),
       }
     : null
-  const kelasTautan = 'inline-block rounded px-4 py-2 font-medium'
+  const kelasTautan = 'inline-flex min-h-11 items-center rounded px-4 py-2 font-medium'
 
   return (
     <article className="space-y-8">
@@ -101,7 +101,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
                     href={t.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${kelasTautan} border border-garis text-sm`}
+                    className={`${kelasTautan} border border-kontrol text-sm`}
                   >
                     Lihat di {LABEL_PLATFORM[t.platform]}
                   </a>

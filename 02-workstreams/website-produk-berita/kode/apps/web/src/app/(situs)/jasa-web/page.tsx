@@ -54,7 +54,7 @@ export default async function JasaWeb() {
               )}
               <Link
                 href={`/jasa-web/brief?paket=${p.id}`}
-                className="mt-6 rounded bg-bisnis px-4 py-2 text-center font-medium text-latar hover:opacity-90"
+                className="mt-6 inline-flex min-h-11 items-center justify-center rounded bg-bisnis px-4 py-2 text-center font-medium text-latar hover:opacity-90"
               >
                 Pilih paket
               </Link>

@@ -21,7 +21,7 @@ export default function Kontak() {
         href={`https://wa.me/${wa}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-block rounded bg-gamer px-4 py-2 font-medium text-latar hover:opacity-90"
+        className="mt-4 inline-flex min-h-11 items-center rounded bg-gamer px-4 py-2 font-medium text-latar hover:opacity-90"
       >
         Chat WhatsApp
       </a>
