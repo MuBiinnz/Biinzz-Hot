@@ -25,3 +25,8 @@ Thumbs.db
 # Env deploy (berisi rahasia) — hanya contoh yang boleh di-commit
 02-workstreams/website-produk-berita/kode/deploy/.env.prod
 02-workstreams/website-produk-berita/kode/deploy/.env.staging
+
+# Hasil backup/restore lokal (dump database; jangan pernah di-commit)
+**/backup-lokal/
+**/pulih/
+*.dump

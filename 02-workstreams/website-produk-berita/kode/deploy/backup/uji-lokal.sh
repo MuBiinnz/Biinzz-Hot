@@ -34,13 +34,14 @@ CREATE TABLE artikel (id serial PRIMARY KEY, judul text);
 INSERT INTO produk (nama, emb) SELECT 'p' || g, '[1,2,3]' FROM generate_series(1,7) g;
 INSERT INTO artikel (judul) SELECT 'a' || g FROM generate_series(1,12) g;" >/dev/null || { echo "seed gagal"; exit 1; }
 export DATABASE_URI="$PGHOST_URI/$SRC"
-unset R2_BUCKET R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY
+unset R2_BACKUP_BUCKET R2_BACKUP_ENDPOINT R2_BACKUP_ACCESS_KEY_ID R2_BACKUP_SECRET_ACCESS_KEY
 
 echo "== Uji 1: backup lalu restore, jumlah baris sama"
 export BACKUP_LOCAL_DIR="$KERJA/bk1"
 cek "backup lokal exit 0" bash "$DIR/backup.sh"
 BERKAS="$(find "$BACKUP_LOCAL_DIR" -name 'biinzz-*.dump' | head -n1)"
 cek "berkas dump ada" test -s "$BERKAS"
+cek "nama dump memuat akhiran acak 8 hex" bash -c '[[ "$(basename "$1")" =~ ^biinzz-[0-9]{8}-[0-9]{4}-[0-9a-f]{8}\.dump$ ]]' _ "$BERKAS"
 cek "tidak ada berkas sementara tersisa" test -z "$(find "$BACKUP_LOCAL_DIR" -name '.*.tmp')"
 psql_q postgres "CREATE DATABASE $DST" >/dev/null
 cek "restore ke DB baru exit 0" env TUJUAN_URI="$PGHOST_URI/$DST" bash "$DIR/restore.sh" "$BERKAS"
@@ -51,7 +52,7 @@ done
 
 echo "== Uji 2: kegagalan tidak merusak backup lama"
 echo "  a) R2 palsu (endpoint tak terjangkau)"
-out="$(R2_BUCKET=bucket-palsu R2_ENDPOINT=http://127.0.0.1:9 R2_ACCESS_KEY_ID=palsu R2_SECRET_ACCESS_KEY=palsu \
+out="$(R2_BACKUP_BUCKET=bucket-palsu R2_BACKUP_ENDPOINT=http://127.0.0.1:9 R2_BACKUP_ACCESS_KEY_ID=palsu R2_BACKUP_SECRET_ACCESS_KEY=palsu \
   BACKUP_LOCAL_DIR="$KERJA/tidak-dipakai" bash "$DIR/backup.sh" 2>&1)"; kode=$?
 cek "exit != 0 (kode $kode)" test "$kode" -ne 0
 cek "tidak ada penghapusan backup" bash -c '! grep -q "hapus backup lama" <<<"$1"' _ "$out"
@@ -63,7 +64,7 @@ BACKUP_LOCAL_DIR="$KERJA/bk2" DATABASE_URI="$PGHOST_URI/tidak_ada_$SUF" bash "$D
 cek "exit != 0 (kode $kode)" test "$kode" -ne 0
 cek "backup lama utuh (2 berkas)" test "$(find "$KERJA/bk2" -type f | wc -l)" -eq 2
 echo "  c) R2 tidak lengkap (bucket tanpa kunci)"
-R2_BUCKET=x bash "$DIR/backup.sh" >/dev/null 2>&1; kode=$?
+R2_BACKUP_BUCKET=x bash "$DIR/backup.sh" >/dev/null 2>&1; kode=$?
 cek "exit != 0 (kode $kode)" test "$kode" -ne 0
 
 echo "== Uji 3: rotasi 14 harian + 8 mingguan"
@@ -71,7 +72,7 @@ R="$KERJA/rot"; mkdir -p "$R"
 for i in $(seq 1 120); do
   d="$(date -d "-$i days" +%Y%m%d)"
   echo x > "$R/biinzz-$d-0200.dump"
-  [ $((i % 9)) -eq 0 ] && echo x > "$R/biinzz-$d-1130.dump"
+  [ $((i % 9)) -eq 0 ] && echo x > "$R/biinzz-$d-1130-a1b2c3d4.dump"
 done
 echo x > "$R/catatan-saya.txt"
 BACKUP_LOCAL_DIR="$R" bash "$DIR/backup.sh" >/dev/null 2>&1; kode=$?
@@ -89,7 +90,7 @@ awal = []
 for i in range(1, 121):
     d = (today - datetime.timedelta(days=i)).strftime("%Y%m%d")
     awal.append(f"biinzz-{d}-0200.dump")
-    if i % 9 == 0: awal.append(f"biinzz-{d}-1130.dump")
+    if i % 9 == 0: awal.append(f"biinzz-{d}-1130-a1b2c3d4.dump")
 baru = [n for n in names if n.startswith("biinzz-" + today.strftime("%Y%m%d"))]
 awal += baru
 awal = sorted(set(awal), reverse=True)
@@ -164,7 +165,7 @@ pantau_ps "$KERJA/bocor1"; wait
 PATH="$KERJA/shim:$PATH" BACKUP_LOCAL_DIR="$KERJA/bk-shim" bash "$DIR/backup.sh" >/dev/null 2>&1 &
 pantau_ps "$KERJA/bocor2"; wait
 R2_SECRET_RAHASIA="rahasia-r2-uji-$SUF"
-PATH="$KERJA/shim:$PATH" R2_BUCKET=b R2_ENDPOINT=http://127.0.0.1:9 R2_ACCESS_KEY_ID=kunci-uji-$SUF R2_SECRET_ACCESS_KEY="$R2_SECRET_RAHASIA" bash "$DIR/backup.sh" >/dev/null 2>&1
+PATH="$KERJA/shim:$PATH" R2_BACKUP_BUCKET=b R2_BACKUP_ENDPOINT=http://127.0.0.1:9 R2_BACKUP_ACCESS_KEY_ID=kunci-uji-$SUF R2_BACKUP_SECRET_ACCESS_KEY="$R2_SECRET_RAHASIA" bash "$DIR/backup.sh" >/dev/null 2>&1
 cek "log docker tidak memuat password/URI" bash -c '! grep -q -e "postgres:postgres" -e "@127.0.0.1" -e "$1" -e "kunci-uji-$2" "$3"' _ "$R2_SECRET_RAHASIA" "$SUF" "$KERJA/docker-argv.log"
 cek "log docker memang terisi (shim bekerja: $(wc -l < "$KERJA/docker-argv.log") panggilan)" test "$(wc -l < "$KERJA/docker-argv.log")" -ge 4
 cek "log docker memuat -e PGPASSWORD tanpa nilai" grep -q -e '-e PGPASSWORD' "$KERJA/docker-argv.log"

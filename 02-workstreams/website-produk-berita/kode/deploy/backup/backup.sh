@@ -3,8 +3,9 @@
 #
 # Wajib : DATABASE_URI  (pakai URL langsung Neon, BUKAN yang berakhiran -pooler).
 #         Parameter URI yang didukung: sslmode, channel_binding, connect_timeout, options, application_name
-# Mode R2 (semua harus terisi): R2_BUCKET, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
-# Mode lokal (uji): bila R2_BUCKET kosong, berkas disimpan di BACKUP_LOCAL_DIR (bawaan ./backup-lokal)
+# Bucket backup WAJIB privat dan terpisah dari bucket media (token API khusus bucket itu saja).
+# Mode R2 (semua harus terisi): R2_BACKUP_BUCKET, R2_BACKUP_ENDPOINT, R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+# Mode lokal (uji): bila R2_BACKUP_BUCKET kosong, berkas disimpan di BACKUP_LOCAL_DIR (bawaan ./backup-lokal)
 # Opsional: PG_IMAGE (bawaan postgres:17), RCLONE_IMAGE (bawaan rclone/rclone:1.76.0),
 #           KEEP_DAILY (14), KEEP_WEEKLY (8)
 #
@@ -21,7 +22,9 @@ KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"
 BACKUP_LOCAL_DIR="${BACKUP_LOCAL_DIR:-./backup-lokal}"
 R2_PREFIX="backup/db"
-POLA='^biinzz-[0-9]{8}-[0-9]{4}\.dump$'
+# Akhiran acak 8 hex opsional (nama lama tanpa akhiran tetap dikenali). Nama yang tidak bisa
+# ditebak adalah lapis tambahan; perlindungan utamanya: bucket backup PRIVAT, terpisah dari media.
+POLA='^biinzz-[0-9]{8}-[0-9]{4}(-[0-9a-f]{8})?\.dump$'
 
 log() { printf '[backup %s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
 gagal() { log "GAGAL: $*"; exit 1; }
@@ -31,9 +34,9 @@ command -v docker >/dev/null || gagal "docker tidak ditemukan"
 case "$KEEP_DAILY$KEEP_WEEKLY" in *[!0-9]*) gagal "KEEP_DAILY/KEEP_WEEKLY harus angka" ;; esac
 
 MODE=lokal
-if [ -n "${R2_BUCKET:-}" ]; then
-  for v in R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
-    [ -n "${!v:-}" ] || gagal "R2_BUCKET terisi tapi $v kosong"
+if [ -n "${R2_BACKUP_BUCKET:-}" ]; then
+  for v in R2_BACKUP_ENDPOINT R2_BACKUP_ACCESS_KEY_ID R2_BACKUP_SECRET_ACCESS_KEY; do
+    [ -n "${!v:-}" ] || gagal "R2_BACKUP_BUCKET terisi tapi $v kosong"
   done
   MODE=r2
 fi
@@ -42,15 +45,15 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 chmod 755 "$TMP"
 
-NAMA="biinzz-$(date +%Y%m%d-%H%M).dump"
+NAMA="biinzz-$(date +%Y%m%d-%H%M)-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n').dump"
 
 # --- penyimpanan: put / list / delete ---
 rclone_r2() {
   # Rahasia lewat env tanpa nilai di argv (-e NAMA), supaya tidak tampil di `ps`.
   export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_S3_NO_CHECK_BUCKET=true
-  export RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT"
-  export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
-  export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+  export RCLONE_CONFIG_R2_ENDPOINT="$R2_BACKUP_ENDPOINT"
+  export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_BACKUP_ACCESS_KEY_ID"
+  export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_BACKUP_SECRET_ACCESS_KEY"
   docker run --rm \
     -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_S3_NO_CHECK_BUCKET \
     -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
@@ -60,7 +63,7 @@ rclone_r2() {
 
 simpan_put() {
   if [ "$MODE" = r2 ]; then
-    rclone_r2 copyto "/data/$NAMA" "r2:$R2_BUCKET/$R2_PREFIX/$NAMA"
+    rclone_r2 copyto "/data/$NAMA" "r2:$R2_BACKUP_BUCKET/$R2_PREFIX/$NAMA"
   else
     mkdir -p "$BACKUP_LOCAL_DIR"
     # tulis ke nama sementara lalu rename: tidak pernah ada berkas setengah jadi yang cocok POLA
@@ -72,7 +75,7 @@ simpan_put() {
 # Cetak "nama ukuran" per baris untuk berkas yang cocok POLA.
 simpan_list() {
   if [ "$MODE" = r2 ]; then
-    rclone_r2 lsf --format "ps" --separator " " "r2:$R2_BUCKET/$R2_PREFIX/"
+    rclone_r2 lsf --format "ps" --separator " " "r2:$R2_BACKUP_BUCKET/$R2_PREFIX/"
   else
     [ -d "$BACKUP_LOCAL_DIR" ] || return 0
     find "$BACKUP_LOCAL_DIR" -maxdepth 1 -type f -name 'biinzz-*.dump' -printf '%f %s\n'
@@ -81,7 +84,7 @@ simpan_list() {
 
 simpan_delete() {
   if [ "$MODE" = r2 ]; then
-    rclone_r2 deletefile "r2:$R2_BUCKET/$R2_PREFIX/$1"
+    rclone_r2 deletefile "r2:$R2_BACKUP_BUCKET/$R2_PREFIX/$1"
   else
     rm -f -- "$BACKUP_LOCAL_DIR/$1"
   fi
