@@ -1,0 +1,12 @@
+{
+  "name": "biinzz",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "esbuild",
+    "unrs-resolver"
+  ]
+}

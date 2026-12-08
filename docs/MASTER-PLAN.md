@@ -22,18 +22,20 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 | T2 | Hubungkan repo GitHub + aturan mekanisme git (pull → PR → merge → bersih) | ✅ Selesai | 2026-12-07 |
 | T3 | Rancang struktur folder workspace kerja harian | ✅ Selesai | 2026-12-07 |
 | T4 | Otomasi dinamis: template + `scripts/ws.sh` + `INDEX.md` | ✅ Selesai | 2026-12-07 |
-| T5 | Pemakaian hari kerja pertama (data nyata) | 🔄 Berjalan | |
+| T5 | Pemakaian hari kerja pertama (data nyata) | ✅ Selesai | 2026-12-08 |
 | T6 | Review user & finalisasi → PASS | ⏳ Belum | |
 
-**Progress menuju PASS: 67% (4/6)**
+**Progress menuju PASS: 83% (5/6)**
 
-## Tahap berikutnya: T5
+## Tahap berikutnya: T6
 
-- User menjalankan `scripts/ws.sh hari` untuk catatan hari kerja pertama.
-- User menyebutkan workstream nyata pertama → `scripts/ws.sh workstream <nama>`.
-- Isi catatan dan workstream dengan pekerjaan sebenarnya, lalu commit lewat alur git paten.
+- User mereview struktur workspace, aturan paten, dan hasil hari kerja pertama:
+  catatan harian `01-harian/2026/12/2026-12-08.md`, workstream `website-produk-berita` (Fase 1 selesai),
+  dan daftar keputusan AI `03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`.
+- Revisi dari user diterapkan, lalu workspace dinyatakan PASS.
 
 ## Riwayat perubahan master plan
 
 - 2026-12-07: master plan dibuat (T1–T6), T1–T4 selesai dalam satu sesi.
 - 2026-12-07: T5 dimulai, workstream nyata pertama `website-produk-berita`.
+- 2026-12-08: T5 selesai: catatan harian pertama dibuat, workstream `website-produk-berita` menuntaskan Fase 1 (kode di-merge lewat alur git paten). T6 menunggu review user.

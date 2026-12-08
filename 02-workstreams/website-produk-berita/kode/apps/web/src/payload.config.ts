@@ -1,0 +1,76 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+import { s3Storage } from '@payloadcms/storage-s3'
+
+import { Users } from './collections/Users/index'
+import { Media } from './collections/Media'
+import { Kategori } from './collections/Kategori'
+import { Produk } from './collections/Produk/index'
+import { Artikel } from './collections/Artikel/index'
+import { Paket } from './collections/Paket'
+import { Brief } from './collections/Brief'
+import { Faq } from './collections/Faq'
+import { Laporan } from './collections/Laporan'
+import { resendAdapter } from '@payloadcms/email-resend'
+import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    components: { beforeDashboard: ['@/components/admin/RingkasanDashboard'] },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+  collections: [Users, Media, Kategori, JenisProduk, Produk, Paket, Artikel, Brief, Faq, Laporan],
+  upload: { limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true },
+  onInit: async (payload) => {
+    await seedJenisProduk(payload)
+  },
+  ...(process.env.RESEND_API_KEY
+    ? {
+        email: resendAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || 'noreply@example.com',
+          defaultFromName: 'Biinzz',
+          apiKey: process.env.RESEND_API_KEY,
+        }),
+      }
+    : {}),
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URI || '',
+    },
+  }),
+  sharp,
+  plugins: [
+    ...(process.env.R2_BUCKET
+      ? [
+          s3Storage({
+            collections: { media: true },
+            bucket: process.env.R2_BUCKET,
+            config: {
+              region: 'auto',
+              endpoint: process.env.R2_ENDPOINT,
+              credentials: {
+                accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+                secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+              },
+              forcePathStyle: true,
+            },
+          }),
+        ]
+      : []),
+  ],
+})
