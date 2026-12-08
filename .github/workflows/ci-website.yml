@@ -1,0 +1,138 @@
+# CI website produk & berita: typecheck, tes integrasi, e2e (Playwright), build.
+# Berjalan di PR dan push ke main yang menyentuh kode website. PR dari fork tidak
+# mendapat secret, dan job ini memang tidak memakai secret apa pun.
+name: ci-website
+
+on:
+  pull_request:
+    paths:
+      - '02-workstreams/website-produk-berita/kode/**'
+      - '.github/workflows/ci-website.yml'
+  push:
+    branches: [main]
+    paths:
+      - '02-workstreams/website-produk-berita/kode/**'
+      - '.github/workflows/ci-website.yml'
+
+concurrency:
+  group: ci-website-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tes:
+    name: tes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 02-workstreams/website-produk-berita/kode
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: biinzz
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache dependensi Bun
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('02-workstreams/website-produk-berita/kode/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Pasang dependensi
+        run: bun install --frozen-lockfile
+
+      - name: Siapkan database (biinzz, biinzz_test, ekstensi vector)
+        # Skrip yang sama dengan init docker lokal: membuat biinzz_test dan ekstensi vector.
+        run: psql -h localhost -U postgres -d biinzz -v ON_ERROR_STOP=1 -f db/init/01-biinzz-test.sql
+
+      - name: Tulis apps/web/.env
+        # Nilai CI saja: kunci Turnstile tes publik milik Cloudflare, dan kunci acak
+        # yang dibuat saat job berjalan. Tidak ada secret repo yang dipakai.
+        run: |
+          PAYLOAD_SECRET="$(openssl rand -base64 32)"
+          PAYOUT_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::$PAYLOAD_SECRET"
+          echo "::add-mask::$PAYOUT_ENCRYPTION_KEY"
+          cat > apps/web/.env <<ENV
+          DATABASE_URI=postgresql://postgres:postgres@localhost:5432/biinzz
+          DATABASE_URI_TEST=postgresql://postgres:postgres@localhost:5432/biinzz_test
+          PAYLOAD_SECRET=${PAYLOAD_SECRET}
+          PAYOUT_ENCRYPTION_KEY=${PAYOUT_ENCRYPTION_KEY}
+          SITE_URL=http://localhost:3100
+          ADMIN_EMAIL=admin@example.com
+          EMAIL_FROM=noreply@example.com
+          WA_ADMIN=6281234567890
+          DEMO_ORIGIN=https://demo.example.test
+          TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          RESEND_API_KEY=
+          R2_ACCESS_KEY_ID=
+          R2_SECRET_ACCESS_KEY=
+          R2_BUCKET=
+          R2_ENDPOINT=
+          R2_PUBLIC_URL=
+          ENV
+          sed -i 's/^[[:space:]]*//' apps/web/.env
+
+      - name: Typecheck (tsc)
+        working-directory: 02-workstreams/website-produk-berita/kode/apps/web
+        run: bunx tsc --noEmit
+
+      - name: Tes integrasi (vitest)
+        working-directory: 02-workstreams/website-produk-berita/kode/apps/web
+        run: bun run test:int
+
+      - name: Cache browser Playwright
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('02-workstreams/website-produk-berita/kode/bun.lock') }}
+
+      - name: Pasang Chromium Playwright
+        working-directory: 02-workstreams/website-produk-berita/kode/apps/web
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            bunx playwright install-deps chromium
+          else
+            bunx playwright install --with-deps chromium
+          fi
+
+      - name: Tes e2e (Playwright)
+        # Berurutan setelah tes integrasi karena memakai database tes yang sama.
+        working-directory: 02-workstreams/website-produk-berita/kode/apps/web
+        run: bun run test:e2e --workers=1
+
+      - name: Unggah laporan Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            02-workstreams/website-produk-berita/kode/apps/web/playwright-report
+            02-workstreams/website-produk-berita/kode/apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build
+        working-directory: 02-workstreams/website-produk-berita/kode/apps/web
+        run: bun run build

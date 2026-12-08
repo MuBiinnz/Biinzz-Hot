@@ -1,0 +1,91 @@
+# Deploy manual ke VPS lewat SSH. Hanya workflow_dispatch.
+# Asumsi: di VPS, folder deploy ada di /opt/biinzz (berisi docker-compose.prod.yml,
+# Caddyfile, .env.prod, .env.staging), sama dengan runbook deploy.
+# Secret repo yang dibutuhkan: VPS_HOST, VPS_USER, VPS_SSH_KEY.
+# Opsional: VPS_HOST_KEY = baris known_hosts server (hasil `ssh-keyscan -t ed25519 <host>`
+# yang sudah diverifikasi). Bila kosong, kunci host diambil dengan ssh-keyscan (rentan MITM).
+name: deploy-website
+
+on:
+  workflow_dispatch:
+    inputs:
+      lingkungan:
+        description: Lingkungan tujuan
+        type: choice
+        options: [staging, produksi]
+        default: staging
+      tag:
+        description: Tag image ghcr.io/mubiinnz/biinzz-web (mis. main atau sha-abc1234)
+        type: string
+        default: main
+
+concurrency:
+  group: deploy-website-${{ inputs.lingkungan }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.lingkungan }}
+    steps:
+      - name: Periksa secret
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          kosong=""
+          for n in VPS_HOST VPS_USER VPS_SSH_KEY; do
+            if [ -z "${!n}" ]; then kosong="$kosong $n"; fi
+          done
+          if [ -n "$kosong" ]; then
+            echo "::error::Secret belum diisi:$kosong. Isi di Settings > Secrets and variables > Actions, lalu jalankan ulang."
+            exit 1
+          fi
+
+      - name: Validasi input
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'; then
+            echo "::error::Tag tidak valid. Pakai huruf, angka, titik, garis bawah, atau strip."
+            exit 1
+          fi
+
+      - name: Siapkan SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "$VPS_HOST_KEY" ]; then
+            printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          else
+            echo "::warning::VPS_HOST_KEY belum diisi; kunci host diambil lewat ssh-keyscan (tidak terverifikasi). Isi VPS_HOST_KEY untuk keamanan penuh."
+            ssh-keyscan -T 10 -H "$VPS_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Tarik image dan jalankan ulang layanan
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          LINGKUNGAN: ${{ inputs.lingkungan }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$LINGKUNGAN" = "produksi" ]; then svc=web; else svc=web-staging; fi
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "cd /opt/biinzz && TAG='$TAG' docker compose -f docker-compose.prod.yml --env-file .env.prod pull $svc && TAG='$TAG' docker compose -f docker-compose.prod.yml --env-file .env.prod up -d $svc"
+
+      - name: Bersihkan kunci SSH
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
