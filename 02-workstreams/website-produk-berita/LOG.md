@@ -74,3 +74,4 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 26 keputusan teknis AI dicatat di `03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`. Backlog F2 dicatat di README.
 - **File berubah:** `kode/**` (20 commit di branch `feat/20261207-website-fase-1`), `README.md`, `LOG.md`.
 - **Hasil / status:** F1 selesai. Tes integrasi 146/146, e2e 23/23 (serial), tsc & build bersih. Menunggu review user sebelum F2 (deploy).
+- **PR:** #13
