@@ -20,6 +20,7 @@ export const Model3D: CollectionConfig = {
   hooks: {
     beforeOperation: [
       ({ req, args }) => {
+        // Mengandalkan req.file.data di memori; tidak berlaku bila useTempFiles pernah diaktifkan.
         const file = req.file
         if (!file) return args
         if ((file.size ?? file.data?.length ?? 0) > MAKS_BYTE) {

@@ -68,7 +68,7 @@ export async function ambilProdukBySlug(slug: string): Promise<ProdukPublik | nu
     where: { and: [{ slug: { equals: slug } }, { status: TERBIT }] },
     limit: 1,
     depth: 2,
-    populate: { users: FIELD_PUBLIK_USER, 'model-3d': { url: true, alt: true } },
+    populate: { users: FIELD_PUBLIK_USER, 'model-3d': { url: true, alt: true, filename: true } },
   })
   return docs[0] ? rapikanProduk(docs[0]) : null
 }

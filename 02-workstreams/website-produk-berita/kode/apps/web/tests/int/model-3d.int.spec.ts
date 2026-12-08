@@ -132,6 +132,38 @@ describe('produk.model3d', () => {
   })
 })
 
+describe('ambilProdukBySlug', () => {
+  beforeEach(async () => {
+    await bersihkan(await getTestPayload())
+  })
+
+  it('model3d terisi url dan alt', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    const dev = await buatUser(payload, { role: 'developer' })
+    const model = await unggahModel(payload, admin, buatGlb())
+    const sampul = await payload.create({
+      collection: 'media',
+      data: { alt: 's' },
+      file: { data: PNG_KECIL, mimetype: 'image/png', name: 's.png', size: PNG_KECIL.length },
+      overrideAccess: true,
+    })
+    const jenis = await payload.create({ collection: 'jenis-produk', data: { nama: 'Game' }, overrideAccess: true })
+    await payload.create({
+      collection: 'produk',
+      data: { nama: 'Gim Model', slug: 'gim-model', jenis: jenis.id, sampul: sampul.id, pemilik: dev.id, status: 'terbit', model3d: model.id },
+      user: admin,
+      overrideAccess: false,
+    })
+    const { ambilProdukBySlug } = await import('@/lib/data')
+    const p = await ambilProdukBySlug('gim-model')
+    const m = p?.model3d
+    expect(typeof m).toBe('object')
+    expect(typeof m === 'object' && m?.url).toMatch(/\/api\/model-3d\/file\//)
+    expect(typeof m === 'object' && m?.alt).toBe('model uji')
+  })
+})
+
 describe('global beranda', () => {
   beforeEach(async () => {
     const payload = await getTestPayload()

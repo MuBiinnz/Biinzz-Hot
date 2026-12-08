@@ -40,17 +40,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+  // Lepas kolom/constraint yang merujuk model_3d lebih dulu; DROP TABLE ... CASCADE menghapus FK dependen.
   await db.execute(sql`
-   ALTER TABLE "model_3d" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "beranda" DISABLE ROW LEVEL SECURITY;
-  DROP TABLE "model_3d" CASCADE;
-  DROP TABLE "beranda" CASCADE;
   ALTER TABLE "produk" DROP CONSTRAINT "produk_model3d_id_model_3d_id_fk";
-  
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_model_3d_fk";
-  
   DROP INDEX "produk_model3d_idx";
   DROP INDEX "payload_locked_documents_rels_model_3d_id_idx";
   ALTER TABLE "produk" DROP COLUMN "model3d_id";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "model_3d_id";`)
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "model_3d_id";
+  DROP TABLE "model_3d" CASCADE;
+  DROP TABLE "beranda" CASCADE;`)
 }

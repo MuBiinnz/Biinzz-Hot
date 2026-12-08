@@ -68,4 +68,51 @@ describe('migrasi', () => {
       await admin.end()
     }
   })
+
+  it('down() migrasi f6_model_3d berhasil pada database nyata, lalu migrasi naik lagi', async () => {
+    const nama = `biinzz_migrasi_${Math.random().toString(36).slice(2, 10)}`
+    const admin = new Client({ connectionString: uriServer('postgres') })
+    await admin.connect()
+    await admin.query(`create database ${nama}`)
+    try {
+      const uri = uriServer(nama)
+      const { getPayload } = await import('payload')
+      const { default: config } = await import('@/payload.config')
+      const dasar = await config
+      const payload = await getPayload({
+        key: nama,
+        config: Promise.resolve({
+          ...dasar,
+          onInit: undefined,
+          db: postgresAdapter({ pool: { connectionString: uri }, push: false }),
+        } as unknown as typeof dasar),
+      })
+      try {
+        await payload.db.migrate()
+        const ada = async (tabel: string) => {
+          const k = new Client({ connectionString: uri })
+          await k.connect()
+          try {
+            return (await k.query('select to_regclass($1) as t', [`public.${tabel}`])).rows[0].t !== null
+          } finally {
+            await k.end()
+          }
+        }
+        expect(await ada('model_3d')).toBe(true)
+        const f6 = await import('@/migrations/20261208_084351_f6_model_3d')
+        const drizzle = (payload.db as unknown as { drizzle: unknown }).drizzle
+        await f6.down({ db: drizzle, payload, req: {} } as never)
+        expect(await ada('model_3d')).toBe(false)
+        expect(await ada('beranda')).toBe(false)
+        await f6.up({ db: drizzle, payload, req: {} } as never)
+        expect(await ada('model_3d')).toBe(true)
+      } finally {
+        ;(payload.db as unknown as { pool?: Pool }).pool?.on('error', () => {})
+        await payload.destroy()
+      }
+    } finally {
+      await admin.query(`drop database if exists ${nama} with (force)`)
+      await admin.end()
+    }
+  })
 })
