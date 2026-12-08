@@ -27,9 +27,11 @@ services:
     restart: unless-stopped
     mem_limit: 256m
     ports:
-      - '80:80'
-      - '443:443'
-      - '443:443/udp'
+      # Hanya IPv4: docker-proxy mengikat [::] bila alamat tidak disebut, dan jalur IPv6 itu
+      # tidak tersentuh aturan DOCKER-USER (firewall Cloudflare, RUNBOOK bagian 12).
+      - '0.0.0.0:80:80'
+      - '0.0.0.0:443:443'
+      - '0.0.0.0:443:443/udp'
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN wajib diisi}
       DEMO_DOMAIN: ${DEMO_DOMAIN:-}

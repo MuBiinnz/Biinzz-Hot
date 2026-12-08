@@ -319,6 +319,9 @@ Lakukan setelah bagian 10 dan 11 berhasil.
    Type=oneshot
    RemainAfterExit=yes
    ExecStart=/usr/local/sbin/biinzz-cf-firewall.sh
+   # Bila gagal mengambil daftar IP Cloudflare (mis. jaringan belum siap saat boot), coba lagi.
+   Restart=on-failure
+   RestartSec=30
 
    [Install]
    WantedBy=multi-user.target docker.service
@@ -337,10 +340,32 @@ Lakukan setelah bagian 10 dan 11 berhasil.
    curl -sS -o /dev/null -w "%{http_code}\n" https://<domain>/api/sehat   # harus 200 (lewat Cloudflare)
    ```
 
+   Skrip mengambil daftar IP Cloudflare lebih dulu dan baru menyentuh iptables bila daftarnya
+   berhasil didapat (aturan lalu dipasang sekaligus lewat `iptables-restore`). Jadi kegagalan
+   jaringan tidak pernah meninggalkan rantai kosong; selama unit belum berhasil, aturan lama
+   (atau tidak ada aturan, saat boot pertama) tetap berlaku: cek `systemctl status` setelah boot.
+
    Daftar IP Cloudflare diambil saat skrip jalan. Untuk memperbaruinya (cek tiap beberapa bulan):
-   `sudo systemctl restart biinzz-cf-firewall.service`. Skrip ini hanya mengatur IPv4; jangan
-   aktifkan IPv6 untuk Docker dan jangan buat record AAAA ke VPS. Jangan tutup port 22 (itu urusan
-   `ufw`, dan tidak diubah di sini). Alternatif tanpa iptables: Cloudflare Tunnel (cloudflared),
+   `sudo systemctl restart biinzz-cf-firewall.service`. Jangan tutup port 22 (itu urusan `ufw`,
+   dan tidak diubah di sini).
+
+   **Jalur IPv6.** Skrip hanya mengatur IPv4. Bila port dipublikasikan tanpa menyebut alamat, Docker
+   (lewat `docker-proxy`) ikut mendengarkan di `[::]` (IPv6), dan jalur itu tidak melewati
+   `DOCKER-USER`, sehingga orang bisa memintas Cloudflare lewat IPv6 server. Karena itu
+   `docker-compose.prod.yml` sengaja mengikat `0.0.0.0:80`, `0.0.0.0:443` (tcp dan udp), yaitu
+   IPv4 saja. Setelah `up -d`, buktikan tidak ada yang mendengarkan di IPv6:
+
+   ```bash
+   sudo ss -ltnp | grep -E ':(80|443)\b'      # hanya boleh ada 0.0.0.0:80 dan 0.0.0.0:443, tanpa [::]
+   IP6=$(ip -6 addr show scope global | awk '/inet6/ {print $2; exit}' | cut -d/ -f1)
+   [ -n "$IP6" ] && curl -6 -m 8 -sS -o /dev/null -w "%{http_code}\n" "http://[$IP6]/"   # harus gagal (kode 000)
+   ```
+
+   Aturan `ufw allow 80/tcp` dan `443` (bagian 2) juga membuka versi IPv6 (`80/tcp (v6)`), tetapi
+   itu tidak berbahaya selama tidak ada proses yang mendengarkan di IPv6 (hasil `ss` di atas).
+   Bila ingin lebih rapat, hapus baris v6-nya setelah mengecek `sudo ufw status numbered`.
+   Jangan membuat record AAAA ke VPS dan jangan mengaktifkan IPv6 di Docker. Bila suatu saat
+   perlu IPv6, aturan serupa harus dibuat dengan `ip6tables` di rantai `DOCKER-USER`. Alternatif tanpa iptables: Cloudflare Tunnel (cloudflared),
    yang membuat port 80/443 tidak perlu dibuka sama sekali.
 3. **IP pengunjung yang benar.** Aplikasi memakai header `X-Forwarded-For` sebagai `remoteip`
    Turnstile. Di belakang Cloudflare, Caddy hanya meneruskan header itu apa adanya jika Cloudflare

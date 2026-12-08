@@ -135,22 +135,62 @@ cek "URI dengan '/' di akhir tetap terdeteksi produksi (kode $kode)" test "$kode
 printf 'DATABASE_URI=%s/%s/\n' "$PGHOST_URI" "$DST" > "$KERJA/env.prod2"
 TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD="$KERJA/env.prod2" bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
 cek ".env.prod dengan '/' di akhir tetap terdeteksi (kode $kode)" test "$kode" -ne 0
-# rahasia tidak boleh muncul di argv proses docker
-TUJUAN_URI="$PGHOST_URI/$DST" bash "$DIR/restore.sh" --yakin --timpa "$BERKAS" >/dev/null 2>&1 &
-bocor=0
-for _ in $(seq 1 20); do
-  m="$(pgrep -af "postgres" | grep -E "^[0-9]+ (docker|pg_restore|bash .*restore.sh)" | grep -F "postgres:postgres@")" && { bocor=1; echo "$m" | cut -c1-200 >&2; }
-  sleep 0.2
-done
-if [ "$bocor" -eq 0 ]; then ok "URI tidak muncul di daftar proses"; else bad "URI muncul di daftar proses"; fi
-wait
+
+echo "== Uji 4b: URI/kata sandi tidak pernah ada di argumen perintah"
+# shim `docker`: mencatat seluruh argv ke log, lalu menahan 1,5 detik agar proses pasti hidup
+# saat `ps` diperiksa, lalu meneruskan ke docker asli.
+DOCKER_ASLI="$(command -v docker)"
+mkdir -p "$KERJA/shim"
+cat > "$KERJA/shim/docker" <<SHIM
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$KERJA/docker-argv.log"
+sleep 1.5
+exec "$DOCKER_ASLI" "\$@"
+SHIM
+chmod +x "$KERJA/shim/docker"
+: > "$KERJA/docker-argv.log"
+RAHASIA="postgres:postgres@"
+pantau_ps() { # $1 = berkas hasil; memeriksa ps berkali-kali selagi shim hidup
+  local bocor=0 i
+  for i in $(seq 1 12); do
+    # shellcheck disable=SC2009  # perlu argumen lengkap proses, pgrep tidak cocok
+    ps -eo args | grep -F -e "$RAHASIA" -e "PGPASSWORD=" | grep -v -e grep -e uji-lokal >/dev/null && bocor=1
+    sleep 0.2
+  done
+  echo "$bocor" > "$1"
+}
+PATH="$KERJA/shim:$PATH" TUJUAN_URI="$PGHOST_URI/$DST" bash "$DIR/restore.sh" --yakin --timpa "$BERKAS" >/dev/null 2>&1 &
+pantau_ps "$KERJA/bocor1"; wait
+PATH="$KERJA/shim:$PATH" BACKUP_LOCAL_DIR="$KERJA/bk-shim" bash "$DIR/backup.sh" >/dev/null 2>&1 &
+pantau_ps "$KERJA/bocor2"; wait
+R2_SECRET_RAHASIA="rahasia-r2-uji-$SUF"
+PATH="$KERJA/shim:$PATH" R2_BUCKET=b R2_ENDPOINT=http://127.0.0.1:9 R2_ACCESS_KEY_ID=kunci-uji-$SUF R2_SECRET_ACCESS_KEY="$R2_SECRET_RAHASIA" bash "$DIR/backup.sh" >/dev/null 2>&1
+cek "log docker tidak memuat password/URI" bash -c '! grep -q -e "postgres:postgres" -e "@127.0.0.1" -e "$1" -e "kunci-uji-$2" "$3"' _ "$R2_SECRET_RAHASIA" "$SUF" "$KERJA/docker-argv.log"
+cek "log docker memang terisi (shim bekerja: $(wc -l < "$KERJA/docker-argv.log") panggilan)" test "$(wc -l < "$KERJA/docker-argv.log")" -ge 4
+cek "log docker memuat -e PGPASSWORD tanpa nilai" grep -q -e '-e PGPASSWORD' "$KERJA/docker-argv.log"
+cek "ps restore.sh bersih dari rahasia" test "$(cat "$KERJA/bocor1")" = 0
+cek "ps backup.sh bersih dari rahasia" test "$(cat "$KERJA/bocor2")" = 0
+
+echo "== Uji 4c: parser URI (uri.sh)"
+# shellcheck source=uri.sh
+. "$DIR/uri.sh"
+pg_dari_uri 'postgresql://us%40er:p%3Aa%26s%2Fs%25w%5Cx@ep-abc.ap-southeast-1.aws.neon.tech:6543/db%20n/?sslmode=require&channel_binding=require'
+cek "user didekode" test "$PGUSER" = 'us@er'
+cek "password didekode (: & / % \\)" test "$PGPASSWORD" = 'p:a&s/s%w\x'
+cek "host, port, db" test "$PGHOST:$PGPORT/$PGDATABASE" = 'ep-abc.ap-southeast-1.aws.neon.tech:6543/db n'
+cek "sslmode + channel_binding" test "$PGSSLMODE/$PGCHANNELBINDING" = 'require/require'
+pg_dari_uri 'postgresql://postgres@localhost/x'
+cek "tanpa password/port: PGPASSWORD kosong" test -z "${PGPASSWORD:-}" -a -z "${PGPORT:-}"
+cek "parameter tak dikenal ditolak" bash -c '. "$1"; ! pg_dari_uri "postgresql://u:p@h/d?foo=bar" 2>/dev/null' _ "$DIR/uri.sh"
+cek "PG_DOCKER_ENV hanya nama, tanpa nilai" bash -c '. "$1"; pg_dari_uri "postgresql://u:rahasia@h/d"; [[ "${PG_DOCKER_ENV[*]}" != *rahasia* ]]' _ "$DIR/uri.sh"
 
 echo "== Uji 5: shellcheck"
-if command -v shellcheck >/dev/null; then SC=(shellcheck -x); else SC=(docker run --rm -v "$DIR/..:/mnt" koalaman/shellcheck:stable -x); P=/mnt/; fi
+if command -v shellcheck >/dev/null; then SC=(shellcheck -x -P "$DIR"); else SC=(docker run --rm -v "$DIR/..:/mnt" koalaman/shellcheck:stable -x -P /mnt/backup); P=/mnt/; fi
 P="${P:-$DIR/../}"
 cek "backup.sh bersih" "${SC[@]}" "${P}backup/backup.sh"
 cek "restore.sh bersih" "${SC[@]}" "${P}backup/restore.sh"
 cek "cf-firewall.sh bersih" "${SC[@]}" "${P}cf-firewall.sh"
+cek "uri.sh bersih" "${SC[@]}" "${P}backup/uri.sh"
 cek "r2.sh bersih" "${SC[@]}" "${P}backup/r2.sh"
 cek "uji-lokal.sh bersih" "${SC[@]}" "${P}backup/uji-lokal.sh"
 

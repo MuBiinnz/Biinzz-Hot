@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Backup harian database ke Cloudflare R2 (atau folder lokal untuk uji).
 #
-# Wajib : DATABASE_URI  (pakai URL langsung Neon, BUKAN yang berakhiran -pooler)
+# Wajib : DATABASE_URI  (pakai URL langsung Neon, BUKAN yang berakhiran -pooler).
+#         Parameter URI yang didukung: sslmode, channel_binding, connect_timeout, options, application_name
 # Mode R2 (semua harus terisi): R2_BUCKET, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 # Mode lokal (uji): bila R2_BUCKET kosong, berkas disimpan di BACKUP_LOCAL_DIR (bawaan ./backup-lokal)
 # Opsional: PG_IMAGE (bawaan postgres:17), RCLONE_IMAGE (bawaan rclone/rclone:1.76.0),
@@ -9,6 +10,10 @@
 #
 # pg_dump, pg_restore, dan rclone dijalankan lewat docker agar versi klien cocok dengan Neon PG17.
 set -euo pipefail
+
+SKRIP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=uri.sh
+. "$SKRIP_DIR/uri.sh"
 
 PG_IMAGE="${PG_IMAGE:-postgres:17}"
 RCLONE_IMAGE="${RCLONE_IMAGE:-rclone/rclone:1.76.0}"
@@ -84,8 +89,10 @@ simpan_delete() {
 
 # --- 1. dump ---
 log "dump ke $NAMA (mode $MODE)"
-docker run --rm --network host -e DATABASE_URI -v "$TMP:/out" "$PG_IMAGE" \
-  sh -c 'pg_dump -Fc --no-owner --no-acl -f "/out/$0" "$DATABASE_URI"' "$NAMA" \
+# URI diurai menjadi env libpq (-e NAMA tanpa nilai) agar kata sandi tidak masuk argv.
+pg_dari_uri "$DATABASE_URI" || gagal "DATABASE_URI tidak bisa dibaca"
+docker run --rm --network host "${PG_DOCKER_ENV[@]}" -v "$TMP:/out" "$PG_IMAGE" \
+  pg_dump -Fc --no-owner --no-acl -f "/out/$NAMA" \
   || gagal "pg_dump gagal"
 
 # --- 2. verifikasi ---

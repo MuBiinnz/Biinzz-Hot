@@ -16,6 +16,8 @@ set -euo pipefail
 PG_IMAGE="${PG_IMAGE:-postgres:17}"
 SKRIP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_PROD="${ENV_PROD:-$SKRIP_DIR/../.env.prod}"
+# shellcheck source=uri.sh
+. "$SKRIP_DIR/uri.sh"
 
 gagal() { printf '[restore] GAGAL: %s\n' "$*" >&2; exit 1; }
 pakai() { sed -n '2,15p' "${BASH_SOURCE[0]}" >&2; exit 2; }
@@ -38,7 +40,6 @@ if [ -z "${TUJUAN_URI:-}" ] && [ -t 0 ]; then
 fi
 [ -n "${TUJUAN_URI:-}" ] || gagal "URI tujuan belum diisi (env TUJUAN_URI)"
 TUJUAN="$TUJUAN_URI"
-export TUJUAN_URI
 
 [ -f "$BERKAS" ] || gagal "berkas tidak ada: $BERKAS"
 command -v docker >/dev/null || gagal "docker tidak ditemukan"
@@ -86,7 +87,11 @@ OPSI=(--no-owner --no-acl)
 [ "$TIMPA" -eq 1 ] && OPSI+=(--clean --if-exists)
 
 printf '[restore] memulihkan %s ke %s\n' "$(basename "$BERKAS")" "$(normalisasi "$TUJUAN")" >&2
-docker run --rm --network host -e TUJUAN_URI -v "$ABS:/in/dump:ro" "$PG_IMAGE" \
-  sh -c 'pg_restore "$@" -d "$TUJUAN_URI" /in/dump' sh "${OPSI[@]}" \
+# URI diurai menjadi env libpq (-e NAMA tanpa nilai) agar kata sandi tidak masuk argv.
+pg_dari_uri "$TUJUAN" || gagal "URI tujuan tidak bisa dibaca"
+[ -n "${PGDATABASE:-}" ] || gagal "URI tujuan harus menyebut nama database"
+unset TUJUAN_URI
+docker run --rm --network host "${PG_DOCKER_ENV[@]}" -v "$ABS:/in/dump:ro" "$PG_IMAGE" \
+  pg_restore "${OPSI[@]}" -d "$PGDATABASE" /in/dump \
   || gagal "pg_restore melaporkan kesalahan; periksa keluaran di atas"
 printf '[restore] selesai\n' >&2
