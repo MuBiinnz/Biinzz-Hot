@@ -1,20 +1,25 @@
 import Link from 'next/link'
 import { PosterHero } from '@/components/situs/PosterHero'
+import { Showcase } from '@/components/showcase/Showcase'
 import { Tombol } from '@/components/situs/Tombol'
 import { KartuSampul } from '@/components/KartuSampul'
-import { ambilArtikelTerbaru, ambilProdukUnggulan } from '@/lib/data'
+import { ambilArtikelTerbaru, ambilBeranda, ambilProdukUnggulan } from '@/lib/data'
 
 // Konten berubah dari admin; jangan diprerender saat build.
 export const dynamic = 'force-dynamic'
 
 export default async function Beranda() {
-  const [game, berita] = await Promise.all([ambilProdukUnggulan(6), ambilArtikelTerbaru(3)])
+  const [game, berita, beranda] = await Promise.all([ambilProdukUnggulan(6), ambilArtikelTerbaru(3), ambilBeranda()])
   return (
     <div className="space-y-16">
       <div id="hero" className="relative isolate overflow-hidden rounded-xl border border-garis bg-permukaan shadow-kartu">
-        <PosterHero />
+        <Showcase
+          modelUrl={beranda.modelShowcase?.url ?? null}
+          poster={<PosterHero />}
+          label={beranda.modelShowcase?.alt || 'Ilustrasi 3D Biinzz'}
+        />
         <div className="relative z-10 space-y-6 px-6 py-16 md:px-12 md:py-24">
-          <h1 className="font-judul text-5xl font-bold tracking-tight md:text-7xl">Biinzz</h1>
+          <h1 className="font-judul text-5xl font-bold tracking-tight md:text-7xl">{beranda.judulHero}</h1>
           <p className="max-w-xl text-lg text-teks-2">
             Game seru untuk dimainkan, dan website untuk usahamu, semua dari satu tempat.
           </p>

@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DemoGame } from '@/components/DemoGame'
+import { Showcase } from '@/components/showcase/Showcase'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
 import type { Metadata } from 'next'
 import { ambilProdukBySlug } from '@/lib/data'
@@ -44,6 +45,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
   const utama = tautan.find((t) => t.platform === 'play-store') ?? tautan[0]
   const lainnya = tautan.filter((t) => t !== utama)
   const sampul = gambarMedia(produk.sampul)
+  const model = typeof produk.model3d === 'object' && produk.model3d?.url ? produk.model3d : null
   const idTrailer = produk.trailerUrl ? idYoutube(produk.trailerUrl) : null
   const demoSah = !!produk.demoUrl && adalahUrlDemo(produk.demoUrl, process.env.DEMO_ORIGIN)
   const dev = produk.pemilik
@@ -75,7 +77,20 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         ) : null}
       </header>
 
-      {sampul ? (
+      {model ? (
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
+          <Showcase
+            modelUrl={model.url!}
+            label={model.alt || `Model 3D ${produk.nama}`}
+            redupkanPoster
+            poster={
+              sampul ? (
+                <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
+              ) : null
+            }
+          />
+        </div>
+      ) : sampul ? (
         <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
           <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
         </div>

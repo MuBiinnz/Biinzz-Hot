@@ -42,6 +42,8 @@ export async function seedE2E(payload: Payload): Promise<HasilSeed> {
   // Validasi demoUrl membaca env ini; proses global-setup tidak memakai env webServer.
   process.env.DEMO_ORIGIN = DEMO_ORIGIN
   await bersihkan(payload)
+  // Global tidak ikut dibersihkan; tes int (model-3d) bisa meninggalkan judul/model lain.
+  await payload.updateGlobal({ slug: 'beranda', data: { judulHero: 'Biinzz', modelShowcase: null }, overrideAccess: true })
   await seedJenisProduk(payload)
   await buatUser(payload, { role: 'admin' })
   const paket: Paket[] = []
