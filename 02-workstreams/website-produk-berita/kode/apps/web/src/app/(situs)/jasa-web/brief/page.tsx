@@ -23,7 +23,7 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
       <FormBrief
         paket={docs.map((p) => ({ id: String(p.id), nama: p.nama }))}
         paketAwal={docs.some((p) => String(p.id) === paketId) ? paketId : undefined}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''}
+        siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
       />
     </div>
   )

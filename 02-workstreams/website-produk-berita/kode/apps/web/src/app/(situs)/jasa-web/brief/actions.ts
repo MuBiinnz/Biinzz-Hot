@@ -28,23 +28,22 @@ export async function kirimBrief(formData: FormData): Promise<Gagal> {
 
   if (!nama) return { ok: false, pesan: 'Nama wajib diisi.' }
   if (!/^\+?[\d\s-]{8,20}$/.test(kontakWa)) return { ok: false, pesan: 'Nomor WhatsApp tidak valid.' }
-  if (!(jenisWebsite in LABEL_JENIS_WEBSITE)) return { ok: false, pesan: 'Pilih jenis website.' }
-  if (!(anggaranKisaran in LABEL_ANGGARAN)) return { ok: false, pesan: 'Pilih kisaran anggaran.' }
+  if (!Object.hasOwn(LABEL_JENIS_WEBSITE, jenisWebsite)) return { ok: false, pesan: 'Pilih jenis website.' }
+  if (!Object.hasOwn(LABEL_ANGGARAN, anggaranKisaran)) return { ok: false, pesan: 'Pilih kisaran anggaran.' }
   if (keinginanDesain.length > 2000) return { ok: false, pesan: 'Keinginan desain maksimal 2000 karakter.' }
 
-  const payload = await getPayload({ config })
   let paketNama: string | undefined
   let paket: number | undefined
-  if (paketId) {
-    const doc = await payload.findByID({ collection: 'paket', id: paketId, depth: 0, overrideAccess: false }).catch(() => null)
-    if (doc) {
-      paket = doc.id
-      paketNama = doc.nama
-    }
-  }
-
   let id: number | string
   try {
+    const payload = await getPayload({ config })
+    if (paketId) {
+      const doc = await payload.findByID({ collection: 'paket', id: paketId, depth: 0, overrideAccess: false }).catch(() => null)
+      if (doc) {
+        paket = doc.id
+        paketNama = doc.nama
+      }
+    }
     const brief = await payload.create({
       collection: 'brief',
       data: {

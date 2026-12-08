@@ -39,3 +39,4 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 - 2026-12-07: master plan dibuat (T1–T6), T1–T4 selesai dalam satu sesi.
 - 2026-12-07: T5 dimulai, workstream nyata pertama `website-produk-berita`.
 - 2026-12-08: T5 selesai: catatan harian pertama dibuat, workstream `website-produk-berita` menuntaskan Fase 1 (kode di-merge lewat alur git paten). T6 menunggu review user.
+- 2026-12-08: workstream website menyelesaikan Fase 2a (persiapan deploy, PR #14). T6 tetap menunggu review user.

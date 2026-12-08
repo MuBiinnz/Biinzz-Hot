@@ -1,0 +1,55 @@
+# Produksi + staging di satu VPS, di belakang Caddy (TLS otomatis).
+# Jalankan dari folder deploy/:  TAG=main docker compose -f docker-compose.prod.yml up -d
+# Variabel DOMAIN / DEMO_DOMAIN dibaca Caddy dari .env.prod (--env-file .env.prod) atau shell.
+services:
+  web:
+    image: ghcr.io/mubiinnz/biinzz-web:${TAG:-main}
+    env_file: .env.prod
+    restart: unless-stopped
+    volumes:
+      - media_prod:/app/media
+    mem_limit: 2g
+    expose:
+      - '3000'
+
+  web-staging:
+    image: ghcr.io/mubiinnz/biinzz-web:${TAG:-main}
+    env_file: .env.staging
+    restart: unless-stopped
+    volumes:
+      - media_staging:/app/media
+    mem_limit: 1g
+    expose:
+      - '3000'
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      # Hanya IPv4: docker-proxy mengikat [::] bila alamat tidak disebut, dan jalur IPv6 itu
+      # tidak tersentuh aturan DOCKER-USER (firewall Cloudflare, RUNBOOK bagian 12).
+      - '0.0.0.0:80:80'
+      - '0.0.0.0:443:443'
+      - '0.0.0.0:443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN wajib diisi}
+      DEMO_DOMAIN: ${DEMO_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Pengaturan Caddy khusus VPS (bagian 12 RUNBOOK); folder ini tidak ikut repo, aman dari scp.
+      - ./caddy-lokal:/etc/caddy/lokal:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # Hanya bergantung pada produksi. web-staging SENGAJA tidak ada di sini: staging yang rusak
+    # tidak boleh mencegah caddy (dan produksi) menyala. Bila staging mati, Caddy hanya
+    # menjawab 502 untuk staging.<domain>.
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  media_prod:
+  media_staging:
+  caddy_data:
+  caddy_config:

@@ -17,9 +17,20 @@ import { Faq } from './collections/Faq'
 import { Laporan } from './collections/Laporan'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { JenisProduk, seedJenisProduk } from './collections/JenisProduk'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Dibaca saat server start (bukan dibakar saat `next build`): satu image untuk staging & produksi.
+const produksi = process.env.NODE_ENV === 'production'
+const situs = (() => {
+  try {
+    return process.env.SITE_URL?.trim() ? new URL(process.env.SITE_URL.trim()).origin : undefined
+  } catch {
+    return undefined // validasiEnv melaporkan nilai tidak valid saat boot
+  }
+})()
 
 export default buildConfig({
   admin: {
@@ -45,6 +56,9 @@ export default buildConfig({
     : {}),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
+  ...(produksi && situs
+    ? { serverURL: situs, cors: [situs], csrf: [situs], cookiePrefix: 'biinzz' }
+    : {}),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
@@ -52,6 +66,9 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
     },
+    // Dev/tes memakai schema push; produksi hanya menjalankan migrasi saat start.
+    push: process.env.NODE_ENV !== 'production',
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [

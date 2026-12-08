@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { KartuSampul } from '@/components/KartuSampul'
-import { ambilArtikel, ambilKategori } from '@/lib/data'
+import { ambilArtikel, ambilKategori, batasiHalaman } from '@/lib/data'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Berita | Biinzz' }
@@ -12,11 +12,11 @@ const satu = (v: string | string[] | undefined) => (typeof v === 'string' && v ?
 export default async function Berita({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams
   const kategori = satu(sp.kategori)
-  const q = satu(sp.q)
-  const halamanMinta = Number.parseInt(satu(sp.halaman) ?? '1', 10)
+  const q = satu(sp.q)?.slice(0, 100)
+  const halamanMinta = batasiHalaman(Number.parseInt(satu(sp.halaman) ?? '1', 10))
   const [daftarKategori, hasil] = await Promise.all([
     ambilKategori(),
-    ambilArtikel({ kategori, q, halaman: Number.isFinite(halamanMinta) ? halamanMinta : 1 }),
+    ambilArtikel({ kategori, q, halaman: halamanMinta }),
   ])
 
   const href = (ubah: { kategori?: string; halaman?: number }) => {
@@ -59,7 +59,18 @@ export default async function Berita({ searchParams }: { searchParams: Promise<P
         ))}
       </nav>
       {hasil.docs.length === 0 ? (
-        <p className="text-slate-600">Belum ada berita.</p>
+        <p className="text-slate-600">
+          {halamanMinta > 1 ? (
+            <>
+              Tidak ada berita di halaman ini.{' '}
+              <Link href={href({ halaman: 1 })} className="underline">
+                Kembali ke halaman 1
+              </Link>
+            </>
+          ) : (
+            'Belum ada berita.'
+          )}
+        </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {hasil.docs.map((a) => (

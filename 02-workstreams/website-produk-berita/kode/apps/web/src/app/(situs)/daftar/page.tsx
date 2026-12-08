@@ -10,7 +10,7 @@ export default function Daftar() {
       <p className="mt-2 text-slate-600">
         Daftar sebagai penulis berita atau developer game. Akun baru perlu disetujui admin sebelum bisa masuk ke panel.
       </p>
-      <FormDaftar siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''} />
+      <FormDaftar siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { KontenAman } from '@/components/KontenAman'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -126,7 +126,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         />
       ) : null}
 
-      {produk.deskripsi ? <RichText data={produk.deskripsi} /> : null}
+      {produk.deskripsi ? <KontenAman data={produk.deskripsi} /> : null}
 
       {produk.spesifikasi && produk.spesifikasi.length > 0 ? (
         <section className="space-y-2">
@@ -162,7 +162,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         <TombolLaporkan
           jenisTarget="produk"
           idTarget={produk.id}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''}
+          siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
         />
       </footer>
     </article>

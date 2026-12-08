@@ -1,0 +1,56 @@
+# Build image website dan kirim ke GHCR setiap push ke main yang menyentuh kode website.
+# Memakai GITHUB_TOKEN bawaan (izin packages: write), tanpa secret tambahan.
+# GHCR: paket baru dari GITHUB_TOKEN dibuat privat. Setelah push pertama, jadikan paket
+# publik sekali (Package settings > Change visibility), atau di VPS jalankan
+# `docker login ghcr.io` dengan PAT read:packages. Label org.opencontainers.image.source
+# (di Dockerfile) menautkan paket ke repo ini.
+name: image-website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '02-workstreams/website-produk-berita/kode/**'
+      - '.github/workflows/image-website.yml'
+
+concurrency:
+  group: image-website-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login ke GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tentukan tag
+        id: tag
+        run: echo "sha=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build dan push
+        uses: docker/build-push-action@v6
+        with:
+          context: 02-workstreams/website-produk-berita/kode
+          file: 02-workstreams/website-produk-berita/kode/apps/web/Dockerfile
+          push: true
+          provenance: false
+          tags: |
+            ghcr.io/mubiinnz/biinzz-web:${{ steps.tag.outputs.sha }}
+            ghcr.io/mubiinnz/biinzz-web:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

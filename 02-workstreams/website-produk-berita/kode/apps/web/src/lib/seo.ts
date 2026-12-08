@@ -1,6 +1,6 @@
 import type { Media } from '@/payload-types'
 
-export const urlSitus = (): string => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/+$/, '')
+export const urlSitus = (): string => (process.env.SITE_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
 export const urlAbsolut = (path: string): string => (/^https?:\/\//.test(path) ? path : `${urlSitus()}${path}`)
 

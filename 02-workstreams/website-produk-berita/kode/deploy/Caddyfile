@@ -1,0 +1,50 @@
+# Domain diisi lewat env: DOMAIN (wajib), DEMO_DOMAIN (opsional, lihat blok di bawah).
+
+# --- Cloudflare di depan Caddy (aktifkan setelah DNS diproksikan, lihat RUNBOOK bagian 12) ---
+# Pengaturan trusted_proxies TIDAK diedit di berkas ini (supaya tidak hilang saat berkas deploy
+# disalin ulang lewat scp). Taruh di berkas VPS-saja caddy-lokal/cloudflare.caddy; blok global di
+# bawah memuat semua berkas *.caddy di folder itu (tanpa berkas = tidak ada efek).
+# Blok global ini harus berada paling atas berkas.
+{
+	import /etc/caddy/lokal/*.caddy
+}
+
+# Setiap reverse_proxy menimpa X-Forwarded-For dengan {client_ip}. Tanpa itu Caddy hanya
+# menambahkan ke header kiriman klien, dan aplikasi (yang memakai entri pertama) bisa dipalsukan.
+# Tanpa blok trusted_proxies, {client_ip} = peer langsung (IP Cloudflare); dengan blok itu =
+# IP pengunjung asli dari CF-Connecting-IP.
+
+(keamanan) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	import keamanan
+	encode zstd gzip
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+staging.{$DOMAIN} {
+	import keamanan
+	encode zstd gzip
+	reverse_proxy web-staging:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+# Origin demo terpisah (isolasi demo game). Aktifkan setelah DEMO_DOMAIN diarahkan ke VPS
+# dan origin demo siap; hapus tanda komentar blok di bawah.
+# {$DEMO_DOMAIN} {
+# 	import keamanan
+# 	encode zstd gzip
+# 	reverse_proxy web:3000 {
+# 		header_up X-Forwarded-For {client_ip}
+# 	}
+# }

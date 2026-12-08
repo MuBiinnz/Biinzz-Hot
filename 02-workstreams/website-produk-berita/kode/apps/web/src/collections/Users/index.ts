@@ -30,7 +30,7 @@ export const Users: CollectionConfig = {
     useAsTitle: 'nama',
     hidden: sembunyikanDariKontributor,
   },
-  auth: true,
+  auth: process.env.NODE_ENV === 'production' ? { cookies: { secure: true } } : true,
   access: {
     create: ({ req: { user } }) => isAdmin(user as User | null),
     read: bacaProfil,

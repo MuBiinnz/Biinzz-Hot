@@ -1,7 +1,7 @@
-import { RichText } from '@payloadcms/richtext-lexical/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { KontenAman } from '@/components/KontenAman'
 import { KartuSampul } from '@/components/KartuSampul'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
 import type { Metadata } from 'next'
@@ -81,7 +81,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
         </div>
       ) : null}
 
-      {artikel.konten ? <RichText data={artikel.konten} /> : null}
+      {artikel.konten ? <KontenAman data={artikel.konten} /> : null}
 
       {sumber ? (
         <p>
@@ -115,7 +115,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
         <TombolLaporkan
           jenisTarget="artikel"
           idTarget={artikel.id}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? process.env.TURNSTILE_SITE_KEY ?? ''}
+          siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
         />
       </footer>
     </article>

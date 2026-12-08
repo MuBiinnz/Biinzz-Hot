@@ -8,7 +8,7 @@ _Dibuat otomatis oleh `scripts/ws.sh index`. Jangan edit manual._
 
 ## Workstream aktif
 
-- [website-produk-berita](02-workstreams/website-produk-berita/) — 🔄 Berjalan (Fase 1 selesai, menunggu review user)
+- [website-produk-berita](02-workstreams/website-produk-berita/) — 🔄 Berjalan (F1 & F2a selesai; deploy menunggu VPS & domain)
 
 ## Catatan harian terbaru
 
