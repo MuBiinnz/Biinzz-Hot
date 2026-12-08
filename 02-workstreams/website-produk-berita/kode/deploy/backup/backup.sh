@@ -4,14 +4,14 @@
 # Wajib : DATABASE_URI  (pakai URL langsung Neon, BUKAN yang berakhiran -pooler)
 # Mode R2 (semua harus terisi): R2_BUCKET, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 # Mode lokal (uji): bila R2_BUCKET kosong, berkas disimpan di BACKUP_LOCAL_DIR (bawaan ./backup-lokal)
-# Opsional: PG_IMAGE (bawaan postgres:17), RCLONE_IMAGE (bawaan rclone/rclone:latest),
+# Opsional: PG_IMAGE (bawaan postgres:17), RCLONE_IMAGE (bawaan rclone/rclone:1.76.0),
 #           KEEP_DAILY (14), KEEP_WEEKLY (8)
 #
 # pg_dump, pg_restore, dan rclone dijalankan lewat docker agar versi klien cocok dengan Neon PG17.
 set -euo pipefail
 
 PG_IMAGE="${PG_IMAGE:-postgres:17}"
-RCLONE_IMAGE="${RCLONE_IMAGE:-rclone/rclone:latest}"
+RCLONE_IMAGE="${RCLONE_IMAGE:-rclone/rclone:1.76.0}"
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"
 BACKUP_LOCAL_DIR="${BACKUP_LOCAL_DIR:-./backup-lokal}"
@@ -41,13 +41,14 @@ NAMA="biinzz-$(date +%Y%m%d-%H%M).dump"
 
 # --- penyimpanan: put / list / delete ---
 rclone_r2() {
+  # Rahasia lewat env tanpa nilai di argv (-e NAMA), supaya tidak tampil di `ps`.
+  export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_S3_NO_CHECK_BUCKET=true
+  export RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT"
+  export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+  export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
   docker run --rm \
-    -e RCLONE_CONFIG_R2_TYPE=s3 \
-    -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
-    -e "RCLONE_CONFIG_R2_ENDPOINT=$R2_ENDPOINT" \
-    -e "RCLONE_CONFIG_R2_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID" \
-    -e "RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY" \
-    -e RCLONE_S3_NO_CHECK_BUCKET=true \
+    -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_S3_NO_CHECK_BUCKET \
+    -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
     -v "$TMP:/data:ro" \
     "$RCLONE_IMAGE" "$@" --retries 2 --low-level-retries 3 --contimeout 15s --timeout 60s
 }

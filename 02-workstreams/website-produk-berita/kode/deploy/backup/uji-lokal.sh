@@ -43,7 +43,7 @@ BERKAS="$(find "$BACKUP_LOCAL_DIR" -name 'biinzz-*.dump' | head -n1)"
 cek "berkas dump ada" test -s "$BERKAS"
 cek "tidak ada berkas sementara tersisa" test -z "$(find "$BACKUP_LOCAL_DIR" -name '.*.tmp')"
 psql_q postgres "CREATE DATABASE $DST" >/dev/null
-cek "restore ke DB baru exit 0" bash "$DIR/restore.sh" "$BERKAS" "$PGHOST_URI/$DST"
+cek "restore ke DB baru exit 0" env TUJUAN_URI="$PGHOST_URI/$DST" bash "$DIR/restore.sh" "$BERKAS"
 for t in produk artikel; do
   a="$(psql_q "$SRC" "SELECT count(*) FROM $t")"; b="$(psql_q "$DST" "SELECT count(*) FROM $t")"
   cek "baris $t sama ($a = $b)" test "$a" = "$b" -a "$a" -gt 0
@@ -114,26 +114,45 @@ cek "berkas 120 hari lalu sudah dibuang" test ! -e "$R/biinzz-$(date -d '-120 da
 
 echo "== Uji 4: restore menolak produksi tanpa --yakin"
 printf 'DATABASE_URI="%s/%s?sslmode=disable"\n' "$PGHOST_URI" "$DST" > "$KERJA/env.prod"
-ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" "$BERKAS" "$PGHOST_URI/$DST" >/dev/null 2>&1; kode=$?
+TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
 cek "sama dengan .env.prod ditolak (kode $kode)" test "$kode" -ne 0
-DATABASE_URI="$PGHOST_URI/$DST" ENV_PROD=/tidak/ada bash "$DIR/restore.sh" "$BERKAS" "$PGHOST_URI/$DST" >/dev/null 2>&1; kode=$?
+DATABASE_URI="$PGHOST_URI/$DST" TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD=/tidak/ada bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
 cek "sama dengan env DATABASE_URI ditolak (kode $kode)" test "$kode" -ne 0
-ENV_PROD=/tidak/ada bash "$DIR/restore.sh" "$BERKAS" "postgresql://u:p@ep-abc-123.ap-southeast-1.aws.neon.tech/neondb?sslmode=require" >/dev/null 2>&1; kode=$?
+TUJUAN_URI="postgresql://u:p@ep-abc-123.ap-southeast-1.aws.neon.tech/neondb?sslmode=require" ENV_PROD=/tidak/ada bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
 cek "host neon.tech ditolak tanpa --yakin (kode $kode)" test "$kode" -ne 0
-out="$(ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" "$BERKAS" "$PGHOST_URI/$DST" 2>&1)"
+out="$(TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" "$BERKAS" 2>&1)"
 cek "pesan menyebut --yakin" grep -q -- '--yakin' <<<"$out"
-ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" --yakin --timpa "$BERKAS" "$PGHOST_URI/$DST" >/dev/null 2>&1; kode=$?
+TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" --yakin --timpa "$BERKAS" >/dev/null 2>&1; kode=$?
 cek "dengan --yakin --timpa lolos (kode $kode)" test "$kode" -eq 0
 a="$(psql_q "$DST" "SELECT count(*) FROM produk")"
 cek "data tetap utuh setelah timpa ($a baris)" test "$a" -eq 7
-bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
+env -u TUJUAN_URI bash "$DIR/restore.sh" "$BERKAS" </dev/null >/dev/null 2>&1; kode=$?
 cek "tanpa URI tujuan ditolak (kode $kode)" test "$kode" -ne 0
 
+# garis miring di akhir URI dan query tidak boleh mengelabui deteksi
+TUJUAN_URI="$PGHOST_URI/$DST/?sslmode=disable" ENV_PROD="$KERJA/env.prod" bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
+cek "URI dengan '/' di akhir tetap terdeteksi produksi (kode $kode)" test "$kode" -ne 0
+printf 'DATABASE_URI=%s/%s/\n' "$PGHOST_URI" "$DST" > "$KERJA/env.prod2"
+TUJUAN_URI="$PGHOST_URI/$DST" ENV_PROD="$KERJA/env.prod2" bash "$DIR/restore.sh" "$BERKAS" >/dev/null 2>&1; kode=$?
+cek ".env.prod dengan '/' di akhir tetap terdeteksi (kode $kode)" test "$kode" -ne 0
+# rahasia tidak boleh muncul di argv proses docker
+TUJUAN_URI="$PGHOST_URI/$DST" bash "$DIR/restore.sh" --yakin --timpa "$BERKAS" >/dev/null 2>&1 &
+bocor=0
+for _ in $(seq 1 20); do
+  m="$(pgrep -af "postgres" | grep -E "^[0-9]+ (docker|pg_restore|bash .*restore.sh)" | grep -F "postgres:postgres@")" && { bocor=1; echo "$m" | cut -c1-200 >&2; }
+  sleep 0.2
+done
+if [ "$bocor" -eq 0 ]; then ok "URI tidak muncul di daftar proses"; else bad "URI muncul di daftar proses"; fi
+wait
+
 echo "== Uji 5: shellcheck"
-if command -v shellcheck >/dev/null; then SC=(shellcheck -x); else SC=(docker run --rm -v "$DIR:/mnt" koalaman/shellcheck:stable -x); P=/mnt/; fi
-cek "backup.sh bersih" "${SC[@]}" "${P:-$DIR/}backup.sh"
-cek "restore.sh bersih" "${SC[@]}" "${P:-$DIR/}restore.sh"
-cek "uji-lokal.sh bersih" "${SC[@]}" "${P:-$DIR/}uji-lokal.sh"
+if command -v shellcheck >/dev/null; then SC=(shellcheck -x); else SC=(docker run --rm -v "$DIR/..:/mnt" koalaman/shellcheck:stable -x); P=/mnt/; fi
+P="${P:-$DIR/../}"
+cek "backup.sh bersih" "${SC[@]}" "${P}backup/backup.sh"
+cek "restore.sh bersih" "${SC[@]}" "${P}backup/restore.sh"
+cek "cf-firewall.sh bersih" "${SC[@]}" "${P}cf-firewall.sh"
+cek "r2.sh bersih" "${SC[@]}" "${P}backup/r2.sh"
+cek "uji-lokal.sh bersih" "${SC[@]}" "${P}backup/uji-lokal.sh"
 
 echo
 if [ "$GAGAL" -eq 0 ]; then echo "SEMUA UJI LULUS"; else echo "ADA UJI GAGAL"; fi

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Kembalikan dump ke database tujuan.
 #
-# Pemakaian: restore.sh [--yakin] [--timpa] <berkas.dump> <URI_DATABASE_TUJUAN>
+# Pemakaian: [TUJUAN_URI=<uri>] restore.sh [--yakin] [--timpa] <berkas.dump>
+#   URI database tujuan dibaca dari env TUJUAN_URI (tidak lewat argumen, agar tidak tampil di `ps`).
+#   Bila TUJUAN_URI kosong dan ada terminal, URI ditanyakan (input tersembunyi).
 #   --timpa  hapus objek yang ada lebih dulu (pg_restore --clean --if-exists)
 #   --yakin  wajib bila tujuan dianggap produksi
 #
@@ -16,7 +18,7 @@ SKRIP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_PROD="${ENV_PROD:-$SKRIP_DIR/../.env.prod}"
 
 gagal() { printf '[restore] GAGAL: %s\n' "$*" >&2; exit 1; }
-pakai() { sed -n '2,12p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+pakai() { sed -n '2,15p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 
 YAKIN=0 TIMPA=0 ARGS=()
 for a in "$@"; do
@@ -28,9 +30,15 @@ for a in "$@"; do
     *) ARGS+=("$a") ;;
   esac
 done
-[ "${#ARGS[@]}" -eq 2 ] || { printf '[restore] butuh tepat 2 argumen: berkas dan URI tujuan\n' >&2; pakai; }
+[ "${#ARGS[@]}" -eq 1 ] || { printf '[restore] butuh tepat 1 argumen: berkas dump\n' >&2; pakai; }
 BERKAS="${ARGS[0]}"
-TUJUAN="${ARGS[1]}"
+if [ -z "${TUJUAN_URI:-}" ] && [ -t 0 ]; then
+  read -rsp "URI database tujuan (tidak ditampilkan): " TUJUAN_URI
+  echo >&2
+fi
+[ -n "${TUJUAN_URI:-}" ] || gagal "URI tujuan belum diisi (env TUJUAN_URI)"
+TUJUAN="$TUJUAN_URI"
+export TUJUAN_URI
 
 [ -f "$BERKAS" ] || gagal "berkas tidak ada: $BERKAS"
 command -v docker >/dev/null || gagal "docker tidak ditemukan"
@@ -40,6 +48,7 @@ case "$TUJUAN" in postgres://*|postgresql://*) ;; *) gagal "URI tujuan harus dia
 normalisasi() {
   local s="${1#*://}"
   s="${s%%\?*}"
+  s="${s%/}"
   s="${s##*@}"
   local hostport="${s%%/*}" db="${s#*/}"
   [ "$db" = "$s" ] && db=""
@@ -77,7 +86,7 @@ OPSI=(--no-owner --no-acl)
 [ "$TIMPA" -eq 1 ] && OPSI+=(--clean --if-exists)
 
 printf '[restore] memulihkan %s ke %s\n' "$(basename "$BERKAS")" "$(normalisasi "$TUJUAN")" >&2
-docker run --rm --network host -e TUJUAN="$TUJUAN" -v "$ABS:/in/dump:ro" "$PG_IMAGE" \
-  sh -c 'pg_restore "$@" -d "$TUJUAN" /in/dump' sh "${OPSI[@]}" \
+docker run --rm --network host -e TUJUAN_URI -v "$ABS:/in/dump:ro" "$PG_IMAGE" \
+  sh -c 'pg_restore "$@" -d "$TUJUAN_URI" /in/dump' sh "${OPSI[@]}" \
   || gagal "pg_restore melaporkan kesalahan; periksa keluaran di atas"
 printf '[restore] selesai\n' >&2

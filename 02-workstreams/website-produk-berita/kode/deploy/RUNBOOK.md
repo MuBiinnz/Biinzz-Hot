@@ -65,6 +65,13 @@ sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
 sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
 systemctl restart ssh
 
+# Pastikan pengaturannya benar-benar berlaku. Ubuntu di banyak penyedia cloud punya berkas
+# tambahan di /etc/ssh/sshd_config.d/ (mis. 50-cloud-init.conf) yang bisa menimpa
+# PasswordAuthentication. Kedua perintah ini harus menampilkan "no":
+sshd -T | grep -iE 'passwordauthentication|permitrootlogin'
+grep -ri passwordauthentication /etc/ssh/sshd_config.d/ || true
+# Bila masih "yes", ubah juga berkas di sshd_config.d tadi menjadi "no", lalu: systemctl restart ssh
+
 # 7. Firewall: hanya 22, 80, 443
 ufw default deny incoming
 ufw default allow outgoing
@@ -247,7 +254,7 @@ export TAG=sha-<7_HURUF_COMMIT>
 docker compose -f docker-compose.prod.yml --env-file .env.prod pull
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps
-echo "$TAG" > /opt/biinzz/TAG     # catatan versi yang sedang jalan (lihat bagian 14)
+echo "web=$TAG staging=$TAG" > /opt/biinzz/TAG     # catatan versi yang sedang jalan (lihat bagian 14)
 ```
 
 Pada boot pertama aplikasi menjalankan migrasi otomatis; tunggu 1-2 menit sampai `ps` menunjukkan
@@ -277,7 +284,7 @@ publik tidak boleh memicunya. Artinya siapa pun yang pertama membuat akun lewat 
 admin. Jadi:
 
 1. Segera setelah deploy pertama (sebelum alamat dibagikan), buka `https://<domain>/admin`.
-2. Isi formulir **Create first user** dengan email `ADMIN_EMAIL` dan kata sandi kuat (>= 12 karakter).
+2. Isi formulir **Create first user** dengan email dan kata sandi kuat (>= 12 karakter) milik Anda sendiri. Email ini bebas; `ADMIN_EMAIL` di `.env.prod` hanya alamat penerima notifikasi pendaftar baru, bukan akun admin.
 3. Ulangi untuk staging: `https://staging.<domain>/admin`.
 4. Setelah itu `/daftar` terbuka untuk kontributor, dan akun baru berstatus menunggu persetujuan admin.
 
@@ -287,22 +294,54 @@ Lakukan setelah bagian 10 dan 11 berhasil.
 
 1. **Proksikan DNS:** di Cloudflare ubah record `@` dan `staging` ke awan **oranye (Proxied)**. Pastikan
    SSL/TLS mode tetap **Full (strict)**. Cek `https://<domain>/api/sehat` masih 200.
-2. **Firewall VPS hanya untuk IP Cloudflare** (agar orang tidak bisa menembus Cloudflare langsung ke IP
-   VPS). Lakukan **setelah** sertifikat terbit dan awan oranye; kalau dilakukan saat awan abu-abu,
-   pengambilan sertifikat gagal.
+2. **Batasi port 80/443 hanya untuk IP Cloudflare** (agar tak ada yang menembus Cloudflare langsung ke
+   IP VPS). Lakukan **setelah** sertifikat terbit dan awan sudah oranye; bila dilakukan saat awan
+   abu-abu, pengambilan sertifikat gagal.
+
+   **Penting: `ufw` TIDAK bisa melakukan ini.** Port yang dipublikasikan Docker (80/443 milik Caddy)
+   dipasang Docker langsung di iptables, melewati `ufw`. Jadi `ufw allow from <IP Cloudflare> ...`
+   atau `ufw delete allow 80` tidak berpengaruh pada Caddy. Aturan yang benar ditaruh di rantai
+   `DOCKER-USER`, yaitu rantai yang disediakan Docker untuk aturan pemakai dan diperiksa lebih dulu.
+   Skrip `cf-firewall.sh` (sudah ikut ter-scp ke `/opt/biinzz`) memasangnya: lalu lintas masuk ke
+   port 80/443 dari luar hanya diizinkan dari IP Cloudflare, sisanya dibuang. Lalu lintas keluar
+   dari kontainer (ke Neon, R2) tidak terpengaruh.
 
    ```bash
-   sudo ufw delete allow 80/tcp
-   sudo ufw delete allow 443/tcp
-   sudo ufw delete allow 443/udp
-   for ip in $(curl -fsS https://www.cloudflare.com/ips-v4; echo; curl -fsS https://www.cloudflare.com/ips-v6); do
-     [ -n "$ip" ] && sudo ufw allow from "$ip" to any port 80,443 proto tcp
-   done
-   sudo ufw status numbered
+   sudo install -m 755 /opt/biinzz/cf-firewall.sh /usr/local/sbin/biinzz-cf-firewall.sh
+   sudo tee /etc/systemd/system/biinzz-cf-firewall.service >/dev/null <<'UNIT'
+   [Unit]
+   Description=Batasi 80/443 Docker ke IP Cloudflare
+   After=docker.service network-online.target
+   Wants=network-online.target
+   PartOf=docker.service
+
+   [Service]
+   Type=oneshot
+   RemainAfterExit=yes
+   ExecStart=/usr/local/sbin/biinzz-cf-firewall.sh
+
+   [Install]
+   WantedBy=multi-user.target docker.service
+   UNIT
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now biinzz-cf-firewall.service
+   sudo systemctl status biinzz-cf-firewall.service --no-pager
+   sudo iptables -S DOCKER-USER
    ```
 
-   Daftar IP Cloudflare berubah jarang; cek ulang tiap beberapa bulan. Alternatif tanpa ufw:
-   Cloudflare **Authenticated Origin Pulls** atau Cloudflare Tunnel. Jangan tutup port 22.
+   Unit systemd ini membuat aturan dipasang ulang otomatis setiap VPS boot atau Docker restart,
+   jadi tetap berlaku tanpa `iptables-persistent`. Uji dari laptop (bukan dari VPS):
+
+   ```bash
+   curl -m 8 -sS -o /dev/null -w "%{http_code}\n" http://<IP_VPS>/   # harus timeout (kode 000)
+   curl -sS -o /dev/null -w "%{http_code}\n" https://<domain>/api/sehat   # harus 200 (lewat Cloudflare)
+   ```
+
+   Daftar IP Cloudflare diambil saat skrip jalan. Untuk memperbaruinya (cek tiap beberapa bulan):
+   `sudo systemctl restart biinzz-cf-firewall.service`. Skrip ini hanya mengatur IPv4; jangan
+   aktifkan IPv6 untuk Docker dan jangan buat record AAAA ke VPS. Jangan tutup port 22 (itu urusan
+   `ufw`, dan tidak diubah di sini). Alternatif tanpa iptables: Cloudflare Tunnel (cloudflared),
+   yang membuat port 80/443 tidak perlu dibuka sama sekali.
 3. **IP pengunjung yang benar.** Aplikasi memakai header `X-Forwarded-For` sebagai `remoteip`
    Turnstile. Di belakang Cloudflare, Caddy hanya meneruskan header itu apa adanya jika Cloudflare
    terdaftar sebagai proxy tepercaya. Di `/opt/biinzz/Caddyfile`, hapus tanda `#` pada blok
@@ -322,16 +361,20 @@ harian + 8 mingguan** disimpan, sisanya dihapus. Gagal di langkah mana pun = kel
 bukan 0, backup lama tidak disentuh, dan berkas sementara selalu dihapus. Skrip memakai docker
 (`postgres:17`, `rclone/rclone`), jadi tidak perlu memasang apa pun selain Docker.
 
-Buat berkas env khusus backup (jangan pakai `.env.prod`, supaya hanya variabel perlu yang terbaca):
+Buat berkas env khusus backup (jangan pakai `.env.prod`, supaya hanya variabel perlu yang terbaca).
+Berkas ini dibaca oleh **shell** (`. ./.env.backup`), bukan oleh Docker, jadi **setiap nilai wajib
+diapit tanda kutip tunggal** `'...'`. Tanpa kutip, karakter seperti `&` (ada di URL Neon:
+`?sslmode=require&channel_binding=require`), `$`, `#`, atau spasi pada kata sandi merusak perintah
+atau memotong nilainya. Bila kata sandi memuat tanda kutip tunggal, ganti ia dengan `'\''`.
 
 ```bash
 cd /opt/biinzz
 cat > .env.backup <<'ENV'
-DATABASE_URI=postgresql://USER:PASSWORD@HOST-LANGSUNG/biinzz_prod?sslmode=require
-R2_BUCKET=<bucket_backup>
-R2_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
-R2_ACCESS_KEY_ID=<kunci>
-R2_SECRET_ACCESS_KEY=<rahasia>
+DATABASE_URI='postgresql://USER:PASSWORD@HOST-LANGSUNG/biinzz_prod?sslmode=require&channel_binding=require'
+R2_BUCKET='<bucket_backup>'
+R2_ENDPOINT='https://<ACCOUNT_ID>.r2.cloudflarestorage.com'
+R2_ACCESS_KEY_ID='<kunci>'
+R2_SECRET_ACCESS_KEY='<rahasia>'
 ENV
 chmod 600 .env.backup
 chmod +x backup/backup.sh backup/restore.sh
@@ -340,7 +383,7 @@ chmod +x backup/backup.sh backup/restore.sh
 Coba sekali dengan tangan; harus berakhir `selesai:` dan kode keluar 0:
 
 ```bash
-cd /opt/biinzz && set -a && . ./.env.backup && set +a && ./backup/backup.sh; echo "kode keluar: $?"
+cd /opt/biinzz && ( set -a; . ./.env.backup; set +a; ./backup/backup.sh ); echo "kode keluar: $?"
 ```
 
 Jadwalkan jam **02:00 WIB**. Zona waktu VPS sudah `Asia/Jakarta` (bagian 2, langkah 9), jadi:
@@ -348,19 +391,17 @@ Jadwalkan jam **02:00 WIB**. Zona waktu VPS sudah `Asia/Jakarta` (bagian 2, lang
 ```bash
 crontab -e
 # tambahkan satu baris:
-0 2 * * * cd /opt/biinzz && set -a && . ./.env.backup && set +a && ./backup/backup.sh >> /home/deploy/biinzz-backup.log 2>&1
+0 2 * * * cd /opt/biinzz && ( set -a; . ./.env.backup; set +a; ./backup/backup.sh ) >> /home/deploy/biinzz-backup.log 2>&1
 ```
 
 Bila zona waktu VPS tetap UTC, pakai `0 19 * * *` (19:00 UTC = 02:00 WIB). Cek zona waktu dengan `timedatectl`.
 
+Tanda kurung `( ... )` menjalankan perintah di subshell, jadi rahasia dari `.env.backup` tidak tertinggal di sesi terminal Anda. `r2.sh` adalah pembungkus rclone yang meneruskan kunci R2 lewat environment (tidak tampil di daftar proses).
+
 Cek berkala (mis. tiap minggu): `tail -n 20 /home/deploy/biinzz-backup.log` dan daftar di R2:
 
 ```bash
-cd /opt/biinzz && set -a && . ./.env.backup && set +a
-docker run --rm -e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
-  -e RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT" -e RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
-  -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" -e RCLONE_S3_NO_CHECK_BUCKET=true \
-  rclone/rclone lsl "r2:$R2_BUCKET/backup/db/"
+cd /opt/biinzz && ( set -a; . ./.env.backup; set +a; ./backup/r2.sh lsl "r2:$R2_BUCKET/backup/db/" )
 ```
 
 Disarankan juga memantau dengan layanan gratis seperti healthchecks.io (tambahkan `&& curl -fsS <URL_PING>` di akhir baris cron) agar tahu bila backup berhenti.
@@ -379,7 +420,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod logs --tail=50 we
 
 Dari GitHub: **Actions > deploy-website > Run workflow**, pilih `lingkungan` (`staging` dulu, lalu
 `produksi`) dan `tag` (mis. `sha-abc1234`). Workflow masuk ke VPS lewat SSH, `pull` lalu `up -d`
-hanya untuk layanan itu. Cek `/api/sehat` sesudahnya.
+hanya untuk layanan itu. Cek `/api/sehat` sesudahnya. Workflow tidak menulis `/opt/biinzz/TAG`; perbarui sendiri (format di bawah) bila ingin catatan di VPS.
 
 ### Mencatat tag yang sedang jalan
 
@@ -419,25 +460,25 @@ Restore **menimpa data**. Latih dulu ke database kosong sebelum menyentuh produk
 1. Unduh backup dari R2 (ganti nama berkas sesuai daftar di bagian 13):
 
    ```bash
-   cd /opt/biinzz && set -a && . ./.env.backup && set +a && mkdir -p pulih
-   docker run --rm -v "$PWD/pulih:/data" -e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
-     -e RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT" -e RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
-     -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" -e RCLONE_S3_NO_CHECK_BUCKET=true \
-     rclone/rclone copyto "r2:$R2_BUCKET/backup/db/biinzz-<YYYYMMDD-HHMM>.dump" /data/pulih.dump
+   cd /opt/biinzz && mkdir -p pulih
+   ( set -a; . ./.env.backup; set +a
+     R2_DIR_LOKAL="$PWD/pulih" ./backup/r2.sh copyto "r2:$R2_BUCKET/backup/db/biinzz-<YYYYMMDD-HHMM>.dump" /data/pulih.dump )
    ```
 
 2. Latihan ke database kosong (buat database baru di Neon, aktifkan `vector`):
 
    ```bash
-   ./backup/restore.sh pulih/pulih.dump "postgresql://USER:PASSWORD@HOST/DB_LATIHAN?sslmode=require"
+   ./backup/restore.sh pulih/pulih.dump
+   # skrip menanyakan URI tujuan (ketikan tidak ditampilkan). Tempel, mis.:
+   # postgresql://USER:PASSWORD@HOST/DB_LATIHAN?sslmode=require&channel_binding=require
    ```
 
-   Karena host Neon dianggap produksi, skrip meminta `--yakin` juga di sini; itu normal.
+   Karena host Neon dianggap produksi, skrip meminta `--yakin` juga di sini; itu normal. URI tujuan sengaja tidak diberikan sebagai argumen perintah (argumen terlihat oleh semua user lewat `ps` dan tersimpan di riwayat shell); skrip membacanya dari prompt tersembunyi atau dari variabel env `TUJUAN_URI`.
 3. Pemulihan produksi sungguhan (hentikan aplikasi dulu agar tidak ada tulisan baru):
 
    ```bash
    docker compose -f docker-compose.prod.yml --env-file .env.prod stop web
-   ./backup/restore.sh --yakin --timpa pulih/pulih.dump "<DATABASE_URI_PRODUKSI>"
+   ./backup/restore.sh --yakin --timpa pulih/pulih.dump    # tempel DATABASE_URI produksi saat ditanya
    TAG=sha-<TAG_YANG_SEDANG_JALAN> docker compose -f docker-compose.prod.yml --env-file .env.prod up -d web
    rm -rf pulih
    ```
