@@ -1,15 +1,15 @@
 import type { CollectionConfig } from 'payload'
-import { hanyaAdmin, hanyaAdminField, sembunyikanDariKontributor } from '@/access'
+import { hanyaAdmin, sembunyikanDariKontributor } from '@/access'
 
 export const Brief: CollectionConfig = {
   slug: 'brief',
   labels: { singular: 'Brief', plural: 'Brief' },
   admin: { useAsTitle: 'nama', hidden: sembunyikanDariKontributor },
-  access: { read: hanyaAdmin, create: () => true, update: hanyaAdmin, delete: hanyaAdmin },
+  access: { read: hanyaAdmin, create: hanyaAdmin, update: hanyaAdmin, delete: hanyaAdmin },
   fields: [
-    { name: 'nama', type: 'text', required: true },
-    { name: 'kontakWa', type: 'text', required: true },
-    { name: 'namaUsaha', type: 'text' },
+    { name: 'nama', type: 'text', required: true, maxLength: 100 },
+    { name: 'kontakWa', type: 'text', required: true, maxLength: 20 },
+    { name: 'namaUsaha', type: 'text', maxLength: 150 },
     { name: 'paket', type: 'relationship', relationTo: 'paket' },
     {
       name: 'jenisWebsite',
@@ -40,8 +40,6 @@ export const Brief: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'baru',
-      // Create publik: hanya admin yang boleh menentukan status; selain itu default 'baru' berlaku.
-      access: { create: hanyaAdminField },
       options: [
         { label: 'Baru', value: 'baru' },
         { label: 'Dihubungi', value: 'dihubungi' },

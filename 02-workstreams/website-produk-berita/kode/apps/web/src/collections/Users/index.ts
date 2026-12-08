@@ -32,7 +32,7 @@ export const Users: CollectionConfig = {
   },
   auth: true,
   access: {
-    create: () => true,
+    create: ({ req: { user } }) => isAdmin(user as User | null),
     read: bacaProfil,
     update: adminAtauPemilik('id'),
     delete: ({ req: { user } }) => isAdmin(user as User | null),
@@ -72,7 +72,7 @@ export const Users: CollectionConfig = {
       ],
       access: { update: hanyaAdmin },
     },
-    { name: 'disetujuiPada', type: 'date', access: { update: hanyaAdmin } },
+    { name: 'disetujuiPada', type: 'date', access: { create: hanyaAdmin, update: hanyaAdmin } },
     { name: 'alasanDaftar', type: 'textarea', access: { read: pemilikAtauAdmin } },
     { name: 'bio', type: 'textarea' },
     { name: 'foto', type: 'upload', relationTo: 'media' },

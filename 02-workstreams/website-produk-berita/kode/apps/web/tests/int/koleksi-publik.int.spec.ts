@@ -18,17 +18,14 @@ describe('brief dan laporan publik', () => {
     ...data,
   })
 
-  it('anonim bisa membuat brief, status dipaksa baru', async () => {
-    const b = await payload.create({
-      collection: 'brief',
-      data: briefBaru({ status: 'selesai' }) as never,
-      overrideAccess: false,
-    })
-    expect(b.status).toBe('baru')
+  it('anonim tidak bisa membuat brief lewat Local API (create admin-only)', async () => {
+    await expect(
+      payload.create({ collection: 'brief', data: briefBaru() as never, overrideAccess: false }),
+    ).rejects.toThrow()
   })
 
   it('anonim tidak bisa find brief', async () => {
-    await payload.create({ collection: 'brief', data: briefBaru() as never, overrideAccess: false })
+    await payload.create({ collection: 'brief', data: briefBaru() as never, overrideAccess: true })
     await expect(payload.find({ collection: 'brief', overrideAccess: false })).rejects.toThrow()
   })
 
@@ -37,25 +34,40 @@ describe('brief dan laporan publik', () => {
       payload.create({
         collection: 'brief',
         data: briefBaru({ keinginanDesain: 'x'.repeat(2001) }) as never,
-        overrideAccess: false,
+        overrideAccess: true,
       }),
     ).rejects.toThrow()
     await expect(
       payload.create({
         collection: 'brief',
         data: briefBaru({ kontakWa: undefined }) as never,
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+    for (const data of [
+      briefBaru({ nama: 'x'.repeat(101) }),
+      briefBaru({ kontakWa: '1'.repeat(21) }),
+      briefBaru({ namaUsaha: 'x'.repeat(151) }),
+    ]) {
+      await expect(payload.create({ collection: 'brief', data: data as never, overrideAccess: true })).rejects.toThrow()
+    }
+  })
+
+  it('anonim tidak bisa membuat laporan, tidak bisa membaca; idTarget maks 40', async () => {
+    await expect(
+      payload.create({
+        collection: 'laporan',
+        data: { jenisTarget: 'artikel', idTarget: '1', alasan: 'spam' } as never,
         overrideAccess: false,
       }),
     ).rejects.toThrow()
-  })
-
-  it('anonim bisa membuat laporan (status dipaksa baru), tidak bisa membaca', async () => {
-    const l = await payload.create({
-      collection: 'laporan',
-      data: { jenisTarget: 'artikel', idTarget: '1', alasan: 'spam', status: 'ditangani' } as never,
-      overrideAccess: false,
-    })
-    expect(l.status).toBe('baru')
+    await expect(
+      payload.create({
+        collection: 'laporan',
+        data: { jenisTarget: 'artikel', idTarget: '1'.repeat(41), alasan: 'spam' } as never,
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
     await expect(payload.find({ collection: 'laporan', overrideAccess: false })).rejects.toThrow()
   })
 
@@ -64,7 +76,7 @@ describe('brief dan laporan publik', () => {
     const b = await payload.create({
       collection: 'brief',
       data: briefBaru() as never,
-      overrideAccess: false,
+      overrideAccess: true,
     })
     const u = await payload.update({
       collection: 'brief',
@@ -158,7 +170,7 @@ describe('email pendaftar baru', () => {
     payload.create({
       collection: 'users',
       data: { email: 'baru@contoh.test', password: 'Sandi-baru-9!', nama: 'Sari', role: 'penulis' } as never,
-      overrideAccess: false,
+      overrideAccess: true,
     })
 
   it('mengirim email sekali ke ADMIN_EMAIL dengan subjek yang benar', async () => {

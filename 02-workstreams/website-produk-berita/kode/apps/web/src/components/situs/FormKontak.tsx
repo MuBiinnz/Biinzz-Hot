@@ -5,6 +5,7 @@ const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2'
 export function FormKontak({ wa }: { wa: string }) {
   return (
     <form
+      method="post"
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)

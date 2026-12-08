@@ -1,7 +1,8 @@
 import type { ServerProps } from 'payload'
 import { ringkasanDashboard } from '@/lib/dashboard'
 
-export default async function RingkasanDashboard({ payload }: ServerProps) {
+export default async function RingkasanDashboard({ payload, user }: ServerProps) {
+  if ((user as { role?: string } | null | undefined)?.role !== 'admin') return null
   const r = await ringkasanDashboard(payload)
   const kartu = [
     {

@@ -18,7 +18,7 @@ describe('koleksi users', () => {
     const user = await payload.create({
       collection: 'users',
       data: { ...dataDasar(), role: 'penulis', status: 'disetujui' },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     expect(user.status).toBe('menunggu')
   })
@@ -30,7 +30,7 @@ describe('koleksi users', () => {
       payload.create({
         collection: 'users',
         data: { ...dataDasar(), role: 'admin', status: 'menunggu' },
-        overrideAccess: false,
+        overrideAccess: true,
       }),
     ).rejects.toThrow()
   })
@@ -40,7 +40,7 @@ describe('koleksi users', () => {
     const pertama = await payload.create({
       collection: 'users',
       data: { ...dataDasar(), role: 'admin', status: 'menunggu' },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     expect(pertama.role).toBe('admin')
     expect(pertama.status).toBe('disetujui')
@@ -48,9 +48,58 @@ describe('koleksi users', () => {
       payload.create({
         collection: 'users',
         data: { ...dataDasar(), role: 'admin', status: 'menunggu' },
-        overrideAccess: false,
+        overrideAccess: true,
       }),
     ).rejects.toThrow()
+  })
+
+  it('disetujuiPada kiriman pendaftar anonim tidak tersimpan', async () => {
+    const payload = await getTestPayload()
+    await buatUser(payload, { role: 'admin' })
+    const user = await payload.create({
+      collection: 'users',
+      data: { ...dataDasar(), role: 'penulis', disetujuiPada: '2020-01-01T00:00:00.000Z' } as never,
+      overrideAccess: true,
+    })
+    const baca = await payload.findByID({ collection: 'users', id: user.id, overrideAccess: true })
+    expect(baca.disetujuiPada ?? null).toBeNull()
+  })
+
+  it('persetujuan admin selalu mencap waktu sekarang, abaikan tanggal kiriman', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    const penulis = await buatUser(payload, { role: 'penulis', status: 'menunggu' })
+    const hasil = await payload.update({
+      collection: 'users',
+      id: penulis.id,
+      data: { status: 'disetujui', disetujuiPada: '2020-01-01T00:00:00.000Z' },
+      overrideAccess: false,
+      user: { ...admin, collection: 'users' },
+    })
+    expect(hasil.disetujuiPada?.slice(0, 10)).toBe(new Date().toISOString().slice(0, 10))
+  })
+
+  it('REST: POST anonim ke /api/users, /api/brief, /api/laporan ditolak 403', async () => {
+    const payload = await getTestPayload()
+    const { REST_POST } = await import('@payloadcms/next/routes')
+    const { default: config } = await import('@/payload.config')
+    const kirim = async (slug: string, body: unknown) => {
+      const res = await REST_POST(config)(
+        new Request(`http://localhost:3000/api/${slug}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        { params: Promise.resolve({ slug: [slug] }) },
+      )
+      return res.status
+    }
+    await buatUser(payload, { role: 'admin' })
+    expect(await kirim('users', { ...dataDasar(), role: 'penulis' })).toBe(403)
+    expect(await kirim('brief', { nama: 'A', kontakWa: '0812345678', jenisWebsite: 'landing-page' })).toBe(403)
+    expect(await kirim('laporan', { jenisTarget: 'artikel', idTarget: '1', alasan: 'x' })).toBe(403)
+    expect((await payload.count({ collection: 'brief', overrideAccess: true })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'laporan', overrideAccess: true })).totalDocs).toBe(0)
   })
 
   it('kontributor tidak bisa mengubah role/status sendiri', async () => {
@@ -160,7 +209,7 @@ describe('koleksi users', () => {
         payload.create({
           collection: 'users',
           data: { ...dataDasar(), role: 'admin', status: 'menunggu' },
-          overrideAccess: false,
+          overrideAccess: true,
         }),
       ),
     )
@@ -178,14 +227,14 @@ describe('koleksi users', () => {
     const tanpaRole = await payload.create({
       collection: 'users',
       data: dataDasar() as never,
-      overrideAccess: false,
+      overrideAccess: true,
     })
     expect([tanpaRole.role, tanpaRole.status]).toEqual(['admin', 'disetujui'])
     await bersihkan(payload)
     const penulis = await payload.create({
       collection: 'users',
       data: { ...dataDasar(), role: 'penulis', status: 'menunggu' },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     expect([penulis.role, penulis.status]).toEqual(['admin', 'disetujui'])
   })

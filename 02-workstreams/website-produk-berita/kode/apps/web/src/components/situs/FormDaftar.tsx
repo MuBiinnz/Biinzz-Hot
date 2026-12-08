@@ -24,6 +24,7 @@ export function FormDaftar({ siteKey }: { siteKey: string }) {
 
   return (
     <form
+      method="post"
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)

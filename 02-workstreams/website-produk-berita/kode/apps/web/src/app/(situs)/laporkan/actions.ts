@@ -42,7 +42,7 @@ export async function kirimLaporan(formData: FormData): Promise<Hasil> {
     await payload.create({
       collection: 'laporan',
       data: { jenisTarget, idTarget, alasan, status: 'baru' },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     return { ok: true, pesan: 'Terima kasih, laporan Anda kami terima' }
   } catch {

@@ -57,7 +57,7 @@ export async function kirimBrief(formData: FormData): Promise<Gagal> {
         keinginanDesain,
         status: 'baru',
       },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     id = brief.id
   } catch {

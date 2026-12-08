@@ -53,11 +53,11 @@ export async function daftarKontributor(formData: FormData): Promise<Hasil> {
     if (ada.totalDocs > 0) return { ok: false, pesan: EMAIL_SUDAH_ADA }
 
     try {
-      // Tanpa user + overrideAccess:false: hook pendaftaran aman memaksa peran/status.
+      // overrideAccess:true karena create publik ditutup; whitelist field + hook pendaftaran aman (tanpa user) memaksa peran/status.
       await payload.create({
         collection: 'users',
         data: { nama, email, password, role: peran, alasanDaftar, status: 'menunggu' },
-        overrideAccess: false,
+        overrideAccess: true,
       })
     } catch (err) {
       if (adalahPelanggaranUnik(err)) return { ok: false, pesan: EMAIL_SUDAH_ADA }

@@ -26,6 +26,9 @@ export const paksaPendaftaranAman: CollectionBeforeChangeHook = async ({ data, o
   if (isAdmin(req.user as User | null)) return data
   if (req.context[KONTEKS_PERCAYA]) return data
 
+  // Tanggal persetujuan hanya dicatat sistem; nilai kiriman pendaftar dibuang.
+  delete data.disetujuiPada
+
   if (!req.user) {
     await kunciAdminPertama(req)
     const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
@@ -38,10 +41,13 @@ export const paksaPendaftaranAman: CollectionBeforeChangeHook = async ({ data, o
   return { ...data, status: 'menunggu' }
 }
 
-export const catatPersetujuan: CollectionBeforeChangeHook = ({ data, originalDoc, operation }) => {
+// Selalu cap waktu server saat masuk 'disetujui'; nilai kiriman klien diabaikan.
+// Hanya kode server tepercaya (seed/tes) yang boleh menentukan tanggal sendiri.
+export const catatPersetujuan: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
+  if (req.context[KONTEKS_PERCAYA] && data.disetujuiPada) return data
   const disetujuiKini = data.status === 'disetujui'
   const sebelumnya = operation === 'update' && originalDoc?.status === 'disetujui'
-  if (disetujuiKini && !sebelumnya && !data.disetujuiPada) {
+  if (disetujuiKini && !sebelumnya) {
     return { ...data, disetujuiPada: new Date().toISOString() }
   }
   return data
