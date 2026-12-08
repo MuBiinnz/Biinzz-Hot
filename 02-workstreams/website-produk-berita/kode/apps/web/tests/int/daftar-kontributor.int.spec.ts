@@ -38,6 +38,20 @@ describe('daftarKontributor', () => {
     expect(docs[0]).toMatchObject({ role: 'penulis', status: 'menunggu', nama: 'Calon Penulis' })
   })
 
+  it('menolak pendaftaran saat tabel users kosong (tidak boleh jadi admin)', async () => {
+    await bersihkan(payload)
+    expect(await daftarKontributor(form(valid))).toEqual({ ok: false, pesan: 'Pendaftaran belum dibuka.' })
+    expect((await payload.count({ collection: 'users', overrideAccess: true })).totalDocs).toBe(0)
+  })
+
+  it('tidak memangkas spasi pada kata sandi', async () => {
+    const password = '  spasi-di-tepi  '
+    expect(await daftarKontributor(form({ ...valid, password }))).toEqual({ ok: true })
+    await payload.update({ collection: 'users', where: { email: { equals: valid.email } }, data: { status: 'disetujui' }, overrideAccess: true })
+    const hasil = await payload.login({ collection: 'users', data: { email: valid.email, password } })
+    expect(hasil.token).toBeTruthy()
+  })
+
   it('mendaftarkan developer', async () => {
     expect(await daftarKontributor(form({ ...valid, peran: 'developer' }))).toEqual({ ok: true })
     const { docs } = await payload.find({ collection: 'users', where: { email: { equals: valid.email } }, overrideAccess: true })

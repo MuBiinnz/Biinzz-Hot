@@ -214,8 +214,10 @@ describe('artikel lewat REST', () => {
     await bersihkan(payload)
     const sampul = await buatSampul(payload)
     const acak = Math.random().toString(36).slice(2, 10)
-    const penulis = await buatUser(payload, { role: 'penulis', status: 'menunggu', email: `${acak}@contoh.test`, password: `Sandi-${acak}-9!` })
+    const penulis = await buatUser(payload, { role: 'penulis', status: 'disetujui', email: `${acak}@contoh.test`, password: `Sandi-${acak}-9!` })
     const { token } = await payload.login({ collection: 'users', data: { email: penulis.email, password: `Sandi-${acak}-9!` } })
+    // Token lama dari saat akun masih disetujui; kini akun diturunkan ke menunggu (login baru sudah ditolak hook).
+    await payload.update({ collection: 'users', id: penulis.id, data: { status: 'menunggu' }, overrideAccess: true })
     const { REST_POST } = await import('@payloadcms/next/routes')
     const { default: config } = await import('@/payload.config')
     const res = await REST_POST(config)(

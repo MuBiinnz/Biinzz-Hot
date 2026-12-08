@@ -1,5 +1,6 @@
 import { sql } from '@payloadcms/db-postgres'
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, FieldHook, PayloadRequest } from 'payload'
+import { APIError } from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeLoginHook, CollectionBeforeChangeHook, FieldHook, PayloadRequest } from 'payload'
 import { isAdmin } from '@/access'
 import { dekripsi, enkripsi } from '@/lib/enkripsi'
 import type { User } from '@/payload-types'
@@ -96,4 +97,12 @@ export const beritahuAdminPendaftar: CollectionAfterChangeHook = async ({ doc, o
     )
     .catch((err) => payload.logger.error({ err }, 'Gagal mengirim email notifikasi pendaftar baru.'))
   return doc
+}
+
+// Akun non-admin yang belum/tidak lagi disetujui tidak boleh mendapat sesi (JWT), termasuk lewat REST.
+export const tolakLoginBelumDisetujui: CollectionBeforeLoginHook = ({ user }) => {
+  if (user.role !== 'admin' && user.status !== 'disetujui') {
+    throw new APIError('Akun Anda belum disetujui admin.', 403, undefined, true)
+  }
+  return user
 }

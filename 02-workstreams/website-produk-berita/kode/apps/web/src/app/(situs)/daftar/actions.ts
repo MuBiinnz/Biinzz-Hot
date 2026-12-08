@@ -31,7 +31,8 @@ export async function daftarKontributor(formData: FormData): Promise<Hasil> {
 
     const nama = teks(formData, 'nama')
     const email = teks(formData, 'email').toLowerCase()
-    const password = teks(formData, 'password')
+    // Sandi tidak di-trim: login Payload memakai nilai mentah.
+    const password = typeof formData.get('password') === 'string' ? (formData.get('password') as string) : ''
     const peran = teks(formData, 'peran')
     const alasanDaftar = teks(formData, 'alasanDaftar')
 
@@ -45,6 +46,9 @@ export async function daftarKontributor(formData: FormData): Promise<Hasil> {
     if (alasanDaftar.length > 1000) return { ok: false, pesan: 'Alasan mendaftar maksimal 1000 karakter.' }
 
     const payload = await getPayload({ config })
+    // Hook Users menjadikan pengguna pertama admin; pendaftaran publik tidak boleh memicunya.
+    const { totalDocs: jumlahUser } = await payload.count({ collection: 'users', overrideAccess: true })
+    if (jumlahUser === 0) return { ok: false, pesan: 'Pendaftaran belum dibuka.' }
     const ada = await payload.count({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true })
     if (ada.totalDocs > 0) return { ok: false, pesan: EMAIL_SUDAH_ADA }
 

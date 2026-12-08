@@ -8,6 +8,7 @@ import {
   dekripsiNomor,
   enkripsiNomor,
   paksaPendaftaranAman,
+  tolakLoginBelumDisetujui,
   turunkanKontenAkunBeku,
 } from './hooks'
 
@@ -38,6 +39,7 @@ export const Users: CollectionConfig = {
     admin: ({ req: { user } }) => isAdmin(user as User | null) || isKontributorAktif(user as User | null),
   },
   hooks: {
+    beforeLogin: [tolakLoginBelumDisetujui],
     beforeChange: [paksaPendaftaranAman, catatPersetujuan],
     afterChange: [turunkanKontenAkunBeku, beritahuAdminPendaftar],
   },

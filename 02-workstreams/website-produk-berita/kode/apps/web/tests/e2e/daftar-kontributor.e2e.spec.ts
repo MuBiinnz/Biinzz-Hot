@@ -6,8 +6,6 @@ const unik = Date.now().toString(36)
 
 test.setTimeout(180000)
 
-test.setTimeout(120_000)
-
 async function isiDanKirim(page: Page, data: { nama: string; email: string; peran: 'penulis' | 'developer' }) {
   await page.goto('/daftar')
   await page.getByLabel('Nama', { exact: true }).fill(data.nama)

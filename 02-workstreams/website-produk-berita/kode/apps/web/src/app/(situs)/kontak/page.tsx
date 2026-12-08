@@ -5,6 +5,14 @@ export const metadata = { title: 'Kontak | Biinzz' }
 
 export default function Kontak() {
   const wa = process.env.WA_ADMIN ?? ''
+  if (!wa) {
+    return (
+      <div className="max-w-xl">
+        <h1 className="text-3xl font-bold">Kontak</h1>
+        <p className="mt-2 text-slate-600">Kontak WhatsApp belum tersedia. Silakan coba lagi nanti.</p>
+      </div>
+    )
+  }
   return (
     <div className="max-w-xl">
       <h1 className="text-3xl font-bold">Kontak</h1>
