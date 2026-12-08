@@ -4,6 +4,11 @@
 # Secret repo yang dibutuhkan: VPS_HOST, VPS_USER, VPS_SSH_KEY.
 # Opsional: VPS_HOST_KEY = baris known_hosts server (hasil `ssh-keyscan -t ed25519 <host>`
 # yang sudah diverifikasi). Bila kosong, kunci host diambil dengan ssh-keyscan (rentan MITM).
+# GHCR: paket baru dari GITHUB_TOKEN dibuat privat. Setelah push pertama, jadikan paket
+# publik sekali (Package settings > Change visibility), atau di VPS jalankan
+# `docker login ghcr.io` dengan PAT read:packages.
+# Memakai GitHub Environments bernama `staging` dan `produksi` (dibuat otomatis pada
+# run pertama); secret tingkat repo juga berfungsi.
 name: deploy-website
 
 on:

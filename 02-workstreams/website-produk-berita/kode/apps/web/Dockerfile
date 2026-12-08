@@ -28,6 +28,7 @@ RUN DATABASE_URI=postgresql://placeholder:placeholder@localhost:5432/placeholder
 
 # ---- Tahap 3: runtime ----
 FROM node:22-slim AS runtime
+LABEL org.opencontainers.image.source="https://github.com/MuBiinnz/Biinzz-Hot"
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
