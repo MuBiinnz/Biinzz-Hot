@@ -55,10 +55,10 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }} />
       <header className="space-y-2">
         {artikel.jenis === 'kurasi' ? (
-          <p className="inline-block rounded bg-slate-100 px-2 py-0.5 text-sm font-medium">Kurasi</p>
+          <p className="inline-block rounded bg-permukaan px-2 py-0.5 text-sm font-medium">Kurasi</p>
         ) : null}
         <h1 className="text-3xl font-bold">{artikel.judul}</h1>
-        <p className="text-slate-600">
+        <p className="text-teks-2">
           {penulis ? (
             <>
               oleh{' '}
@@ -76,7 +76,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
       </header>
 
       {sampul ? (
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-100">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
           <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
         </div>
       ) : null}
@@ -93,11 +93,11 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
       ) : null}
 
       {paket ? (
-        <aside className="space-y-2 rounded-lg border border-slate-200 p-4">
+        <aside className="space-y-2 rounded-xl border border-garis bg-permukaan p-4">
           <p className="font-semibold">{paket.nama}</p>
           <Link
             href={`/jasa-web/brief?paket=${paket.id}`}
-            className="inline-block rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700"
+            className="inline-block rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2"
           >
             Kirim brief untuk paket ini
           </Link>

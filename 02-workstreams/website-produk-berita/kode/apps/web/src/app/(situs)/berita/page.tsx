@@ -29,7 +29,7 @@ export default async function Berita({ searchParams }: { searchParams: Promise<P
     return s ? `/berita?${s}` : '/berita'
   }
   const kelas = (aktif: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${aktif ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`
+    `rounded-full border px-3 py-1 text-sm ${aktif ? 'border-teks bg-teks text-latar' : 'border-garis'}`
 
   return (
     <div className="space-y-6">
@@ -42,9 +42,9 @@ export default async function Berita({ searchParams }: { searchParams: Promise<P
           defaultValue={q ?? ''}
           aria-label="Cari berita"
           placeholder="Cari berita"
-          className="w-full max-w-sm rounded border border-slate-300 px-3 py-2"
+          className="w-full max-w-sm rounded border border-garis bg-permukaan px-3 py-2"
         />
-        <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">
+        <button type="submit" className="rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2">
           Cari
         </button>
       </form>
@@ -59,7 +59,7 @@ export default async function Berita({ searchParams }: { searchParams: Promise<P
         ))}
       </nav>
       {hasil.docs.length === 0 ? (
-        <p className="text-slate-600">
+        <p className="text-teks-2">
           {halamanMinta > 1 ? (
             <>
               Tidak ada berita di halaman ini.{' '}
@@ -87,7 +87,7 @@ export default async function Berita({ searchParams }: { searchParams: Promise<P
       {hasil.totalHalaman > 1 ? (
         <nav aria-label="Halaman" className="flex items-center gap-4">
           {hasil.halaman > 1 ? <Link href={href({ halaman: hasil.halaman - 1 })}>Sebelumnya</Link> : null}
-          <span className="text-sm text-slate-600">
+          <span className="text-sm text-teks-2">
             Halaman {hasil.halaman} dari {hasil.totalHalaman}
           </span>
           {hasil.halaman < hasil.totalHalaman ? (

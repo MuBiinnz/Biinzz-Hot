@@ -66,7 +66,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{produk.nama}</h1>
         {dev?.slug ? (
-          <p className="text-slate-600">
+          <p className="text-teks-2">
             oleh{' '}
             <Link href={`/developer/${dev.slug}`} className="underline">
               {dev.namaStudio || dev.nama}
@@ -76,7 +76,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
       </header>
 
       {sampul ? (
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-100">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
           <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
         </div>
       ) : null}
@@ -87,7 +87,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
             href={utama.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${kelasTautan} bg-slate-900 text-white`}
+            className={`${kelasTautan} bg-gamer text-latar`}
           >
             {utama.platform === 'play-store'
               ? 'Main / Download di Play Store'
@@ -101,7 +101,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
                     href={t.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${kelasTautan} border border-slate-300 text-sm`}
+                    className={`${kelasTautan} border border-garis text-sm`}
                   >
                     Lihat di {LABEL_PLATFORM[t.platform]}
                   </a>
@@ -134,7 +134,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
             {produk.spesifikasi.map((s) => (
               <div key={s.id ?? s.label} className="contents">
-                <dt className="text-slate-600">{s.label}</dt>
+                <dt className="text-teks-2">{s.label}</dt>
                 <dd>{s.nilai}</dd>
               </div>
             ))}
@@ -149,7 +149,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
             {produk.galeri.map((g) => {
               const m = gambarMedia(g.gambar)
               return m ? (
-                <div key={g.id ?? m.id} className="relative aspect-video overflow-hidden rounded bg-slate-100">
+                <div key={g.id ?? m.id} className="relative aspect-video overflow-hidden rounded bg-permukaan">
                   <Image src={m.url!} alt={m.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
                 </div>
               ) : null

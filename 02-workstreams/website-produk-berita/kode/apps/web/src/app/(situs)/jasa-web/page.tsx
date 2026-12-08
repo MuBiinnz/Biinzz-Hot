@@ -20,12 +20,12 @@ export default async function JasaWeb() {
   return (
     <div>
       <h1 className="text-3xl font-bold">Jasa Pembuatan Website</h1>
-      <p className="mt-2 text-slate-600">Pilih paket, isi brief singkat, lalu lanjut ngobrol lewat WhatsApp.</p>
+      <p className="mt-2 text-teks-2">Pilih paket, isi brief singkat, lalu lanjut ngobrol lewat WhatsApp.</p>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {paket.map((p) => {
           const contoh = (p.contohHasil ?? []).filter((x): x is Produk => typeof x === 'object')
           return (
-            <section key={p.id} className="flex flex-col rounded-lg border border-slate-200 p-6">
+            <section key={p.id} className="flex flex-col rounded-xl border border-garis bg-permukaan p-6">
               <h2 className="text-xl font-semibold">{p.nama}</h2>
               <p className="mt-1 text-lg">Mulai dari Rp{p.hargaMulai.toLocaleString('id-ID')}</p>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
@@ -54,7 +54,7 @@ export default async function JasaWeb() {
               )}
               <Link
                 href={`/jasa-web/brief?paket=${p.id}`}
-                className="mt-6 rounded bg-slate-900 px-4 py-2 text-center text-white hover:bg-slate-700"
+                className="mt-6 rounded bg-bisnis px-4 py-2 text-center font-medium text-latar hover:opacity-90"
               >
                 Pilih paket
               </Link>

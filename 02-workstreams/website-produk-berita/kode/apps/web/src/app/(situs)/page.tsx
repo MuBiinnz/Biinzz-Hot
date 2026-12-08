@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { PosterHero } from '@/components/situs/PosterHero'
+import { Tombol } from '@/components/situs/Tombol'
 import { KartuSampul } from '@/components/KartuSampul'
 import { ambilArtikelTerbaru, ambilProdukUnggulan } from '@/lib/data'
 
@@ -9,17 +11,28 @@ export default async function Beranda() {
   const [game, berita] = await Promise.all([ambilProdukUnggulan(6), ambilArtikelTerbaru(3)])
   return (
     <div className="space-y-16">
-      <div
-        aria-hidden="true"
-        className="flex h-56 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-white"
-      >
-        <span className="text-3xl font-bold">Biinzz</span>
+      <div id="hero" className="relative isolate overflow-hidden rounded-xl border border-garis bg-permukaan shadow-kartu">
+        <PosterHero />
+        <div className="relative z-10 space-y-6 px-6 py-16 md:px-12 md:py-24">
+          <h1 className="font-judul text-5xl font-bold tracking-tight md:text-7xl">Biinzz</h1>
+          <p className="max-w-xl text-lg text-teks-2">
+            Game seru untuk dimainkan, dan website untuk usahamu, semua dari satu tempat.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Tombol varian="gamer" href="/produk?jenis=game">
+              Untuk Gamer
+            </Tombol>
+            <Tombol varian="bisnis" href="/jasa-web">
+              Untuk Bisnis
+            </Tombol>
+          </div>
+        </div>
       </div>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Untuk Gamer</h2>
         {game.length === 0 ? (
-          <p className="text-slate-600">Belum ada game unggulan.</p>
+          <p className="text-teks-2">Belum ada game unggulan.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {game.map((p) => (
@@ -27,17 +40,17 @@ export default async function Beranda() {
             ))}
           </div>
         )}
-        <Link href="/produk" className="inline-block text-sm underline">
+        <Link href="/produk" className="inline-flex min-h-11 items-center text-sm text-gamer underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teks">
           Lihat semua produk
         </Link>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Untuk Bisnis</h2>
-        <p className="text-slate-600">Website untuk usahamu, mulai dari landing page sampai toko online.</p>
-        <Link href="/jasa-web" className="inline-block rounded bg-slate-900 px-4 py-2 font-medium text-white">
+        <p className="text-teks-2">Website untuk usahamu, mulai dari landing page sampai toko online.</p>
+        <Tombol varian="bisnis" href="/jasa-web">
           Lihat paket
-        </Link>
+        </Tombol>
       </section>
 
       <section className="space-y-4">

@@ -9,7 +9,7 @@ export function DemoGame({ url, judul }: { url: string; judul: string }) {
       <button
         type="button"
         onClick={() => setAktif(true)}
-        className="rounded border border-slate-300 px-4 py-2 font-medium hover:bg-slate-50"
+        className="rounded border border-garis px-4 py-2 font-medium hover:bg-permukaan"
       >
         Main demo
       </button>
@@ -21,7 +21,7 @@ export function DemoGame({ url, judul }: { url: string; judul: string }) {
       title={`Demo ${judul}`}
       sandbox="allow-scripts allow-same-origin allow-pointer-lock"
       allow="fullscreen"
-      className="aspect-video w-full rounded border border-slate-200"
+      className="aspect-video w-full rounded border border-garis"
     />
   )
 }

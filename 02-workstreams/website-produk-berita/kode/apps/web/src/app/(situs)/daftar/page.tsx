@@ -7,7 +7,7 @@ export default function Daftar() {
   return (
     <div className="max-w-xl">
       <h1 className="text-3xl font-bold">Daftar Kontributor</h1>
-      <p className="mt-2 text-slate-600">
+      <p className="mt-2 text-teks-2">
         Daftar sebagai penulis berita atau developer game. Akun baru perlu disetujui admin sebelum bisa masuk ke panel.
       </p>
       <FormDaftar siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />

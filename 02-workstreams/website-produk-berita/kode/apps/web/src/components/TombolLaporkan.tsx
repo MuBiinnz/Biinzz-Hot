@@ -16,7 +16,7 @@ export function TombolLaporkan({ jenisTarget, idTarget, siteKey }: Props) {
   if (hasil?.ok) return <p role="status">{hasil.pesan}</p>
   if (!terbuka) {
     return (
-      <button type="button" onClick={() => setTerbuka(true)} className="text-sm text-slate-600 underline">
+      <button type="button" onClick={() => setTerbuka(true)} className="text-sm text-teks-2 underline">
         Laporkan
       </button>
     )
@@ -44,19 +44,19 @@ export function TombolLaporkan({ jenisTarget, idTarget, siteKey }: Props) {
           required
           rows={3}
           maxLength={1000}
-          className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+          className="mt-1 w-full rounded border border-garis bg-permukaan px-3 py-2"
         />
       </label>
       <Turnstile key={percobaan} siteKey={siteKey} />
       {hasil && !hasil.ok && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-red-300">
           {hasil.pesan}
         </p>
       )}
       <button
         type="submit"
         disabled={sedangKirim}
-        className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50"
+        className="rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2 disabled:opacity-50"
       >
         Kirim laporan
       </button>
