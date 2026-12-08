@@ -8,11 +8,11 @@ _Dibuat otomatis oleh `scripts/ws.sh index`. Jangan edit manual._
 
 ## Workstream aktif
 
-- [website-produk-berita](02-workstreams/website-produk-berita/) — 🔄 Berjalan (rencana implementasi)
+- [website-produk-berita](02-workstreams/website-produk-berita/) — 🔄 Berjalan (Fase 1 selesai, menunggu review user)
 
 ## Catatan harian terbaru
 
-_Belum ada._
+- [2026-12-08](01-harian/2026/12/2026-12-08.md)
 
 ## Arsip
 

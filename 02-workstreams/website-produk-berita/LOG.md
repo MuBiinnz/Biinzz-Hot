@@ -61,3 +61,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perintah user:** "setuju, lanjutkan".
 - **Dikerjakan:** W3 ditandai selesai; peta fase F1–F6 dan rencana rinci F1 (10 task, TDD, Vitest + Playwright) ditulis di `hasil/2026-12-07-rencana-fase-1-fondasi.md`; self-review terhadap desain (rate limit Redis dipindah ke F3, akses media kontributor diperjelas).
 - **Hasil / status:** W4 berjalan, menunggu user mereview rencana & memilih cara eksekusi.
+
+## 2026-12-07 s.d. 2026-12-08
+
+### 15:00 (07) – 09:30 (08) — Eksekusi Fase 1 (fondasi) dengan subagen
+- **Perintah user:** "setuju gunakan subagen", "lanjutkan sampai selesai", "lanjutkan sampai selesai dan tuntas".
+- **Dikerjakan:**
+  - 10 task rencana F1 dikerjakan berurutan. Tiap task: implementer subagen (TDD) → review spek + kualitas → putaran perbaikan bila perlu → review ulang terbatas.
+  - Task 1–10: kerangka monorepo & harness tes; Users (peran, status, rekening terenkripsi); Media, slug, Kategori, Jenis Produk; Artikel & aturan terbit; Produk; Paket, Brief, FAQ, Laporan, dashboard admin; layout + Turnstile + alur jasa web → WhatsApp; beranda, katalog, detail produk, developer; portal berita, profil penulis, laporkan; daftar kontributor, halaman statis, sitemap & metadata.
+  - Sesi sempat terputus di Task 10. Kode yang belum dikomit dilanjutkan oleh subagen yang sama.
+  - Review akhir seluruh branch (model terkuat) menemukan 5 celah penting dan 0 kritis. Semuanya diperbaiki dalam satu gelombang (commit `270fffd`), lalu diperiksa ulang.
+  - 26 keputusan teknis AI dicatat di `03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`. Backlog F2 dicatat di README.
+- **File berubah:** `kode/**` (20 commit di branch `feat/20261207-website-fase-1`), `README.md`, `LOG.md`.
+- **Hasil / status:** F1 selesai. Tes integrasi 146/146, e2e 23/23 (serial), tsc & build bersih. Menunggu review user sebelum F2 (deploy).

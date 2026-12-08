@@ -1,7 +1,7 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (rencana implementasi)
+- **Status:** 🔄 Berjalan (Fase 1 selesai, menunggu review user)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
@@ -11,8 +11,8 @@
 | W1 | Brainstorming kebutuhan & tujuan | ✅ Selesai |
 | W2 | Pilih pendekatan arsitektur | ✅ Selesai |
 | W3 | Dokumen desain disetujui | ✅ Selesai |
-| W4 | Rencana implementasi | 🔄 Berjalan |
-| W5 | Implementasi | ⏳ Belum |
+| W4 | Rencana implementasi | ✅ Selesai |
+| W5 | Implementasi (F1–F6) | 🔄 Berjalan: F1 ✅, F2–F6 ⏳ |
 
 ## Permintaan awal user (2026-12-07)
 
@@ -84,8 +84,29 @@ sebagai alasan pengunjung kembali dan saluran promo.
 
 ## Rencana implementasi
 
-- Peta fase F1–F6 + rencana rinci F1: [hasil/2026-12-07-rencana-fase-1-fondasi.md](hasil/2026-12-07-rencana-fase-1-fondasi.md) (menunggu review user & pilihan cara eksekusi)
+- Peta fase F1–F6 + rencana rinci F1: [hasil/2026-12-07-rencana-fase-1-fondasi.md](hasil/2026-12-07-rencana-fase-1-fondasi.md) (✅ dieksekusi dengan subagen, selesai 2026-12-08)
 - Lokasi kode (keputusan AI): `02-workstreams/website-produk-berita/kode/`, karena user meminta semua kegiatan masuk ke repo ini.
+
+## Hasil Fase 1 — Fondasi (selesai 2026-12-08)
+
+Kode: [`kode/`](kode/) (Bun monorepo, `apps/web` = Next.js 16 + Payload 3.94 + PostgreSQL).
+
+- **Akun & peran:** admin/penulis/developer. Pendaftaran di `/daftar` (dengan Turnstile) masuk sebagai `menunggu` dan baru bisa login setelah disetujui admin. Rekening dienkripsi AES-256-GCM.
+- **Konten:** Artikel (biasa/bersponsor/promo-jasa-web/kurasi), Produk (katalog umum + game developer), Media, Kategori, Jenis Produk, Paket, Brief, FAQ, Laporan.
+- **Aturan:** bersponsor perlu persetujuan admin; akun baru (< 30 hari) maksimal 5 terbitan/hari (WIB); akun dibekukan → kontennya diturunkan; sampul wajib.
+- **Halaman situs:** beranda (jalur remaja & pebisnis + Berita terbaru), produk, detail produk (demo game di iframe origin terpisah), developer, jasa web → brief → WhatsApp, berita (filter, cari, 12/halaman), detail berita, penulis, Tentang, Kontak, FAQ, daftar, sitemap, robots, metadata Open Graph & JSON-LD.
+- **Tes:** Vitest (integrasi) + Playwright (e2e); semua hijau, angka terakhir ada di log 2026-12-08.
+- **Keputusan teknis AI:** [`03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`](../../03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md).
+
+### Backlog untuk F2 (dari review akhir, belum dikerjakan)
+- Set `serverURL` Payload (tautan email lupa sandi masih relatif), cookie `secure`, CORS/CSRF.
+- `DEMO_ORIGIN` produksi wajib berbeda origin dari situs; tolak saat boot bila sama.
+- Sanitasi tautan rich text (hanya http(s), mailto, relatif).
+- Validasi env saat boot (`WA_ADMIN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_SERVER_URL`).
+- Batas `?halaman=` dan panjang `?q=` di portal berita.
+- Rate limit (Redis) untuk login, daftar, brief, laporkan.
+- Runbook deploy: buat admin pertama segera setelah deploy.
+- Tes e2e dijalankan `--workers=1` (paralel sering timeout saat kompilasi awal).
 
 ## Catatan brainstorming (belum diputuskan)
 
