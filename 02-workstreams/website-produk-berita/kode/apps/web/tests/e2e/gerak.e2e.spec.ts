@@ -31,8 +31,16 @@ test('pindah ke /berita -> lenis hilang, tanpa kode ScrollTrigger', async ({ pag
   await expect(page.getByText('Berita Satu')).toBeVisible()
   await page.waitForTimeout(2500)
   expect(await hitung()).toBe(0)
+  await page.goto('/berita/berita-satu')
+  await expect(page.getByRole('heading', { name: 'Berita Satu' })).toBeVisible()
+  await page.waitForTimeout(2500)
+  expect(await hitung()).toBe(0)
 
+  // Kontrol positif: pemeriksaan yang sama memang menangkap penanda di beranda.
+  const hitungBeranda = pantauSkrip(page, 'ScrollTrigger')
   await page.goto('/')
+  await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10000 })
+  expect(await hitungBeranda()).toBeGreaterThan(0)
   await expect(page.locator('html')).toHaveClass(/lenis/, { timeout: 10000 })
   await page.getByRole('link', { name: 'Berita', exact: true }).first().click()
   await expect(page).toHaveURL(/\/berita$/)

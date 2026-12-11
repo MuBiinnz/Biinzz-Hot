@@ -51,6 +51,7 @@ export function GerakBeranda() {
           ctx.revert()
           ScrollTrigger.getAll().forEach((t) => t.kill())
           gsap.ticker.remove(ketuk)
+          gsap.ticker.lagSmoothing(500, 33)
           lenis.destroy()
         }
       } catch {
