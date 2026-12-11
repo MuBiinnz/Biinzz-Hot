@@ -8,6 +8,8 @@ import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users/index'
 import { Media } from './collections/Media'
+import { Model3D } from './collections/Model3D'
+import { Beranda } from './globals/Beranda'
 import { Kategori } from './collections/Kategori'
 import { Produk } from './collections/Produk/index'
 import { Artikel } from './collections/Artikel/index'
@@ -40,8 +42,10 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Kategori, JenisProduk, Produk, Paket, Artikel, Brief, Faq, Laporan],
-  upload: { limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true },
+  collections: [Users, Media, Model3D, Kategori, JenisProduk, Produk, Paket, Artikel, Brief, Faq, Laporan],
+  globals: [Beranda],
+  // Batas global = yang terbesar (model 3D 15 MB); Media tetap 5 MB lewat hook-nya.
+  upload: { limits: { fileSize: 15 * 1024 * 1024 }, abortOnLimit: true, responseOnLimit: 'Ukuran berkas maksimal 15 MB.' },
   onInit: async (payload) => {
     await seedJenisProduk(payload)
   },
@@ -75,7 +79,7 @@ export default buildConfig({
     ...(process.env.R2_BUCKET
       ? [
           s3Storage({
-            collections: { media: true },
+            collections: { media: true, 'model-3d': true },
             bucket: process.env.R2_BUCKET,
             config: {
               region: 'auto',

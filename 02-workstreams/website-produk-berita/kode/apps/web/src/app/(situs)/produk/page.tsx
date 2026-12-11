@@ -9,7 +9,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
   const jenisAktif = typeof jenis === 'string' && jenis ? jenis : undefined
   const [daftarJenis, produk] = await Promise.all([ambilJenisProduk(), ambilProduk({ jenis: jenisAktif })])
   const kelas = (aktif: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${aktif ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`
+    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${aktif ? 'border-teks bg-teks text-latar' : 'border-kontrol'}`
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
         ))}
       </nav>
       {produk.length === 0 ? (
-        <p className="text-slate-600">Belum ada produk.</p>
+        <p className="text-teks-2">Belum ada produk.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {produk.map((p) => (

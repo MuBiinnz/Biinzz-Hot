@@ -91,3 +91,20 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **File berubah:** `kode/apps/web/**`, `kode/deploy/**`, `kode/README.md`, `.github/workflows/*`, `README.md`, `LOG.md`, `hasil/2026-12-08-rencana-fase-2a-persiapan-deploy.md`.
 - **Hasil / status:** F2a selesai; deploy sungguhan (F2b) menunggu VPS & domain.
 - **PR:** #14
+
+## 2026-12-11
+
+### 2026-12-08 s.d. 2026-12-11 — Fase 6: showcase 3D & desain visual
+- **Perintah user:** "lanjutkan ke F6"; menyetujui rencana F6 ("Setuju, jalankan"); "lanjutkan pekerjaan sampai tuntas", "lanjutkan sampai tuntas".
+- **Dikerjakan:**
+  - Rencana F6 (4 task) ditulis, disetujui user, lalu dieksekusi dengan subagen dengan review per task dan review akhir.
+  - Task 1: tema gelap, font, menu mobile tanpa JS, target sentuh 44 px, kontras kontrol form.
+  - Task 2: koleksi Model 3D (khusus admin, cek byte GLB, ≤ 15 MB), global Beranda, field `model3d` produk, migrasi + rollback teruji, decoder Draco/KTX2 di image Docker, batas body Caddy 16 MB.
+  - Task 3: showcase 3D tiga tingkat perangkat (WebGPU/WebGL/poster), fallback berlapis, tanpa kebocoran worker.
+  - Task 4: animasi scroll GSAP + Lenis khusus beranda, ukur Lighthouse, ikon situs.
+  - Review akhir: 0 kritis; dokumentasi wajib + perbaikan kecil (pesan batas unggah Bahasa Indonesia, tolak GLB berujuk berkas eksternal, tombol jeda animasi 3D, menu mobile, hapus pustaka tak terpakai). Review ulang menemukan tombol jeda tertutup lapisan hero; diperbaiki.
+  - Sesi sempat terputus di tengah perbaikan Task 3; dilanjutkan oleh subagen yang sama dari perubahan yang belum dikomit.
+  - 16 keputusan teknis AI dicatat di `03-pengetahuan/keputusan/2026-12-11-keputusan-eksekusi-fase-6.md`.
+- **File berubah:** `kode/apps/web/**`, `kode/deploy/{Caddyfile,RUNBOOK.md}`, `kode/README.md`, `hasil/2026-12-08-rencana-fase-6-showcase-visual.md`, `README.md`, `LOG.md`.
+- **Hasil / status:** F6 selesai. Tes integrasi 221+ lulus, e2e lulus di CI, build bersih. LCP ±0,8 dtk & CLS 0 (Lighthouse mobile, lokal). Backlog: ukur di HP Android menengah sungguhan.
+- **PR:** #15

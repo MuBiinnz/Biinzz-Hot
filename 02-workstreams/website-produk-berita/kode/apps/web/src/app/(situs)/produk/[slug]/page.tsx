@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DemoGame } from '@/components/DemoGame'
+import { Showcase } from '@/components/showcase/Showcase'
 import { TombolLaporkan } from '@/components/TombolLaporkan'
 import type { Metadata } from 'next'
 import { ambilProdukBySlug } from '@/lib/data'
@@ -44,6 +45,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
   const utama = tautan.find((t) => t.platform === 'play-store') ?? tautan[0]
   const lainnya = tautan.filter((t) => t !== utama)
   const sampul = gambarMedia(produk.sampul)
+  const model = typeof produk.model3d === 'object' && produk.model3d?.url ? produk.model3d : null
   const idTrailer = produk.trailerUrl ? idYoutube(produk.trailerUrl) : null
   const demoSah = !!produk.demoUrl && adalahUrlDemo(produk.demoUrl, process.env.DEMO_ORIGIN)
   const dev = produk.pemilik
@@ -58,7 +60,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         ...(dev ? { author: { '@type': 'Organization', name: dev.namaStudio || dev.nama } } : {}),
       }
     : null
-  const kelasTautan = 'inline-block rounded px-4 py-2 font-medium'
+  const kelasTautan = 'inline-flex min-h-11 items-center rounded px-4 py-2 font-medium'
 
   return (
     <article className="space-y-8">
@@ -66,7 +68,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{produk.nama}</h1>
         {dev?.slug ? (
-          <p className="text-slate-600">
+          <p className="text-teks-2">
             oleh{' '}
             <Link href={`/developer/${dev.slug}`} className="underline">
               {dev.namaStudio || dev.nama}
@@ -75,8 +77,21 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
         ) : null}
       </header>
 
-      {sampul ? (
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-100">
+      {model ? (
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
+          <Showcase
+            modelUrl={model.url!}
+            label={model.alt || `Model 3D ${produk.nama}`}
+            redupkanPoster
+            poster={
+              sampul ? (
+                <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
+              ) : null
+            }
+          />
+        </div>
+      ) : sampul ? (
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-permukaan">
           <Image src={sampul.url!} alt={sampul.alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
         </div>
       ) : null}
@@ -87,7 +102,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
             href={utama.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${kelasTautan} bg-slate-900 text-white`}
+            className={`${kelasTautan} bg-gamer text-latar`}
           >
             {utama.platform === 'play-store'
               ? 'Main / Download di Play Store'
@@ -101,7 +116,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
                     href={t.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${kelasTautan} border border-slate-300 text-sm`}
+                    className={`${kelasTautan} border border-kontrol text-sm`}
                   >
                     Lihat di {LABEL_PLATFORM[t.platform]}
                   </a>
@@ -134,7 +149,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
             {produk.spesifikasi.map((s) => (
               <div key={s.id ?? s.label} className="contents">
-                <dt className="text-slate-600">{s.label}</dt>
+                <dt className="text-teks-2">{s.label}</dt>
                 <dd>{s.nilai}</dd>
               </div>
             ))}
@@ -149,7 +164,7 @@ export default async function DetailProduk({ params }: { params: Promise<{ slug:
             {produk.galeri.map((g) => {
               const m = gambarMedia(g.gambar)
               return m ? (
-                <div key={g.id ?? m.id} className="relative aspect-video overflow-hidden rounded bg-slate-100">
+                <div key={g.id ?? m.id} className="relative aspect-video overflow-hidden rounded bg-permukaan">
                   <Image src={m.url!} alt={m.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
                 </div>
               ) : null

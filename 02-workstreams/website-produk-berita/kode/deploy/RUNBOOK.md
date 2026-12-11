@@ -337,6 +337,8 @@ admin. Jadi:
 3. Ulangi untuk staging: `https://staging.<domain>/admin`.
 4. Setelah itu `/daftar` terbuka untuk kontributor, dan akun baru berstatus menunggu persetujuan admin.
 
+> Catatan: `Caddyfile` membatasi badan permintaan 16 MB (`request_body max_size`) karena unggahan model 3D bisa sampai 15 MB; naikkan bersama batas unggah Payload bila perlu. Badan di atas 16 MB langsung dijawab Caddy dengan 413 polos (tanpa pesan Bahasa Indonesia); pesan "Ukuran berkas maksimal 15 MB." hanya muncul untuk berkas 15-16 MB.
+
 ## 12. Kunci Cloudflare ke depan Caddy (setelah situs jalan)
 
 Lakukan setelah bagian 10 dan 11 berhasil.

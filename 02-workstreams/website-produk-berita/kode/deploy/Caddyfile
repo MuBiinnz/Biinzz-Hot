@@ -26,6 +26,9 @@
 {$DOMAIN} {
 	import keamanan
 	encode zstd gzip
+	request_body {
+		max_size 16MB
+	}
 	reverse_proxy web:3000 {
 		header_up X-Forwarded-For {client_ip}
 	}
@@ -34,6 +37,9 @@
 staging.{$DOMAIN} {
 	import keamanan
 	encode zstd gzip
+	request_body {
+		max_size 16MB
+	}
 	reverse_proxy web-staging:3000 {
 		header_up X-Forwarded-For {client_ip}
 	}

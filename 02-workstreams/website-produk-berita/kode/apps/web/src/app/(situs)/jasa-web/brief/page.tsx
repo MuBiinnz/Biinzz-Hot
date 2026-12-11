@@ -19,7 +19,7 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="max-w-xl">
       <h1 className="text-3xl font-bold">Brief Proyek</h1>
-      <p className="mt-2 text-slate-600">Ceritakan kebutuhanmu. Setelah dikirim, kamu diarahkan ke WhatsApp.</p>
+      <p className="mt-2 text-teks-2">Ceritakan kebutuhanmu. Setelah dikirim, kamu diarahkan ke WhatsApp.</p>
       <FormBrief
         paket={docs.map((p) => ({ id: String(p.id), nama: p.nama }))}
         paketAwal={docs.some((p) => String(p.id) === paketId) ? paketId : undefined}

@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'model-3d': Model3D;
     kategori: Kategori;
     'jenis-produk': JenisProduk;
     produk: Produk;
@@ -86,6 +87,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'model-3d': Model3DSelect<false> | Model3DSelect<true>;
     kategori: KategoriSelect<false> | KategoriSelect<true>;
     'jenis-produk': JenisProdukSelect<false> | JenisProdukSelect<true>;
     produk: ProdukSelect<false> | ProdukSelect<true>;
@@ -103,8 +105,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    beranda: Beranda;
+  };
+  globalsSelect: {
+    beranda: BerandaSelect<false> | BerandaSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -181,6 +187,25 @@ export interface User {
  * via the `definition` "media".
  */
 export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "model-3d".
+ */
+export interface Model3D {
   id: number;
   alt: string;
   updatedAt: string;
@@ -276,6 +301,10 @@ export interface Produk {
    * Hanya admin. Harus berada di DEMO_ORIGIN.
    */
   demoUrl?: string | null;
+  /**
+   * Hanya admin. GLB Draco/KTX2.
+   */
+  model3d?: (number | null) | Model3D;
   pemilik: number | User;
   /**
    * Tampil di beranda.
@@ -421,6 +450,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'model-3d';
+        value: number | Model3D;
+      } | null)
+    | ({
         relationTo: 'kategori';
         value: number | Kategori;
       } | null)
@@ -553,6 +586,24 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "model-3d_select".
+ */
+export interface Model3DSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "kategori_select".
  */
 export interface KategoriSelect<T extends boolean = true> {
@@ -603,6 +654,7 @@ export interface ProdukSelect<T extends boolean = true> {
         id?: T;
       };
   demoUrl?: T;
+  model3d?: T;
   pemilik?: T;
   unggulan?: T;
   status?: T;
@@ -726,6 +778,31 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beranda".
+ */
+export interface Beranda {
+  id: number;
+  /**
+   * Model GLB untuk showcase 3D di beranda.
+   */
+  modelShowcase?: (number | null) | Model3D;
+  judulHero?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beranda_select".
+ */
+export interface BerandaSelect<T extends boolean = true> {
+  modelShowcase?: T;
+  judulHero?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

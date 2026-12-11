@@ -1,1 +1,44 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-latar: #0b0e1a;
+  --color-permukaan: #141a2e;
+  --color-garis: #26304d;
+  --color-kontrol: #7482b0;
+  --color-bahaya: #fca5a5;
+  --color-teks: #eef1fa;
+  --color-teks-2: #a7b0c8;
+  --color-gamer: #7cf29a;
+  --color-bisnis: #7aa7ff;
+
+  --font-judul: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-isi: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl: 0.875rem;
+  --shadow-kartu: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-latar);
+    color: var(--color-teks);
+    font-family: var(--font-isi);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-judul);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-teks);
+    outline-offset: 2px;
+  }
+}

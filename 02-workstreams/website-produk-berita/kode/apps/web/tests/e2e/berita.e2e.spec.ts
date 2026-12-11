@@ -67,6 +67,8 @@ test('artikel kurasi: label dan tautan sumber', async ({ page }) => {
 test('profil penulis: bio dan artikel, tanpa data privat; non-penulis 404', async ({ page }) => {
   await page.goto('/berita/berita-satu')
   await page.getByRole('link', { name: 'Penulis Contoh' }).click()
+  // Rute profil dikompilasi saat pertama diakses di mode dev; beri waktu seperti tes navigasi lain.
+  await expect(page).toHaveURL(/\/penulis\/[^/]+$/, { timeout: 30000 })
   await expect(page.getByRole('heading', { name: 'Penulis Contoh' })).toBeVisible()
   await expect(page.getByText('Menulis soal game.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Berita Satu' })).toBeVisible()

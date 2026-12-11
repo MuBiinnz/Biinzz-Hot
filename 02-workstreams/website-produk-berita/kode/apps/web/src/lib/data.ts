@@ -68,7 +68,7 @@ export async function ambilProdukBySlug(slug: string): Promise<ProdukPublik | nu
     where: { and: [{ slug: { equals: slug } }, { status: TERBIT }] },
     limit: 1,
     depth: 2,
-    populate: { users: FIELD_PUBLIK_USER },
+    populate: { users: FIELD_PUBLIK_USER, 'model-3d': { url: true, alt: true, filename: true } },
   })
   return docs[0] ? rapikanProduk(docs[0]) : null
 }
@@ -242,6 +242,19 @@ export async function ambilEntriSitemap(): Promise<{
     ambil('users', { and: [disetujui, { role: { equals: 'penulis' } }] }),
   ])
   return { artikel, produk, developer, penulis }
+}
+
+export async function ambilBeranda(): Promise<{
+  judulHero: string
+  modelShowcase: { url: string; alt: string } | null
+}> {
+  const payload = await ambilPayload()
+  const beranda = await payload.findGlobal({ slug: 'beranda', depth: 1 })
+  const model = typeof beranda.modelShowcase === 'object' ? beranda.modelShowcase : null
+  return {
+    judulHero: beranda.judulHero || 'Biinzz',
+    modelShowcase: model?.url ? { url: model.url, alt: model.alt } : null,
+  }
 }
 
 export async function ambilFaq(): Promise<{ id: number; pertanyaan: string; jawaban: string }[]> {

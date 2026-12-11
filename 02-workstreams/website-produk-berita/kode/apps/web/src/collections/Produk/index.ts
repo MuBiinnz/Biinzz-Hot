@@ -93,6 +93,13 @@ export const Produk: CollectionConfig = {
         return `Demo harus berada di ${asal}`
       },
     },
+    {
+      name: 'model3d',
+      type: 'upload',
+      relationTo: 'model-3d',
+      access: { create: hanyaAdmin, update: hanyaAdmin },
+      admin: { description: 'Hanya admin. GLB Draco/KTX2.' },
+    },
     { name: 'pemilik', type: 'relationship', relationTo: 'users', required: true, admin: { position: 'sidebar' } },
     {
       name: 'unggulan',

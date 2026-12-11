@@ -36,13 +36,13 @@ export default async function HalamanPenulis({ params }: { params: Promise<{ slu
         ) : null}
         <div className="space-y-2">
           <h1 className="text-3xl font-bold">{penulis.nama}</h1>
-          {penulis.bio ? <p className="text-slate-600">{penulis.bio}</p> : null}
+          {penulis.bio ? <p className="text-teks-2">{penulis.bio}</p> : null}
         </div>
       </header>
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Artikel</h2>
         {artikel.length === 0 ? (
-          <p className="text-slate-600">Belum ada artikel.</p>
+          <p className="text-teks-2">Belum ada artikel.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {artikel.map((a) => (

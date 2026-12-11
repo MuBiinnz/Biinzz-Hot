@@ -18,6 +18,8 @@ COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY package.json bun.lock ./
 COPY apps/web ./apps/web
 WORKDIR /app/apps/web
+# Build memanggil `next build` langsung (tanpa hook npm `prebuild`), jadi salin decoder 3D ke public/three/ di sini.
+RUN node scripts/salin-decoder.mjs
 # Placeholder hanya untuk tahap ini (config Payload membaca env saat import).
 # Dipasang inline pada perintah, tidak menjadi ENV dan tidak ikut ke image akhir.
 RUN DATABASE_URI=postgresql://placeholder:placeholder@localhost:5432/placeholder \

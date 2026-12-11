@@ -1,6 +1,6 @@
 'use client'
 
-const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2'
+const input = 'mt-1 w-full rounded border border-kontrol bg-permukaan text-teks px-3 py-2'
 
 export function FormKontak({ wa }: { wa: string }) {
   return (
@@ -23,7 +23,7 @@ export function FormKontak({ wa }: { wa: string }) {
         Pesan
         <textarea name="pesan" required rows={4} maxLength={1000} className={input} />
       </label>
-      <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">
+      <button type="submit" className="min-h-11 rounded bg-teks px-4 py-2 text-latar hover:bg-teks-2">
         Kirim lewat WhatsApp
       </button>
     </form>

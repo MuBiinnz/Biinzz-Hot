@@ -30,12 +30,12 @@ export default async function HalamanDeveloper({ params }: { params: Promise<{ s
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{developer.namaStudio || developer.nama}</h1>
-        {developer.bio ? <p className="text-slate-600">{developer.bio}</p> : null}
+        {developer.bio ? <p className="text-teks-2">{developer.bio}</p> : null}
       </header>
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Produk</h2>
         {produk.length === 0 ? (
-          <p className="text-slate-600">Belum ada produk.</p>
+          <p className="text-teks-2">Belum ada produk.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {produk.map((p) => (
