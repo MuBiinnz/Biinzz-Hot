@@ -160,7 +160,7 @@ export function Showcase({ modelUrl, poster, label, redupkanPoster = false }: Pr
           type="button"
           aria-pressed={jeda}
           onClick={gantiJeda}
-          className="absolute bottom-4 right-4 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-garis bg-permukaan px-4 py-2.5 text-sm font-medium text-teks transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teks"
+          className="absolute bottom-4 right-4 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-garis bg-permukaan px-4 py-2.5 text-sm font-medium text-teks transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teks"
         >
           {jeda ? 'Putar animasi 3D' : 'Jeda animasi 3D'}
         </button>

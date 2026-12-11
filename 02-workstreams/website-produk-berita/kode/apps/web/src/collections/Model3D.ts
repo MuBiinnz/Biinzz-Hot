@@ -21,6 +21,8 @@ export function periksaIsiGlb(data: Buffer | undefined): string | null {
     return SALAH_GLB
   }
   if (!json || typeof json !== 'object') return SALAH_GLB
+  if (json.images !== undefined && !Array.isArray(json.images)) return SALAH_GLB
+  if (json.buffers !== undefined && !Array.isArray(json.buffers)) return SALAH_GLB
   const luar = [...(json.images ?? []), ...(json.buffers ?? [])].some(
     (x) => x && x.uri !== undefined && !(typeof x.uri === 'string' && x.uri.startsWith('data:')),
   )

@@ -92,6 +92,8 @@ describe('koleksi model-3d', () => {
     const tipeSalah = buatGlb()
     tipeSalah.writeUInt32LE(0x004e4942, 16)
     await expect(unggahModel(payload, admin, tipeSalah)).rejects.toThrow('File harus berupa model GLB.')
+    const bukanArray = buatGlb(0, { asset: { version: '2.0' }, images: { uri: 'https://contoh.example/a.png' } })
+    await expect(unggahModel(payload, admin, bukanArray)).rejects.toThrow('File harus berupa model GLB.')
   })
 
   it('GLB 15 MB + 1 byte ditolak', async () => {
