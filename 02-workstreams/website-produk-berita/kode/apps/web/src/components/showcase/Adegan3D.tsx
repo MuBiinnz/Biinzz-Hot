@@ -3,6 +3,7 @@
 // Modul ini hanya boleh dimuat lewat import() dari Showcase, agar Three.js tidak masuk bundel halaman lain.
 import { Canvas, useFrame, useLoader, useThree, type GLProps } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { BatasGalat } from './BatasGalat'
 import { Box3, Vector3, type Group, type Mesh, type WebGLRenderer } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -17,23 +18,17 @@ const HIJAU = '#7CF29A'
 const BIRU = '#7AA7FF'
 const TERANG = '#EEF1FA'
 
+// Satu pool worker Draco/KTX2 untuk seluruh halaman; tidak dibuat ulang per mount.
+let draco: DRACOLoader | null = null
+let ktx2: KTX2Loader | null = null
+const pemuatDraco = () => (draco ??= new DRACOLoader().setDecoderPath('/three/draco/'))
+const pemuatKtx2 = () => (ktx2 ??= new KTX2Loader().setTranscoderPath('/three/basis/'))
+
 function Model({ url }: { url: string }) {
   const gl = useThree((s) => s.gl)
-  const pemuat = useMemo(() => {
-    const draco = new DRACOLoader().setDecoderPath('/three/draco/')
-    const ktx2 = new KTX2Loader().setTranscoderPath('/three/basis/').detectSupport(gl as WebGLRenderer)
-    return { draco, ktx2 }
-  }, [gl])
-  useEffect(
-    () => () => {
-      pemuat.draco.dispose()
-      pemuat.ktx2.dispose()
-    },
-    [pemuat],
-  )
   const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setDRACOLoader(pemuat.draco)
-    loader.setKTX2Loader(pemuat.ktx2)
+    loader.setDRACOLoader(pemuatDraco())
+    loader.setKTX2Loader(pemuatKtx2().detectSupport(gl as WebGLRenderer))
     loader.setMeshoptDecoder(MeshoptDecoder)
   })
   const { skala, pusat } = useMemo(() => {
@@ -123,6 +118,10 @@ export function Adegan3D({ tingkat, modelUrl, aktif, onGagal, onSiap }: PropsAde
     }
   }, [tingkat, onGagal])
 
+  // Lepas pendengar saat unmount, agar konteks yang hilang karena teardown tidak dianggap gagal.
+  const lepasPendengar = useRef<(() => void) | null>(null)
+  useEffect(() => () => lepasPendengar.current?.(), [])
+
   return (
     <Canvas
       gl={gl}
@@ -130,21 +129,23 @@ export function Adegan3D({ tingkat, modelUrl, aktif, onGagal, onSiap }: PropsAde
       frameloop={aktif ? 'always' : 'demand'}
       camera={{ position: [0, 0, 6], fov: 40 }}
       onCreated={({ gl: renderer }) => {
-        renderer.domElement.addEventListener(
-          'webglcontextlost',
-          (e) => {
-            e.preventDefault()
-            onGagal('webgl')
-          },
-          { once: true },
-        )
+        const el = renderer.domElement
+        const hilang = (e: Event) => {
+          e.preventDefault()
+          onGagal('webgl')
+        }
+        el.addEventListener('webglcontextlost', hilang, { once: true })
+        lepasPendengar.current = () => el.removeEventListener('webglcontextlost', hilang)
         onSiap()
       }}
     >
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <pointLight position={[-4, -2, 2]} intensity={12} color={BIRU} />
-      <Suspense fallback={null}>{modelUrl ? <Model url={modelUrl} /> : <BentukProsedural />}</Suspense>
+      {/* Error muat GLB ditangkap di sini, terpisah dari error renderer, agar langsung kembali ke poster. */}
+      <BatasGalat onGagal={() => onGagal('model')}>
+        <Suspense fallback={null}>{modelUrl ? <Model url={modelUrl} /> : <BentukProsedural />}</Suspense>
+      </BatasGalat>
     </Canvas>
   )
 }

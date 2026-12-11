@@ -99,6 +99,81 @@ test.describe('showcase 3D: dengan WebGL', () => {
   })
 })
 
+// WebGPU palsu: adapter ada (tingkat jadi penuh), tetapi requestDevice ditolak.
+function webgpuPalsu(page: Page) {
+  return page.addInitScript(() => {
+    Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => 8 })
+    const adapter = {
+      features: new Set<string>(),
+      limits: {},
+      info: {},
+      requestDevice: async () => {
+        throw new Error('requestDevice sengaja ditolak')
+      },
+    }
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      get: () => ({ requestAdapter: async () => adapter, getPreferredCanvasFormat: () => 'bgra8unorm' }),
+    })
+  })
+}
+
+test.describe('showcase 3D: WebGPU gagal inisialisasi', () => {
+  test('requestDevice ditolak -> tetap ada canvas (cadangan WebGL2), tanpa pageerror', async ({ page }) => {
+    const galat = pantauGalat(page)
+    await webgpuPalsu(page)
+    await page.goto('/')
+    const wadah = page.locator('#hero [data-tingkat]')
+    await expect(wadah).toHaveAttribute('data-tingkat', /penuh|standar/, { timeout: 20000 })
+    await expect(page.locator('#hero canvas')).toHaveCount(1, { timeout: 20000 })
+    await page.waitForTimeout(3000)
+    await expect(wadah).not.toHaveAttribute('data-gagal')
+    await expect(page.locator('#hero canvas')).toHaveCount(1)
+    await expect(page.locator('#hero [data-poster]')).toBeVisible()
+    expect(galat).toEqual([])
+  })
+
+  test('WebGPURenderer.init gagal total -> onGagal, ulang dengan standar (WebGL), tanpa pageerror', async ({ page }) => {
+    const galat = pantauGalat(page)
+    await webgpuPalsu(page)
+    // Cadangan WebGL2 milik WebGPURenderer juga digagalkan: hanya kanvas adegan pertama yang ditolak.
+    await page.addInitScript(() => {
+      const asli = HTMLCanvasElement.prototype.getContext
+      let ditolak: HTMLCanvasElement | null = null
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+        if (this.isConnected && (ditolak === null || ditolak === this)) {
+          ditolak = this
+          throw new Error('konteks kanvas WebGPU sengaja digagalkan')
+        }
+        return (asli as (...a: unknown[]) => unknown).apply(this, args)
+      } as typeof asli
+    })
+    await page.goto('/')
+    const wadah = page.locator('#hero [data-tingkat]')
+    await expect(wadah).toHaveAttribute('data-tingkat', 'standar', { timeout: 20000 })
+    await expect(page.locator('#hero canvas')).toHaveCount(1, { timeout: 20000 })
+    await page.waitForTimeout(3000)
+    await expect(wadah).not.toHaveAttribute('data-gagal')
+    await expect(page.locator('#hero canvas')).toHaveCount(1)
+    await expect(page.locator('#hero [data-poster]')).toBeVisible()
+    expect(galat).toEqual([])
+  })
+})
+
+test('reduced-motion dinyalakan di tengah sesi -> adegan dilepas, kembali ke poster', async ({ page }) => {
+  const galat = pantauGalat(page)
+  await page.goto('/')
+  const wadah = page.locator('#hero [data-tingkat]')
+  await expect(wadah).not.toHaveAttribute('data-tingkat', 'menunggu', { timeout: 20000 })
+  test.skip((await wadah.getAttribute('data-tingkat')) === 'ringan', 'Lingkungan ini tanpa WebGL; tidak ada adegan untuk dilepas.')
+  await expect(page.locator('#hero canvas')).toHaveCount(1, { timeout: 20000 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(wadah).toHaveAttribute('data-tingkat', 'ringan')
+  await expect(page.locator('#hero canvas')).toHaveCount(0)
+  await expect(page.locator('#hero [data-poster]')).toBeVisible()
+  expect(galat).toEqual([])
+})
+
 test('halaman berita tidak memuat kode Three.js', async ({ page }) => {
   test.setTimeout(90000) // dua rute bisa dikompilasi dingin oleh server dev
   const hitungThree = pantauSkrip(page)

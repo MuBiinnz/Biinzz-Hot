@@ -36,11 +36,16 @@ function cekWebGL(): boolean {
 
 async function cekWebGPU(nav: NavigatorLengkap): Promise<boolean> {
   if (!nav.gpu) return false
+  let pewaktu: ReturnType<typeof setTimeout> | undefined
   try {
-    const batasWaktu = new Promise<null>((r) => setTimeout(() => r(null), 1500))
+    const batasWaktu = new Promise<null>((r) => {
+      pewaktu = setTimeout(() => r(null), 1500)
+    })
     return (await Promise.race([nav.gpu.requestAdapter(), batasWaktu])) != null
   } catch {
     return false
+  } finally {
+    clearTimeout(pewaktu)
   }
 }
 

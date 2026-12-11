@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { bacaKemampuan, tentukanTingkat, type Tingkat } from '@/lib/tingkatPerangkat'
 import { BatasGalat } from './BatasGalat'
-import type { PropsAdegan } from './jenis'
+import type { JenisGagal, PropsAdegan } from './jenis'
 
 type Props = {
   modelUrl: string | null
   poster: ReactNode
+  /** Label aksesibel untuk model 3D asli; adegan prosedural (tanpa model) dianggap dekoratif. */
   label: string
   /** Redupkan poster saat adegan siap (dipakai bila poster berupa gambar, bukan latar). */
   redupkanPoster?: boolean
@@ -82,9 +83,19 @@ export function Showcase({ modelUrl, poster, label, redupkanPoster = false }: Pr
     }
   }, [])
 
-  // WebGPU gagal -> coba ulang dengan WebGL. Selain itu, kembali ke poster.
+  // Reduced-motion yang dinyalakan di tengah sesi: lepas adegan, kembali ke poster.
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const ubah = () => {
+      if (mq.matches) gantiTingkat('ringan')
+    }
+    mq.addEventListener('change', ubah)
+    return () => mq.removeEventListener('change', ubah)
+  }, [gantiTingkat])
+
+  // Renderer WebGPU gagal -> coba ulang dengan WebGL. Selain itu (termasuk GLB gagal dimuat), kembali ke poster.
   const tanganiGagal = useCallback(
-    (jenis: 'webgpu' | 'webgl') => {
+    (jenis: JenisGagal) => {
       setSiap(false)
       if (jenis === 'webgpu' && tingkatRef.current === 'penuh') gantiTingkat('standar')
       else setGagal(true)
@@ -112,7 +123,10 @@ export function Showcase({ modelUrl, poster, label, redupkanPoster = false }: Pr
         {poster}
       </div>
       {Adegan && tingkatAdegan ? (
-        <div role="img" aria-label={label} className="pointer-events-none absolute inset-0">
+        <div
+          {...(modelUrl ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+          className="pointer-events-none absolute inset-0"
+        >
           <BatasGalat key={tingkatAdegan} onGagal={galatRender}>
             <Adegan
               tingkat={tingkatAdegan}
