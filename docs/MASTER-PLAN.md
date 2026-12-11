@@ -30,8 +30,9 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 ## Tahap berikutnya: T6
 
 - User mereview struktur workspace, aturan paten, dan hasil hari kerja pertama:
-  catatan harian `01-harian/2026/12/2026-12-08.md`, workstream `website-produk-berita` (Fase 1 selesai),
-  dan daftar keputusan AI `03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-1.md`.
+  catatan harian `01-harian/2026/12/2026-12-08.md` dan `2026-12-11.md`, workstream `website-produk-berita`
+  (Fase 1, 2a, dan 6 selesai), dan daftar keputusan AI di `03-pengetahuan/keputusan/`
+  (`2026-12-08-keputusan-eksekusi-fase-1.md`, `-fase-2a.md`, `2026-12-11-keputusan-eksekusi-fase-6.md`).
 - Revisi dari user diterapkan, lalu workspace dinyatakan PASS.
 
 ## Riwayat perubahan master plan
@@ -40,3 +41,4 @@ Workspace dinyatakan **PASS** jika semua terpenuhi:
 - 2026-12-07: T5 dimulai, workstream nyata pertama `website-produk-berita`.
 - 2026-12-08: T5 selesai: catatan harian pertama dibuat, workstream `website-produk-berita` menuntaskan Fase 1 (kode di-merge lewat alur git paten). T6 menunggu review user.
 - 2026-12-08: workstream website menyelesaikan Fase 2a (persiapan deploy, PR #14). T6 tetap menunggu review user.
+- 2026-12-11: workstream website menyelesaikan Fase 6 (showcase 3D & desain visual, PR #15). T6 tetap menunggu review user.

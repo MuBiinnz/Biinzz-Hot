@@ -1,7 +1,7 @@
 # Workstream: website-produk-berita
 
 - **Dibuat:** 2026-12-07
-- **Status:** 🔄 Berjalan (F1 & F2a selesai; deploy menunggu VPS & domain)
+- **Status:** 🔄 Berjalan (F1, F2a & F6 selesai; deploy menunggu VPS & domain)
 - **Tujuan:** Website untuk menampilkan produk web, game, dan produk lain, ditambah portal berita.
 
 ## Tahapan
@@ -12,7 +12,7 @@
 | W2 | Pilih pendekatan arsitektur | ✅ Selesai |
 | W3 | Dokumen desain disetujui | ✅ Selesai |
 | W4 | Rencana implementasi | ✅ Selesai |
-| W5 | Implementasi (F1–F6) | 🔄 Berjalan: F1 ✅, F2a ✅, F2b (deploy sungguhan) ⏳ menunggu VPS & domain, F3–F6 ⏳ |
+| W5 | Implementasi (F1–F6) | 🔄 Berjalan: F1 ✅, F2a ✅, F6 ✅, F2b (deploy sungguhan) ⏳ menunggu VPS & domain, F3–F5 ⏳ |
 
 ## Permintaan awal user (2026-12-07)
 
@@ -115,6 +115,22 @@ Rencana: [hasil/2026-12-08-rencana-fase-2a-persiapan-deploy.md](hasil/2026-12-08
 - **Backup:** harian ke bucket R2 **privat terpisah**, rotasi 14 harian + 8 mingguan, skrip restore dengan pengaman produksi; firewall khusus IP Cloudflare.
 - **Runbook deploy:** [kode/deploy/RUNBOOK.md](kode/deploy/RUNBOOK.md): langkah demi langkah dari sewa VPS sampai admin pertama, backup, dan rollback.
 - **Keputusan teknis AI:** [`03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-2a.md`](../../03-pengetahuan/keputusan/2026-12-08-keputusan-eksekusi-fase-2a.md).
+
+## Hasil Fase 6 — Showcase 3D & desain visual (selesai 2026-12-11)
+
+Rencana: [hasil/2026-12-08-rencana-fase-6-showcase-visual.md](hasil/2026-12-08-rencana-fase-6-showcase-visual.md).
+
+- **Desain visual:** tema gelap, aksen hijau (Gamer) & biru (Bisnis), font Space Grotesk + Inter (di-host sendiri), menu mobile tanpa JS, target sentuh ≥ 44 px, kontras WCAG AA.
+- **Model 3D dari admin:** koleksi **Model 3D** (GLB, ≤ 15 MB, tanpa rujukan berkas eksternal, hanya admin), global **Beranda** (model showcase, judul hero), field `model3d` di produk. Panduan menyiapkan GLB ada di [kode/README.md](kode/README.md).
+- **Showcase 3D tiga tingkat:** penuh (WebGPU) / standar (WebGL) / ringan (poster tanpa 3D untuk HP lemah, Save-Data, reduced-motion). 3D dimuat setelah halaman tampil; gagal → kembali ke poster. Tombol "Jeda animasi 3D".
+- **Animasi scroll** (GSAP + Lenis) hanya di beranda; halaman berita tanpa Three.js/GSAP.
+- **Performa** (Lighthouse mobile, build lokal): LCP ±0,8 dtk & CLS 0 di `/` dan `/berita`. Catatan lengkap: `kode/apps/web/scripts/ukur-performa.md`.
+- **Keputusan teknis AI:** [`03-pengetahuan/keputusan/2026-12-11-keputusan-eksekusi-fase-6.md`](../../03-pengetahuan/keputusan/2026-12-11-keputusan-eksekusi-fase-6.md).
+
+### Backlog setelah F6
+- ⏳ Ukur TBT/kelancaran di HP Android kelas menengah sungguhan (setelah staging ada); bila berat, tambah sinyal tingkat ringan (`effectiveType`) dan batas ukuran GLB untuk tingkat standar.
+- ⏳ Aturan cache Cloudflare untuk `/api/model-3d/file/*` (saat F2b).
+- ⏳ Tes e2e produk ber-GLB; ukur gambar sampul `/berita` di staging.
 
 ## Catatan brainstorming (belum diputuskan)
 
