@@ -167,6 +167,40 @@ test('reduced-motion dinyalakan di tengah sesi -> adegan dilepas, kembali ke pos
   expect(galat).toEqual([])
 })
 
+test.describe('showcase 3D: tombol jeda', () => {
+  test('tombol muncul bersama canvas, jeda bertahan setelah muat ulang', async ({ page }) => {
+    await page.goto('/')
+    const wadah = page.locator('#hero [data-tingkat]')
+    await expect(wadah).not.toHaveAttribute('data-tingkat', 'menunggu', { timeout: 20000 })
+    test.skip((await wadah.getAttribute('data-tingkat')) === 'ringan', 'Lingkungan ini tanpa WebGL; tidak ada adegan.')
+    await expect(page.locator('#hero canvas')).toHaveCount(1, { timeout: 20000 })
+    const tombol = page.locator('#hero').getByRole('button', { name: 'Jeda animasi 3D' })
+    await expect(tombol).toBeVisible()
+    await expect(tombol).toHaveAttribute('aria-pressed', 'false')
+    const kotak = (await tombol.boundingBox())!
+    expect(kotak.width).toBeGreaterThanOrEqual(44)
+    expect(kotak.height).toBeGreaterThanOrEqual(44)
+    await tombol.click()
+    const putar = page.locator('#hero').getByRole('button', { name: 'Putar animasi 3D' })
+    await expect(putar).toHaveAttribute('aria-pressed', 'true')
+    await page.reload()
+    await expect(page.locator('#hero canvas')).toHaveCount(1, { timeout: 20000 })
+    await expect(page.locator('#hero').getByRole('button', { name: 'Putar animasi 3D' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.evaluate(() => localStorage.removeItem('biinzz-3d-jeda'))
+  })
+
+  test('tingkat ringan (reduced-motion) -> tanpa tombol jeda', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.locator('#hero [data-tingkat="ringan"]')).toHaveCount(1, { timeout: 20000 })
+    await tungguSetelahIdle(page)
+    await expect(page.locator('#hero').getByRole('button', { name: /animasi 3D/ })).toHaveCount(0)
+  })
+})
+
 test('halaman berita tidak memuat kode Three.js', async ({ page }) => {
   test.setTimeout(90000) // dua rute bisa dikompilasi dingin oleh server dev
   const hitungThree = pantauSkrip(page)

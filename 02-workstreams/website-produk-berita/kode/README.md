@@ -31,6 +31,28 @@ bun run test:e2e --workers=1    # tes end-to-end Playwright
 bun run lint
 ```
 
+## Mengganti model 3D showcase
+
+1. Masuk ke `/admin` sebagai **admin**, buka koleksi **Model 3D**, lalu unggah berkas `.glb` dan isi teks alternatif (`alt`).
+2. Pilih model itu di global **Beranda** (field `modelShowcase`) untuk hero beranda, atau di field `model3d` pada sebuah **Produk** (hanya admin yang bisa mengisinya).
+
+Batas yang ditegakkan server: hanya format **GLB**, maksimal **15 MB**, dan model **tidak boleh merujuk berkas eksternal** (`images[].uri` / `buffers[].uri` selain `data:`), supaya pengunjung tidak mengambil apa pun dari luar situs.
+
+Perilaku cadangan:
+
+- Tanpa model terpilih, showcase menampilkan bentuk prosedural bawaan.
+- Tingkat perangkat: `penuh` (WebGPU), `standar` (WebGL), `ringan` (poster statis, tanpa memuat kode 3D; dipakai saat reduced-motion, Save-Data, atau perangkat berspesifikasi rendah).
+- Bila model atau renderer gagal, tampilan kembali ke poster tanpa layar kosong.
+- Tingkat `penuh` dan `standar` punya tombol **Jeda animasi 3D** / **Putar animasi 3D**; pilihannya disimpan di `localStorage` (`biinzz-3d-jeda`).
+
+Menyiapkan model dengan [gltf-transform](https://gltf-transform.dev):
+
+```bash
+npx @gltf-transform/cli optimize input.glb output.glb --compress draco --texture-compress ktx2
+```
+
+`--texture-compress ktx2` membutuhkan `toktx` (KTX-Software) terpasang; tanpanya pakai `--texture-compress webp`. Jaga berkas tetap kecil: **target di bawah 3 MB** agar nyaman di ponsel. Dekoder Draco dan Basis (KTX2) disajikan dari situs sendiri di `/three/draco` dan `/three/basis` (tanpa CDN pihak ketiga).
+
 ## Build
 
 ```bash

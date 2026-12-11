@@ -14,6 +14,8 @@ type Props = {
   redupkanPoster?: boolean
 }
 
+const KUNCI_JEDA = 'biinzz-3d-jeda'
+
 type JendelaIdle = Window & {
   requestIdleCallback?: (cb: () => void, opsi?: { timeout: number }) => number
   cancelIdleCallback?: (id: number) => void
@@ -32,6 +34,21 @@ export function Showcase({ modelUrl, poster, label, redupkanPoster = false }: Pr
   const [siap, setSiap] = useState(false)
   const [tabTerlihat, setTabTerlihat] = useState(true)
   const [diLayar, setDiLayar] = useState(true)
+  const [jeda, setJeda] = useState(false)
+
+  // Pilihan jeda disimpan agar bertahan setelah muat ulang (WCAG 2.2.2). Dibaca di efek agar HTML server tetap cocok.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(KUNCI_JEDA) === '1') setJeda(true)
+    } catch {}
+  }, [])
+  const gantiJeda = () => {
+    const baru = !jeda
+    setJeda(baru)
+    try {
+      window.localStorage.setItem(KUNCI_JEDA, baru ? '1' : '0')
+    } catch {}
+  }
 
   const gantiTingkat = useCallback((t: Tingkat) => {
     tingkatRef.current = t
@@ -131,12 +148,22 @@ export function Showcase({ modelUrl, poster, label, redupkanPoster = false }: Pr
             <Adegan
               tingkat={tingkatAdegan}
               modelUrl={modelUrl}
-              aktif={tabTerlihat && diLayar}
+              aktif={tabTerlihat && diLayar && !jeda}
               onGagal={tanganiGagal}
               onSiap={() => setSiap(true)}
             />
           </BatasGalat>
         </div>
+      ) : null}
+      {Adegan && tingkatAdegan ? (
+        <button
+          type="button"
+          aria-pressed={jeda}
+          onClick={gantiJeda}
+          className="absolute bottom-4 right-4 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-garis bg-permukaan px-4 py-2.5 text-sm font-medium text-teks transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teks"
+        >
+          {jeda ? 'Putar animasi 3D' : 'Jeda animasi 3D'}
+        </button>
       ) : null}
     </div>
   )

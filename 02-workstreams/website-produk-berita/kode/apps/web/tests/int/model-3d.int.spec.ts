@@ -9,12 +9,19 @@ const PNG_KECIL = Buffer.from(
   'base64',
 )
 
-// Header GLB: magic "glTF", versi 2, panjang total; sisanya isi bebas (hanya header yang diperiksa).
-const buatGlb = (ukuran = 64): Buffer => {
-  const b = Buffer.alloc(ukuran)
+// GLB minimal: header 12 byte, lalu satu chunk JSON (dipad spasi ke kelipatan 4). Opsional dipad hingga `ukuran`.
+const buatGlb = (ukuran = 0, json: unknown = { asset: { version: '2.0' } }, mentah?: string): Buffer => {
+  let teks = mentah ?? JSON.stringify(json)
+  while (Buffer.byteLength(teks) % 4) teks += ' '
+  const isi = Buffer.from(teks, 'utf8')
+  const total = Math.max(ukuran, 20 + isi.length)
+  const b = Buffer.alloc(total)
   b.write('glTF', 0, 'latin1')
   b.writeUInt32LE(2, 4)
-  b.writeUInt32LE(ukuran, 8)
+  b.writeUInt32LE(total, 8)
+  b.writeUInt32LE(isi.length, 12)
+  b.writeUInt32LE(0x4e4f534a, 16)
+  isi.copy(b, 20)
   return b
 }
 
@@ -50,6 +57,41 @@ describe('koleksi model-3d', () => {
     const payload = await getTestPayload()
     const admin = await buatUser(payload, { role: 'admin' })
     await expect(unggahModel(payload, admin, PNG_KECIL, 'palsu.glb')).rejects.toThrow('File harus berupa model GLB.')
+  })
+
+  it('GLB dengan uri gambar eksternal ditolak', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    const glb = buatGlb(0, { asset: { version: '2.0' }, images: [{ uri: 'https://contoh.example/a.png' }] })
+    await expect(unggahModel(payload, admin, glb)).rejects.toThrow('Model GLB tidak boleh merujuk berkas eksternal.')
+  })
+
+  it('GLB dengan uri buffer eksternal ditolak', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    const glb = buatGlb(0, { asset: { version: '2.0' }, buffers: [{ byteLength: 1, uri: 'data.bin' }] })
+    await expect(unggahModel(payload, admin, glb)).rejects.toThrow('Model GLB tidak boleh merujuk berkas eksternal.')
+  })
+
+  it('GLB dengan uri data: diterima', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    const glb = buatGlb(0, {
+      asset: { version: '2.0' },
+      images: [{ uri: 'data:image/png;base64,AAAA' }],
+      buffers: [{ byteLength: 1, uri: 'data:application/octet-stream;base64,AA==' }],
+    })
+    const doc = await unggahModel(payload, admin, glb)
+    expect(doc.id).toBeTruthy()
+  })
+
+  it('GLB dengan chunk JSON rusak ditolak', async () => {
+    const payload = await getTestPayload()
+    const admin = await buatUser(payload, { role: 'admin' })
+    await expect(unggahModel(payload, admin, buatGlb(0, null, '{bukan json'))).rejects.toThrow('File harus berupa model GLB.')
+    const tipeSalah = buatGlb()
+    tipeSalah.writeUInt32LE(0x004e4942, 16)
+    await expect(unggahModel(payload, admin, tipeSalah)).rejects.toThrow('File harus berupa model GLB.')
   })
 
   it('GLB 15 MB + 1 byte ditolak', async () => {

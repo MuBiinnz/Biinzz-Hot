@@ -45,7 +45,7 @@ export default buildConfig({
   collections: [Users, Media, Model3D, Kategori, JenisProduk, Produk, Paket, Artikel, Brief, Faq, Laporan],
   globals: [Beranda],
   // Batas global = yang terbesar (model 3D 15 MB); Media tetap 5 MB lewat hook-nya.
-  upload: { limits: { fileSize: 15 * 1024 * 1024 }, abortOnLimit: true },
+  upload: { limits: { fileSize: 15 * 1024 * 1024 }, abortOnLimit: true, responseOnLimit: 'Ukuran berkas maksimal 15 MB.' },
   onInit: async (payload) => {
     await seedJenisProduk(payload)
   },

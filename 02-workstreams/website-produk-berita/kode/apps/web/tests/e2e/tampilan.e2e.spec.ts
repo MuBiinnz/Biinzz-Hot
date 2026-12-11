@@ -17,6 +17,16 @@ test.describe('ponsel 390x844', () => {
     for (const nama of TAUTAN) await expect(tautanMenu(nama)).toHaveCount(0)
   })
 
+  test('mengetuk tautan ke halaman yang sedang dibuka menutup menu', async ({ page }) => {
+    await page.goto('/berita')
+    const header = page.locator('header')
+    const tautanMenu = (nama: string) => header.getByRole('link', { name: nama, exact: true }).locator('visible=true')
+    await header.getByText('Menu', { exact: true }).click()
+    await expect(tautanMenu('Berita')).toBeVisible()
+    await tautanMenu('Berita').click()
+    for (const nama of TAUTAN) await expect(tautanMenu(nama)).toHaveCount(0)
+  })
+
   test('target sentuh di katalog dan berita minimal 44 px', async ({ page }) => {
     await page.goto('/produk')
     const pil = page.getByRole('navigation', { name: 'Filter jenis' }).getByRole('link')
