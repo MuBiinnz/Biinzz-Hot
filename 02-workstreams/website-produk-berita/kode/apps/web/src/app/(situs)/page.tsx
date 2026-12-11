@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PosterHero } from '@/components/situs/PosterHero'
+import { GerakBeranda } from '@/components/showcase/GerakBeranda'
 import { Showcase } from '@/components/showcase/Showcase'
 import { Tombol } from '@/components/situs/Tombol'
 import { KartuSampul } from '@/components/KartuSampul'
@@ -12,6 +13,7 @@ export default async function Beranda() {
   const [game, berita, beranda] = await Promise.all([ambilProdukUnggulan(6), ambilArtikelTerbaru(3), ambilBeranda()])
   return (
     <div className="space-y-16">
+      <GerakBeranda />
       <div id="hero" className="relative isolate overflow-hidden rounded-xl border border-garis bg-permukaan shadow-kartu">
         <Showcase
           modelUrl={beranda.modelShowcase?.url ?? null}
@@ -34,7 +36,7 @@ export default async function Beranda() {
         </div>
       </div>
 
-      <section className="space-y-4">
+      <section data-gerak className="space-y-4">
         <h2 className="text-2xl font-bold">Untuk Gamer</h2>
         {game.length === 0 ? (
           <p className="text-teks-2">Belum ada game unggulan.</p>
@@ -50,7 +52,7 @@ export default async function Beranda() {
         </Link>
       </section>
 
-      <section className="space-y-4">
+      <section data-gerak className="space-y-4">
         <h2 className="text-2xl font-bold">Untuk Bisnis</h2>
         <p className="text-teks-2">Website untuk usahamu, mulai dari landing page sampai toko online.</p>
         <Tombol varian="bisnis" href="/jasa-web">
@@ -58,7 +60,7 @@ export default async function Beranda() {
         </Tombol>
       </section>
 
-      <section className="space-y-4">
+      <section data-gerak className="space-y-4">
         <h2 className="text-2xl font-bold">Berita terbaru</h2>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {berita.map((a) => (

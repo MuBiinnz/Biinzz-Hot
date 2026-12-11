@@ -1,17 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { pantauSkrip as pantauSkripUmum } from './helpers/skrip'
 
 // SwiftShader memberi WebGL perangkat lunak di Chromium headless (berlaku untuk file ini saja).
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
-
-// Kumpulkan isi semua respons skrip, supaya bisa dicek apakah kode Three.js ikut termuat.
-function pantauSkrip(page: Page) {
-  const isi: Promise<string>[] = []
-  page.on('response', (r) => {
-    if (r.request().resourceType() !== 'script') return
-    isi.push(r.text().catch(() => ''))
-  })
-  return async () => (await Promise.all(isi)).filter((t) => t.includes('WebGLRenderer')).length
-}
 
 function pantauGalat(page: Page) {
   const galat: string[] = []
@@ -21,6 +12,8 @@ function pantauGalat(page: Page) {
 
 // Beri waktu untuk requestIdleCallback (fallback 1 dtk) dan import dinamis yang mungkin terjadi.
 const tungguSetelahIdle = (page: Page) => page.waitForTimeout(2500)
+
+const pantauSkrip = (page: Page) => pantauSkripUmum(page, 'WebGLRenderer')
 
 test.describe('showcase 3D: tingkat ringan', () => {
   test('reduced-motion -> ringan, tanpa canvas, tanpa kode Three.js', async ({ page }) => {
