@@ -34,5 +34,22 @@ export default buildConfig({
     },
   }),
   sharp,
+  // Log bawaan Payload (pino) ikut disensor: TDD §8.
+  logger: {
+    options: {
+      level: process.env.LOG_LEVEL ?? 'info',
+      redact: {
+        paths: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          '*.password',
+          '*.token',
+          '*.email',
+          '*.secret',
+        ],
+        censor: '[REDACTED]',
+      },
+    },
+  },
   plugins: [],
 })

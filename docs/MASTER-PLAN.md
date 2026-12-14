@@ -22,7 +22,7 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 | T0 | Reset workspace ke nol (aturan paten dipertahankan) | ✅ Selesai | 2026-12-14 |
 | T1 | Dokumen induk (desain website) dicatat di repo | ✅ Selesai | 2026-12-14 |
 | T2 | W0: audit + keputusan produk + TDD rinci disetujui | ✅ Selesai | 2026-12-14 |
-| T3 | W1: Foundation | 🔄 Berjalan (2/7 task) | |
+| T3 | W1: Foundation | 🔄 Berjalan (3/7 task) | |
 | T4 | W2: Public MVP | ⏳ Belum | |
 | T5 | W3: Identity & Editorial MVP | ⏳ Belum | |
 | T6 | W4: Advertising MVP | ⏳ Belum | |
@@ -30,7 +30,7 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 
 Fase Growth (W6) berada di luar PASS awal.
 
-**Progress menuju PASS: 12%** (T0–T2 selesai; W1 2/7 task)
+**Progress menuju PASS: 13%** (T0–T2 selesai; W1 3/7 task)
 
 ## Tahap berikutnya
 
