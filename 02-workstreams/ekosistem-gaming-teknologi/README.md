@@ -15,7 +15,7 @@
 | Tahap | Nama | Exit criteria (ringkas) | Status |
 |-------|------|-------------------------|--------|
 | W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ✅ Disetujui user 2026-12-14 |
-| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | 🔄 Berjalan (4/7) |
+| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | 🔄 Berjalan (5/7) |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ⏳ Belum |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
@@ -31,7 +31,7 @@
 | FND-04 Users/media/settings | ✅ Done | #23 |
 | FND-05 Design system | ⏳ Backlog | |
 | FND-06 CI | ⏳ Backlog | |
-| FND-07 Test harness | 🔄 Sebagian (unit + integrasi sudah ada; tinggal Playwright) | |
+| FND-07 Test harness | ✅ Done | #23 (unit+integrasi), #24 (Playwright) |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.
