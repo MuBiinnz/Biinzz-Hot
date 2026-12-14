@@ -20,17 +20,21 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 
 ## Script
 
-| Script                            | Fungsi                                     |
-| --------------------------------- | ------------------------------------------ |
-| `npm run dev`                     | Server dev                                 |
-| `npm run db:up` / `db:down`       | Nyalakan / matikan PostgreSQL dev          |
-| `npm test`                        | Unit test (Vitest, `src/**/*.test.ts`)     |
-| `npm run build` / `npm start`     | Build & jalankan production                |
-| `npm run lint`                    | ESLint (flat config, `eslint-config-next`) |
-| `npm run typecheck`               | `tsc --noEmit` (strict)                    |
-| `npm run format` / `format:check` | Prettier                                   |
-| `npm run generate:types`          | Regenerasi `src/payload-types.ts`          |
-| `npm run generate:importmap`      | Regenerasi import map admin                |
+| Script                                                 | Fungsi                                                                                                            |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                          | Server dev                                                                                                        |
+| `npm run db:up` / `db:down`                            | Nyalakan / matikan PostgreSQL dev                                                                                 |
+| `npm test`                                             | Semua test Vitest (unit + integrasi)                                                                              |
+| `npm run test:unit`                                    | Unit test murni (`src/**/*.test.ts`)                                                                              |
+| `npm run test:int`                                     | Test integrasi Payload Local API (`tests/integration/`). DB `<nama>_test` dibuat ulang setiap run (butuh `db:up`) |
+| `npm run seed:dev`                                     | Buat super-admin dev (password acak dicetak sekali di terminal) + pengaturan situs awal. Menolak di production    |
+| `npm run migrate:create -- <nama>` / `npm run migrate` | Buat / jalankan migrasi. Dev memakai push otomatis; production menjalankan migrasi saat start                     |
+| `npm run build` / `npm start`                          | Build & jalankan production                                                                                       |
+| `npm run lint`                                         | ESLint (flat config, `eslint-config-next`)                                                                        |
+| `npm run typecheck`                                    | `tsc --noEmit` (strict)                                                                                           |
+| `npm run format` / `format:check`                      | Prettier                                                                                                          |
+| `npm run generate:types`                               | Regenerasi `src/payload-types.ts`                                                                                 |
+| `npm run generate:importmap`                           | Regenerasi import map admin                                                                                       |
 
 ## Catatan teknis
 
@@ -43,4 +47,15 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 - **Request ID:** `src/proxy.ts` (Next 16 _proxy_, pengganti middleware) memberi header `x-request-id` di setiap request dan response. ID dari luar hanya dipakai kalau formatnya aman.
 - **Health check:** `GET /api/sehat` → `{ok, db}`, atau 503 tanpa detail bila DB bermasalah.
 - **404 situs** memakai catch-all `(situs)/[...tidakAda]`, karena aplikasi punya dua root layout.
-- **Test integrasi dan E2E** (Playwright) disiapkan di task FND-07.
+- **Peran & akses:**
+  - fungsi akses ada di `src/access/peran.ts`, aturan akun di `src/domain/pengguna/aturan.ts`;
+  - tidak ada pendaftaran publik;
+  - pengguna pertama otomatis menjadi super-admin;
+  - admin tidak bisa membuat atau mengubah super-admin;
+  - akun terkunci 10 menit setelah 5 kali login gagal.
+- **Media:**
+  - hanya jpeg, png, webp, atau avif (dicek dari isi file), maksimal 5 MB;
+  - nama file diacak;
+  - dikonversi ke webp, sehingga EXIF terbuang;
+  - ukuran turunan 400/800/1200/1600, tanpa memperbesar gambar.
+- **E2E** (Playwright) disiapkan di task FND-07.
