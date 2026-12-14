@@ -58,3 +58,29 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 404 kustom tampil; `/admin` dan `/api/*` tetap 200;
   - lint, typecheck, build ✓.
 - **PR:** #22
+
+### FND-04 Users, media, site settings, migrasi awal, seed dev
+- **Dikerjakan:**
+  - koleksi `users`:
+    - peran, status, `canManageAds`, slug penulis unik, bio, avatar;
+    - field access admin+ untuk peran, status, dan izin iklan;
+    - aturan super-admin di `src/domain/pengguna/aturan.ts`;
+    - login: tolak akun nonaktif, kunci setelah 5x gagal;
+    - pengguna pertama menjadi super-admin;
+  - koleksi `media`: MIME whitelist, ≤5 MB, nama acak, webp + ukuran turunan, `uploadedBy`;
+  - global `site-settings`, termasuk kill switch iklan;
+  - migrasi awal `20261214_085803_awal` + `prodMigrations`;
+  - `npm run seed:dev`.
+- **Keputusan kecil:** harness test integrasi (Vitest projects, DB `_test` dibuat ulang setiap run, `pg` sebagai devDependency) ditarik dari FND-07 ke sini, karena backlog FND-04 meminta test integrasi akses dan upload. FND-07 tinggal Playwright.
+- **Temuan & perbaikan:**
+  - nama pengguna kembar membuat slug bentrok, jadi slug kini diberi sufiks `-2`, `-3`, ...;
+  - `payload run` tidak menunggu promise, jadi seed memakai top-level await;
+  - `hasRole` sebagai type guard membuat tipe menjadi `never` saat hasilnya false, jadi diubah menjadi boolean biasa.
+- **Belum:** audit log untuk perubahan peran/status menunggu koleksi `audit-logs` di EDT-03.
+- **Verifikasi:**
+  - 54 test lulus (30 unit + 24 integrasi: IDOR antar-contributor, eskalasi peran, aturan super-admin, akun nonaktif, lockout, SVG ditolak, file palsu ditolak, >5 MB ditolak, nama acak + webp);
+  - migrasi diuji di DB kosong (11 tabel);
+  - seed idempoten dan menolak berjalan di production;
+  - REST publik: list users 403, register publik 403;
+  - lint, typecheck, build ✓.
+- **PR:** #23
