@@ -4,12 +4,17 @@
 - **Status:** 🔄 Berjalan
 - **Tujuan:** Membangun website *Gaming & Technology Digital Ecosystem*. Website ini menggabungkan profil perusahaan dan jasa teknologi, portal berita gaming/teknologi, platform kontributor, dan sistem iklan manual, semuanya di satu fondasi akun dan admin.
 - **Dokumen acuan:** [hasil/2026-12-14-dokumen-induk-v1.md](hasil/2026-12-14-dokumen-induk-v1.md) (PRD, TDD, master prompt, roadmap, workflow, testing plan; disalin dari PDF user).
+- **Hasil W0:**
+  - [audit](hasil/2026-12-14-w0-audit.md)
+  - [keputusan produk MVP](../../03-pengetahuan/keputusan/2026-12-14-keputusan-produk-mvp.md)
+  - [TDD rinci](hasil/2026-12-14-tdd-rinci.md)
+  - [backlog MVP](hasil/2026-12-14-backlog-mvp.md)
 
 ## Tahapan (mengikuti roadmap dokumen induk)
 
 | Tahap | Nama | Exit criteria (ringkas) | Status |
 |-------|------|-------------------------|--------|
-| W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ⏳ Belum |
+| W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | 🔄 Dokumen siap, menunggu persetujuan user |
 | W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ⏳ Belum |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ⏳ Belum |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
