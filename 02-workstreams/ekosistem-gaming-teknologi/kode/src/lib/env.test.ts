@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+
+import { parseEnv } from './env'
+
+const valid = {
+  DATABASE_URL: 'postgres://user:pass@localhost:5433/biinzzhot',
+  PAYLOAD_SECRET: 'a'.repeat(64),
+  NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
+}
+
+describe('parseEnv', () => {
+  it('menerima env lengkap dan valid', () => {
+    const env = parseEnv(valid)
+    expect(env.DATABASE_URL).toBe(valid.DATABASE_URL)
+    expect(env.PAYLOAD_SECRET).toBe(valid.PAYLOAD_SECRET)
+    expect(env.NEXT_PUBLIC_SITE_URL).toBe('http://localhost:3000')
+  })
+
+  it('memakai default NEXT_PUBLIC_SITE_URL bila kosong', () => {
+    const { NEXT_PUBLIC_SITE_URL: _, ...tanpaUrl } = valid
+    expect(parseEnv(tanpaUrl).NEXT_PUBLIC_SITE_URL).toBe('http://localhost:3000')
+  })
+
+  it('menolak env kosong dan menyebut semua variabel yang kurang', () => {
+    expect(() => parseEnv({})).toThrow(/DATABASE_URL[\s\S]*PAYLOAD_SECRET/)
+  })
+
+  it('menolak DATABASE_URL yang bukan postgres', () => {
+    expect(() => parseEnv({ ...valid, DATABASE_URL: 'mongodb://localhost/db' })).toThrow(
+      /DATABASE_URL/,
+    )
+  })
+
+  it('menolak PAYLOAD_SECRET yang terlalu pendek', () => {
+    expect(() => parseEnv({ ...valid, PAYLOAD_SECRET: 'pendek' })).toThrow(/PAYLOAD_SECRET/)
+  })
+
+  it('tidak membocorkan nilai rahasia di pesan error', () => {
+    const rahasia = 'rahasia-sangat-pendek'
+    try {
+      parseEnv({ ...valid, PAYLOAD_SECRET: rahasia })
+      expect.unreachable()
+    } catch (e) {
+      expect(String(e)).not.toContain(rahasia)
+    }
+  })
+})

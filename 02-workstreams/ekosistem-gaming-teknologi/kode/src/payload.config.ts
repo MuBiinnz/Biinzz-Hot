@@ -7,9 +7,11 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { getEnv } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const env = getEnv()
 
 export default buildConfig({
   admin: {
@@ -22,13 +24,13 @@ export default buildConfig({
   editor: lexicalEditor(),
   // GraphQL tidak dipakai (TDD §7.3, asumsi A7): memperkecil permukaan serangan.
   graphQL: { disable: true },
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URL || '',
+      connectionString: env.DATABASE_URL,
     },
   }),
   sharp,

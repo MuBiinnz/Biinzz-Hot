@@ -32,3 +32,13 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - npm 11 memblokir install script; hanya esbuild yang diizinkan.
 - **Verifikasi:** lint ✓, typecheck ✓, format ✓, `npm run build` ✓; dev server: `/` 200 (Tailwind ter-compile), `/admin` 200 (halaman create-first-user) dengan Postgres sementara di Docker.
 - **PR:** #20
+
+### FND-02 DB dev + validasi env
+- **Dikerjakan:**
+  - `docker-compose.dev.yml`: Postgres 17, port 127.0.0.1:5433, dengan healthcheck;
+  - script `db:up`/`db:down`;
+  - `src/lib/env.ts` (Zod): DATABASE_URL harus postgres, PAYLOAD_SECRET ≥32 karakter, NEXT_PUBLIC_SITE_URL default; error hanya menyebut nama variabel;
+  - `.env.example` tanpa nilai; `payload.config` memakai `getEnv()`.
+- **Keputusan kecil:** Vitest dipasang minimal di task ini, karena backlog meminta unit test env sementara FND-07 belum dikerjakan. FND-07 akan menambah test integrasi dan Playwright. `vite` dipasang eksplisit karena `legacy-peer-deps`.
+- **Verifikasi:** 6 unit test lulus (TDD: gagal dulu, lalu lulus); tanpa env → pesan daftar variabel yang kurang; dengan env → `/` dan `/admin` 200, tabel Payload terbuat; lint, typecheck, build ✓.
+- **PR:** #21

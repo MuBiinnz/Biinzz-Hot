@@ -1,0 +1,37 @@
+import { z } from 'zod'
+
+const envSchema = z.object({
+  DATABASE_URL: z
+    .string({ error: 'wajib diisi' })
+    .regex(/^postgres(ql)?:\/\//, 'harus berupa URL PostgreSQL (postgres://...)'),
+  PAYLOAD_SECRET: z
+    .string({ error: 'wajib diisi' })
+    .min(32, 'minimal 32 karakter (buat dengan: openssl rand -hex 32)'),
+  NEXT_PUBLIC_SITE_URL: z.url('harus berupa URL').default('http://localhost:3000'),
+})
+
+export type Env = z.infer<typeof envSchema>
+
+/**
+ * Memvalidasi variabel environment. Pesan error hanya menyebut nama variabel,
+ * tidak pernah nilainya, agar rahasia tidak bocor ke log.
+ */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const hasil = envSchema.safeParse(source)
+  if (hasil.success) return hasil.data
+
+  const daftar = hasil.error.issues
+    .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+    .join('\n')
+  throw new Error(
+    `Konfigurasi environment tidak valid:\n${daftar}\nLihat .env.example untuk daftar variabel.`,
+  )
+}
+
+let cache: Env | undefined
+
+/** Env tervalidasi untuk dipakai server. Gagal keras saat pertama dipanggil bila tidak valid. */
+export function getEnv(): Env {
+  cache ??= parseEnv(process.env)
+  return cache
+}
