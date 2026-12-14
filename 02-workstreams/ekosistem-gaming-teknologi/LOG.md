@@ -84,3 +84,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - REST publik: list users 403, register publik 403;
   - lint, typecheck, build ✓.
 - **PR:** #23
+
+### FND-07 Playwright E2E smoke
+- **Urutan diubah:** FND-07 dan FND-06 dikerjakan sebelum FND-05. Alasannya, FND-05 (design system) butuh arahan visual dari user (aturan antislop R-37), sementara repo belum punya `DESIGN.md` dan PDF tidak memuat arahan visual.
+- **Dikerjakan:**
+  - `@playwright/test` 1.66.0 + Chromium;
+  - `playwright.config.ts`: port 3100, proyek desktop + mobile (Pixel 7); lokal `next dev`, CI `next start`;
+  - `tests/e2e/smoke.e2e.ts` (5 skenario × 2 perangkat).
+- **Temuan:** `/admin` langsung me-redirect dan dikompilasi lambat di dev, sehingga test menunggu URL login/create-first-user, bukan event load.
+- **Verifikasi:**
+  - lokal dev: 10/10 lulus;
+  - simulasi CI (DB baru, `npm run build`, `CI=1`): 10/10 lulus, dan migrasi `20261214_085803_awal` dijalankan otomatis oleh `next start`;
+  - lint dan typecheck ✓.
+- **PR:** #24

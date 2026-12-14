@@ -27,6 +27,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 | `npm test`                                             | Semua test Vitest (unit + integrasi)                                                                              |
 | `npm run test:unit`                                    | Unit test murni (`src/**/*.test.ts`)                                                                              |
 | `npm run test:int`                                     | Test integrasi Payload Local API (`tests/integration/`). DB `<nama>_test` dibuat ulang setiap run (butuh `db:up`) |
+| `npm run test:e2e` | Playwright (desktop + mobile) di port 3100. Lokal memakai `next dev`; dengan `CI=1` memakai `next start` dari hasil build (butuh `npm run build` dan DB kosong atau yang sudah dimigrasi). Browser: `npx playwright install chromium` |
 | `npm run seed:dev`                                     | Buat super-admin dev (password acak dicetak sekali di terminal) + pengaturan situs awal. Menolak di production    |
 | `npm run migrate:create -- <nama>` / `npm run migrate` | Buat / jalankan migrasi. Dev memakai push otomatis; production menjalankan migrasi saat start                     |
 | `npm run build` / `npm start`                          | Build & jalankan production                                                                                       |
@@ -58,4 +59,4 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - nama file diacak;
   - dikonversi ke webp, sehingga EXIF terbuang;
   - ukuran turunan 400/800/1200/1600, tanpa memperbesar gambar.
-- **E2E** (Playwright) disiapkan di task FND-07.
+- **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.
