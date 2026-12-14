@@ -1,0 +1,28 @@
+# Workstream: ekosistem-gaming-teknologi
+
+- **Dibuat:** 2026-12-14
+- **Status:** 🔄 Berjalan
+- **Tujuan:** Membangun website *Gaming & Technology Digital Ecosystem*. Website ini menggabungkan profil perusahaan dan jasa teknologi, portal berita gaming/teknologi, platform kontributor, dan sistem iklan manual, semuanya di satu fondasi akun dan admin.
+- **Dokumen acuan:** [hasil/2026-12-14-dokumen-induk-v1.md](hasil/2026-12-14-dokumen-induk-v1.md) (PRD, TDD, master prompt, roadmap, workflow, testing plan; disalin dari PDF user).
+
+## Tahapan (mengikuti roadmap dokumen induk)
+
+| Tahap | Nama | Exit criteria (ringkas) | Status |
+|-------|------|-------------------------|--------|
+| W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ⏳ Belum |
+| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ⏳ Belum |
+| W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ⏳ Belum |
+| W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
+| W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
+| W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
+| W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |
+
+## Kriteria selesai
+- Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.
+- Release checklist (§6) lulus, tanpa bug critical/high, backup dan restore sudah diuji.
+
+## Konteks penting
+- Aturan kerja dari dokumen induk: **audit dulu, jangan ada kode sebelum audit dan TDD disetujui**, satu milestone per waktu, tunggu persetujuan user sebelum fase besar berikutnya, setiap dependency baru dijelaskan alasannya.
+- Repo saat ini kosong dari kode aplikasi (direset pada 2026-12-14), jadi audit W0 sebagian besar berupa validasi PRD dan keputusan produk.
+- Stack preferensi (Next.js, TS, Tailwind, PostgreSQL, Prisma, Auth.js) **bukan kewajiban**.
+- Pemilik bekerja sendiri sekitar 2–3 jam/hari, jadi task harus kecil.

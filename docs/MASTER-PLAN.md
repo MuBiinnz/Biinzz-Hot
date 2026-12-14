@@ -7,25 +7,36 @@
 
 ## Tujuan
 
-Belum ditentukan. Menunggu arahan user untuk awal yang baru.
+Membangun website *Gaming & Technology Digital Ecosystem* sesuai dokumen induk v1.0 dari user. Website ini mencakup company profile dan jasa teknologi, portal berita gaming/teknologi, platform kontributor, dan iklan manual.
+Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk-v1.md`.
 
-## Kriteria PASS
+## Kriteria PASS (usulan, menunggu konfirmasi user)
 
-Belum ditentukan. Akan ditulis bersama user setelah tujuan disepakati.
+- MVP (fase 0–5 roadmap) live dan memenuhi kriteria penerimaan produk §1.12.
+- Release checklist §6 lulus: tanpa bug critical/high, backup dan restore sudah diuji.
 
 ## Tahapan
 
 | Tahap | Nama | Status | Selesai |
 |-------|------|--------|---------|
 | T0 | Reset workspace ke nol (aturan paten dipertahankan) | ✅ Selesai | 2026-12-14 |
-| T1… | Ditentukan bersama user | ⏳ Belum | |
+| T1 | Dokumen induk (desain website) dicatat di repo | ✅ Selesai | 2026-12-14 |
+| T2 | W0: audit + keputusan produk + TDD rinci disetujui | ⏳ Belum | |
+| T3 | W1: Foundation | ⏳ Belum | |
+| T4 | W2: Public MVP | ⏳ Belum | |
+| T5 | W3: Identity & Editorial MVP | ⏳ Belum | |
+| T6 | W4: Advertising MVP | ⏳ Belum | |
+| T7 | W5: Quality & launch (PASS) | ⏳ Belum | |
 
-**Progress menuju PASS: 0% (tahapan belum ditetapkan)**
+Fase Growth (W6) berada di luar PASS awal.
+
+**Progress menuju PASS: 5%** (T1 selesai; tahap implementasi belum dimulai)
 
 ## Tahap berikutnya
 
-- User menyampaikan tujuan awal yang baru; AI menyusun tahapan dan kriteria PASS di file ini.
+- T2/W0: audit kondisi repo, putuskan keputusan produk Lampiran A (nama merek, akun pembaca, kontributor dibayar, portal pengiklan, pembayaran, komentar), lalu susun TDD rinci dan backlog untuk disetujui user. Belum ada kode sebelum disetujui.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-14: tujuan dan tahapan T1–T7 diisi dari dokumen induk v1.0 (PDF user).
 - 2026-12-14: master plan direset. Semua tahap dan isi lama dihapus (PR reset); aturan paten dipertahankan.

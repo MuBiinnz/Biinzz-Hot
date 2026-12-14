@@ -8,3 +8,12 @@ _Dibuat otomatis oleh `scripts/ws.sh index`. Jangan edit manual._
 
 ## Workstream aktif
 
+- [ekosistem-gaming-teknologi](02-workstreams/ekosistem-gaming-teknologi/) — 🔄 Berjalan
+
+## Catatan harian terbaru
+
+_Belum ada._
+
+## Arsip
+
+_Kosong._
