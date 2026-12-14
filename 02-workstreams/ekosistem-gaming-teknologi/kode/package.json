@@ -1,7 +1,7 @@
 {
   "name": "biinzzhot-web",
   "version": "1.0.0",
-  "description": "BiinzzHot — website ekosistem gaming & teknologi (Next.js + Payload CMS)",
+  "description": "BiinzzHot \u2014 website ekosistem gaming & teknologi (Next.js + Payload CMS)",
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
@@ -14,7 +14,11 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.dev.yml down"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.96.0",
@@ -28,7 +32,8 @@
     "payload": "3.96.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4"
+    "sharp": "0.35.4",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -40,7 +45,10 @@
     "postcss": "8.5.35",
     "prettier": "^3.4.2",
     "tailwindcss": "4.3.5",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vite": "8.4.2",
+    "vite-tsconfig-paths": "6.1.1",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": "^24.22.3"
