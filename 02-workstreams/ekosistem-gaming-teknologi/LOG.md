@@ -42,3 +42,19 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Keputusan kecil:** Vitest dipasang minimal di task ini, karena backlog meminta unit test env sementara FND-07 belum dikerjakan. FND-07 akan menambah test integrasi dan Playwright. `vite` dipasang eksplisit karena `legacy-peer-deps`.
 - **Verifikasi:** 6 unit test lulus (TDD: gagal dulu, lalu lulus); tanpa env → pesan daftar variabel yang kurang; dengan env → `/` dan `/admin` 200, tabel Payload terbuat; lint, typecheck, build ✓.
 - **PR:** #21
+
+### FND-03 Logger, request ID, error page, health check
+- **Dikerjakan:**
+  - `src/lib/logger.ts`: JSON satu baris, level, `child`, sensor key sensitif, aman dari referensi melingkar;
+  - `src/lib/request-id.ts` + `src/proxy.ts` (konvensi Next 16) untuk header `x-request-id`;
+  - `/api/sehat`;
+  - `error.tsx`, `not-found.tsx`, `global-error.tsx`;
+  - redaksi pino untuk log Payload.
+- **Temuan:** URL yang tidak cocok memakai 404 bawaan Next karena ada dua root layout. Solusinya catch-all `(situs)/[...tidakAda]` → `notFound()`; `global-not-found` sengaja tidak dipakai karena masih eksperimental.
+- **Verifikasi:**
+  - 16 unit test lulus (TDD);
+  - `/api/sehat` 200 `{ok:true}`, lalu 503 `{ok:false}` saat DB dimatikan (log JSON dengan requestId), lalu 200 lagi setelah DB pulih;
+  - request ID aman dipakai ulang, yang berbahaya diganti UUID;
+  - 404 kustom tampil; `/admin` dan `/api/*` tetap 200;
+  - lint, typecheck, build ✓.
+- **PR:** #22
