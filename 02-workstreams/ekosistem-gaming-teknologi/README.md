@@ -14,13 +14,24 @@
 
 | Tahap | Nama | Exit criteria (ringkas) | Status |
 |-------|------|-------------------------|--------|
-| W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | 🔄 Dokumen siap, menunggu persetujuan user |
-| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ⏳ Belum |
+| W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ✅ Disetujui user 2026-12-14 |
+| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | 🔄 Berjalan (1/7) |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ⏳ Belum |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
 | W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |
+
+## Status task W1
+| Task | Status | PR |
+|---|---|---|
+| FND-01 Scaffold | ✅ Done | #20 |
+| FND-02 DB dev + env | ⏳ Backlog | |
+| FND-03 Logger + sehat | ⏳ Backlog | |
+| FND-04 Users/media/settings | ⏳ Backlog | |
+| FND-05 Design system | ⏳ Backlog | |
+| FND-06 CI | ⏳ Backlog | |
+| FND-07 Test harness | ⏳ Backlog | |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

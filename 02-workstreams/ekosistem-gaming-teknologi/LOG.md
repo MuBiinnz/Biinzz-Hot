@@ -20,3 +20,15 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - TDD rinci (`hasil/2026-12-14-tdd-rinci.md`);
   - backlog MVP: 38 task, 34 di antaranya P0 (`hasil/2026-12-14-backlog-mvp.md`).
 - **Hasil / status:** W0 menunggu persetujuan user untuk TDD, backlog, stack Payload, dan hosting VPS. Belum ada kode.
+
+### W0 disetujui, FND-01 scaffold
+- **Perintah user:** "setuju lanjut ke W1". TDD dan backlog berstatus Accepted.
+- **Dikerjakan (FND-01):**
+  - aplikasi dibuat dari template `create-payload-app` 3.96.0 (blank, postgres) di `kode/`; dirapikan menjadi npm, tanpa Mongo/GraphQL/template test;
+  - ditambahkan Tailwind 4, ESLint flat config, Prettier, halaman beranda placeholder `(situs)`.
+- **Temuan:**
+  - Payload 3.96 butuh Node ≥ 24.22.3, sedangkan mesin ini punya 24.18.1. Node 24.24.0 dipasang lewat nvm (default nvm user tidak diubah) dan `.nvmrc` ditambahkan;
+  - config ESLint dari template (FlatCompat) crash dengan eslint-config-next 16, jadi diganti flat config native;
+  - npm 11 memblokir install script; hanya esbuild yang diizinkan.
+- **Verifikasi:** lint ✓, typecheck ✓, format ✓, `npm run build` ✓; dev server: `/` 200 (Tailwind ter-compile), `/admin` 200 (halaman create-first-user) dengan Postgres sementara di Docker.
+- **PR:** #20
