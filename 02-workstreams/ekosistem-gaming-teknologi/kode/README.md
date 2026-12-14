@@ -20,22 +20,22 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 
 ## Script
 
-| Script                                                 | Fungsi                                                                                                            |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                          | Server dev                                                                                                        |
-| `npm run db:up` / `db:down`                            | Nyalakan / matikan PostgreSQL dev                                                                                 |
-| `npm test`                                             | Semua test Vitest (unit + integrasi)                                                                              |
-| `npm run test:unit`                                    | Unit test murni (`src/**/*.test.ts`)                                                                              |
-| `npm run test:int`                                     | Test integrasi Payload Local API (`tests/integration/`). DB `<nama>_test` dibuat ulang setiap run (butuh `db:up`) |
-| `npm run test:e2e` | Playwright (desktop + mobile) di port 3100. Lokal memakai `next dev`; dengan `CI=1` memakai `next start` dari hasil build (butuh `npm run build` dan DB kosong atau yang sudah dimigrasi). Browser: `npx playwright install chromium` |
-| `npm run seed:dev`                                     | Buat super-admin dev (password acak dicetak sekali di terminal) + pengaturan situs awal. Menolak di production    |
-| `npm run migrate:create -- <nama>` / `npm run migrate` | Buat / jalankan migrasi. Dev memakai push otomatis; production menjalankan migrasi saat start                     |
-| `npm run build` / `npm start`                          | Build & jalankan production                                                                                       |
-| `npm run lint`                                         | ESLint (flat config, `eslint-config-next`)                                                                        |
-| `npm run typecheck`                                    | `tsc --noEmit` (strict)                                                                                           |
-| `npm run format` / `format:check`                      | Prettier                                                                                                          |
-| `npm run generate:types`                               | Regenerasi `src/payload-types.ts`                                                                                 |
-| `npm run generate:importmap`                           | Regenerasi import map admin                                                                                       |
+| Script                                                 | Fungsi                                                                                                                                                                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                          | Server dev                                                                                                                                                                                                                            |
+| `npm run db:up` / `db:down`                            | Nyalakan / matikan PostgreSQL dev                                                                                                                                                                                                     |
+| `npm test`                                             | Semua test Vitest (unit + integrasi)                                                                                                                                                                                                  |
+| `npm run test:unit`                                    | Unit test murni (`src/**/*.test.ts`)                                                                                                                                                                                                  |
+| `npm run test:int`                                     | Test integrasi Payload Local API (`tests/integration/`). DB `<nama>_test` dibuat ulang setiap run (butuh `db:up`)                                                                                                                     |
+| `npm run test:e2e`                                     | Playwright (desktop + mobile) di port 3100. Lokal memakai `next dev`; dengan `CI=1` memakai `next start` dari hasil build (butuh `npm run build` dan DB kosong atau yang sudah dimigrasi). Browser: `npx playwright install chromium` |
+| `npm run seed:dev`                                     | Buat super-admin dev (password acak dicetak sekali di terminal) + pengaturan situs awal. Menolak di production                                                                                                                        |
+| `npm run migrate:create -- <nama>` / `npm run migrate` | Buat / jalankan migrasi. Dev memakai push otomatis; production menjalankan migrasi saat start                                                                                                                                         |
+| `npm run build` / `npm start`                          | Build & jalankan production                                                                                                                                                                                                           |
+| `npm run lint`                                         | ESLint (flat config, `eslint-config-next`)                                                                                                                                                                                            |
+| `npm run typecheck`                                    | `tsc --noEmit` (strict)                                                                                                                                                                                                               |
+| `npm run format` / `format:check`                      | Prettier                                                                                                                                                                                                                              |
+| `npm run generate:types`                               | Regenerasi `src/payload-types.ts`                                                                                                                                                                                                     |
+| `npm run generate:importmap`                           | Regenerasi import map admin                                                                                                                                                                                                           |
 
 ## Catatan teknis
 

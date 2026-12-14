@@ -1,0 +1,98 @@
+# CI aplikasi web BiinzzHot (TDD §11.3). Berjalan hanya bila kode aplikasi atau workflow ini berubah.
+name: CI web
+
+on:
+  pull_request:
+    paths:
+      - '02-workstreams/ekosistem-gaming-teknologi/kode/**'
+      - '.github/workflows/ci-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - '02-workstreams/ekosistem-gaming-teknologi/kode/**'
+      - '.github/workflows/ci-web.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: 02-workstreams/ekosistem-gaming-teknologi/kode
+
+jobs:
+  kualitas:
+    name: Lint, typecheck, test, build, E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: biinzz
+          POSTGRES_PASSWORD: biinzz-ci
+          POSTGRES_DB: biinzzhot
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U biinzz -d biinzzhot"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Nilai khusus CI dan bukan rahasia: DB sekali pakai di runner.
+      DATABASE_URL: postgres://biinzz:biinzz-ci@127.0.0.1:5433/biinzzhot
+      PAYLOAD_SECRET: ci-only-bukan-rahasia-0000000000000000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: 02-workstreams/ekosistem-gaming-teknologi/kode/.nvmrc
+          cache: npm
+          cache-dependency-path: 02-workstreams/ekosistem-gaming-teknologi/kode/package-lock.json
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Audit dependensi produksi (gagal pada high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit + integrasi
+        run: npm test
+
+      - name: Build production
+        run: npm run build
+
+      - name: Pasang browser Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E smoke (next start, migrasi otomatis di DB kosong)
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+
+      - name: Simpan laporan Playwright bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: 02-workstreams/ekosistem-gaming-teknologi/kode/playwright-report
+          retention-days: 7

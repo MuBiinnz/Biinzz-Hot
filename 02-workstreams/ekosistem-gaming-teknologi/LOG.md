@@ -97,3 +97,15 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - simulasi CI (DB baru, `npm run build`, `CI=1`): 10/10 lulus, dan migrasi `20261214_085803_awal` dijalankan otomatis oleh `next start`;
   - lint dan typecheck ✓.
 - **PR:** #24
+
+### FND-06 CI GitHub Actions
+- **Dikerjakan:**
+  - `.github/workflows/ci-web.yml`, hanya berjalan bila kode web atau workflow berubah;
+  - urutan job: Postgres 17 service → `npm ci` → audit dependensi produksi (gagal pada high/critical) → format → lint → typecheck → unit + integrasi → build → E2E Playwright memakai `next start` (migrasi otomatis di DB kosong);
+  - laporan Playwright diunggah bila gagal;
+  - permission `contents: read`.
+- **Temuan audit:**
+  - 4 high: sharp 0.35.4 (librsvg) dinaikkan ke 0.35.6; happy-dom ≤20.14.6 (lewat `@lexical/headless`) di-`overrides` ke 21.0.4, versi yang dipakai Lexical upstream terbaru;
+  - 5 moderate tersisa: esbuild lewat drizzle-kit, alat dev migrasi, tidak ada di runtime production; dicatat dan dipantau.
+- **Verifikasi lokal setelah perubahan dependensi:** 54 test, build, dan 10 E2E lulus. Run CI pertama: lihat PR.
+- **PR:** #25
