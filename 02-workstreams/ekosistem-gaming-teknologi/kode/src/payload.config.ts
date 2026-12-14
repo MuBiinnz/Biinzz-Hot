@@ -6,8 +6,10 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
-import { Media } from './collections/Media'
+import { Media, UKURAN_MAKS_MEDIA } from './collections/Media'
+import { SiteSettings } from './globals/SiteSettings'
 import { getEnv } from './lib/env'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -21,6 +23,8 @@ export default buildConfig({
     },
   },
   collections: [Users, Media],
+  globals: [SiteSettings],
+  upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },
   editor: lexicalEditor(),
   // GraphQL tidak dipakai (TDD §7.3, asumsi A7): memperkecil permukaan serangan.
   graphQL: { disable: true },
@@ -32,6 +36,8 @@ export default buildConfig({
     pool: {
       connectionString: env.DATABASE_URL,
     },
+    // Dev memakai push otomatis; production menjalankan migrasi saat start (TDD §11.4).
+    prodMigrations: migrations,
   }),
   sharp,
   // Log bawaan Payload (pino) ikut disensor: TDD §8.

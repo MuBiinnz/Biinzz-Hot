@@ -40,7 +40,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 - **Env divalidasi** oleh `src/lib/env.ts` (Zod). Aplikasi berhenti dengan daftar variabel yang kurang, tanpa menampilkan nilainya.
 - `vite` dipasang eksplisit sebagai peer dependency Vitest, karena `legacy-peer-deps` membuat peer tidak terpasang otomatis.
 - **Logging:** `src/lib/logger.ts` menulis JSON satu baris dan menyensor key sensitif (password, token, secret, cookie, authorization, email, apiKey). Log Payload (pino) juga disensor. Level diatur lewat `LOG_LEVEL`.
-- **Request ID:** `src/proxy.ts` (Next 16 *proxy*, pengganti middleware) memberi header `x-request-id` di setiap request dan response. ID dari luar hanya dipakai kalau formatnya aman.
+- **Request ID:** `src/proxy.ts` (Next 16 _proxy_, pengganti middleware) memberi header `x-request-id` di setiap request dan response. ID dari luar hanya dipakai kalau formatnya aman.
 - **Health check:** `GET /api/sehat` → `{ok, db}`, atau 503 tanpa detail bila DB bermasalah.
 - **404 situs** memakai catch-all `(situs)/[...tidakAda]`, karena aplikasi punya dua root layout.
 - **Test integrasi dan E2E** (Playwright) disiapkan di task FND-07.
