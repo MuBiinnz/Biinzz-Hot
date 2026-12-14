@@ -1,7 +1,7 @@
 # Backlog MVP — BiinzzHot
 
 - **Tanggal:** 2026-12-14
-- **Status:** **Proposed**, menunggu persetujuan user bersama TDD.
+- **Status:** **Accepted**. Disetujui user pada 2026-12-14. Status per task dilacak di README workstream.
 - **Acuan:** [TDD rinci](2026-12-14-tdd-rinci.md) (nomor § di bawah merujuk ke TDD), [dokumen induk](2026-12-14-dokumen-induk-v1.md).
 
 **Aturan backlog**
