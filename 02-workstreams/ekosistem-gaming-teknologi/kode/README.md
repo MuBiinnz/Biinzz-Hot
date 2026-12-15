@@ -82,6 +82,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - panel status di sidebar artikel (`src/components/admin/PanelTransisi.tsx`, field `ui`): hanya tombol dari `daftarTransisi`; revisi/tolak minta catatan, jadwal minta waktu, arsip minta konfirmasi; tombol dikunci selama ada perubahan belum disimpan; error server tampil di `role="alert"`. Panel memakai `div`, bukan `form`, karena berada di dalam form dokumen Payload;
   - penjadwalan (EDT-05): pengunjung melihat artikel `scheduled` tepat saat jadwal tiba (aturan visibilitas). Job Payload `rapikanJadwalArtikel` (`src/jobs/index.ts`, antrean `jadwal`, cron `0 */5 * * * *`) lalu mengubah statusnya menjadi `published` lewat transisi sistem (`src/lib/editorial/jadwal.ts`). `autoRun` butuh server Node yang hidup terus (`next start`), bukan serverless; dimatikan saat test. Menjalankan/mengantrekan job lewat API hanya admin+;
   - `editorial-reviews` dan `audit-logs` append-only (create/update/delete ditutup untuk semua peran). Contributor hanya membaca riwayat artikel miliknya; audit hanya admin+.
+- **Identitas & undangan (EDT-06):**
+  - pendaftaran publik mati: akun hanya dibuat admin+ (`first-register` hanya saat DB belum punya pengguna);
+  - undangan = token set-password Payload, berlaku 72 jam, tautan baru membatalkan yang lama (`src/lib/pengguna/undangan.ts`). `POST /api/users/:id/undangan` (admin+, admin tidak untuk super-admin) → `{tautan, berlakuSampai, terkirim}`; panel "Undangan & kata sandi" di sidebar pengguna menampilkan tautan + tombol salin;
+  - email undangan hanya dikirim bila adapter email sungguhan terpasang (adapter bawaan `console` dianggap belum terpasang); akun baru buatan admin otomatis dikirimi undangan saat itu. Token tidak pernah masuk log atau audit;
+  - kunci login: 5 kali gagal → terkunci 10 menit (sandi benar pun ditolak);
+  - audit akun (`src/lib/pengguna/hook-pengguna.ts`): dibuat, perubahan peran/status/izin iklan, dihapus, undangan dibuat.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

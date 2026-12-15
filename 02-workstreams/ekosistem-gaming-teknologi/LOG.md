@@ -339,3 +339,24 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 4 test integrasi (hanya yang jatuh tempo, riwayat oleh sistem, tidak diproses ulang, tepi waktu, job lewat antrean, akses run admin+) ✓; 285 test unit + integrasi ✓;
   - build ✓, 82 E2E mode CI ✓;
   - uji nyata di `next start`: artikel dijadwalkan 08:32:30Z → tick cron 08:35:00Z mengubahnya menjadi `published` (publishedAt = jadwal), riwayat `scheduled → published` tanpa aktor, log `jadwal artikel dirapikan {diterbitkan: 1}` ✓.
+
+### EDT-06 undangan kontributor, kunci login, audit akun
+- **Dikerjakan:**
+  - undangan memakai token reset password Payload (`forgotPassword` + `disableEmail`, berlaku 72 jam); tautan `/admin/reset/<token>` dari `NEXT_PUBLIC_SITE_URL`;
+  - endpoint `POST /api/users/:id/undangan` (401/403/404/409 untuk akun nonaktif) + audit `pengguna.undangan` (tanpa token);
+  - panel "Undangan & kata sandi" di sidebar edit pengguna (admin+, bukan diri sendiri, admin tidak untuk super-admin): buat tautan, salin, info masa berlaku;
+  - akun baru buatan admin otomatis dikirimi email undangan bila adapter email terpasang;
+  - audit akun: `pengguna.dibuat`, `pengguna.peran`, `pengguna.status`, `pengguna.izin-iklan`, `pengguna.dihapus` (domain murni `perubahanSensitif`, `bolehMengundang`);
+  - gaya panel sidebar dirapikan (kolom flex dengan jarak seragam) untuk panel transisi dan undangan.
+- **Keputusan:**
+  - adapter email bawaan Payload (`console`) mencatat alamat tujuan ke log; karena itu undangan hanya dikirim lewat email bila adapter sungguhan terpasang. Tanpa email, admin menyalin tautan dari panel dan mengirimnya sendiri, sehingga alur tetap jalan sebelum pemilik memilih penyedia email;
+  - masa berlaku 72 jam hanya untuk tautan undangan; reset password biasa tetap memakai bawaan Payload (1 jam);
+  - "login gagal berulang" belum diaudit: Payload 3.96 tidak punya hook setelah login gagal. Penguncian akun tetap berjalan. Dicatat sebagai tindak lanjut W5.
+- **Temuan:**
+  - import melingkar: `undangan.ts` sempat memakai `urlSitus` (seo-situs → config Payload → Users → undangan), membuat satu file test unit gagal dimuat. Diganti `getEnv()` langsung;
+  - E2E reset sandi sempat flaky: form admin diisi sebelum hidrasi selesai. Test menunggu `networkidle`; lulus 3× berturut-turut tanpa retry.
+- **Verifikasi:**
+  - 8 test unit domain, 6 test integrasi (pendaftaran publik mati, undangan 72 jam + sekali pakai + login, tautan baru membatalkan lama, kunci 5×, audit peran/status, audit hapus) ✓;
+  - 204 test unit + seluruh integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E: buat akun → 401 tanpa sesi → tautan → atur sandi di halaman reset → login → kontributor ditolak 403 ✓; suite E2E penuh: 84 lulus, 2 di antaranya baru lulus pada retry (flaky di atas); setelah perbaikan, test undangan lulus 3× tanpa retry, dan CI menjalankan ulang suite penuh;
+  - cek visual panel undangan desktop terang dan mobile gelap ✓.

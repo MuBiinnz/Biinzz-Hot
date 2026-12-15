@@ -1,12 +1,15 @@
-// Panel transisi status artikel (EDT-04).
+// Panel sidebar admin: transisi status artikel (EDT-04) dan undangan pengguna (EDT-06).
 .panel-transisi {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.6);
   margin-bottom: var(--base);
   padding: calc(var(--base) * 0.75);
   border: 1px solid var(--theme-elevation-150);
   border-radius: var(--style-radius-m);
 
   &__judul {
-    margin: 0 0 calc(var(--base) * 0.5);
+    margin: 0;
     font-size: 1rem;
   }
 
@@ -43,7 +46,7 @@
   }
 
   &__galat {
-    margin: calc(var(--base) * 0.5) 0 0;
+    margin: 0;
     color: var(--theme-error-500);
     font-weight: 600;
   }
