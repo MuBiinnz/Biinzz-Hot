@@ -1,11 +1,15 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { KartuArtikel } from '@/components/berita/KartuArtikel'
 import { KartuLayanan } from '@/components/perusahaan/KartuLayanan'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { Tombol } from '@/components/ui/Tombol'
 import { ambilDaftarArtikel } from '@/lib/berita/query'
 import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
 import { daftarLayanan } from '@/lib/perusahaan/query'
+import { jsonLdOrganisasi } from '@/lib/seo'
+import { metadataSeo, urlSitus } from '@/lib/seo-situs'
 
 const JUMLAH_BERITA = 6
 const JUMLAH_LAYANAN = 4
@@ -21,16 +25,34 @@ function TautanSemua({ href, children }: { href: string; children: string }) {
   )
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName, tagline, defaultSeo } = await ambilPengaturanSitus()
+  return metadataSeo({
+    judul: defaultSeo?.title || siteName,
+    deskripsi: defaultSeo?.description || tagline,
+    path: '/',
+    judulAbsolut: true,
+  })
+}
+
 export default async function BerandaPage() {
-  const [{ hero }, berita, layanan] = await Promise.all([
+  const [{ hero, siteName, tagline, sosial }, berita, layanan] = await Promise.all([
     ambilPengaturanSitus(),
     ambilDaftarArtikel({ halaman: 1, limit: JUMLAH_BERITA }),
     daftarLayanan(),
   ])
   const [utama, ...lainnya] = berita.artikel
 
+  const jsonLd = jsonLdOrganisasi({
+    nama: siteName,
+    url: urlSitus('/'),
+    deskripsi: tagline,
+    sosial: (sosial ?? []).map((s) => s.url),
+  })
+
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={jsonLd} />
       <section className="py-14 sm:py-20">
         <h1 className="max-w-3xl text-4xl font-bold sm:text-5xl lg:text-6xl">
           {hero?.judul || (

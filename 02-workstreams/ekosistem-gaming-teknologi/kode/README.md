@@ -91,6 +91,13 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - urutan proses (`src/lib/lead/proses.ts`): honeypot `situs_web` (bot diberi "berhasil" palsu) → validasi Zod → Turnstile → batas 5 kiriman/jam per IP → simpan;
   - Turnstile aktif bila `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` diisi (wajib berpasangan); verifikasi gagal-tertutup;
   - notifikasi lead baru saat ini hanya log server (`lead baru diterima`). Email menyusul setelah adapter email dipasang.
+- **SEO (PUB-07):**
+  - semua halaman memakai `metadataSeo()` (`src/lib/seo-situs.ts`): title unik, description, canonical, Open Graph, Twitter. Gambar OG bawaan diambil dari pengaturan situs › SEO bawaan;
+  - halaman daftar ke-2 dst. memakai canonical `?halaman=n` dan judul "(halaman n)";
+  - artikel: canonical bisa diisi manual (`seo.canonical`), JSON-LD `NewsArticle`; beranda: JSON-LD `Organization` + `WebSite`. JSON-LD di-escape (`jsonLdAman`);
+  - `/sitemap.xml` (`src/lib/sitemap.ts`) hanya berisi URL publik; kategori/tag/penulis hanya bila punya artikel publik. `/robots.txt` menutup `/admin`, `/api/`, `/cari`;
+  - URL absolut memakai `NEXT_PUBLIC_SITE_URL`, jadi **wajib diisi domain asli di production**.
+- **Header keamanan** (`src/lib/header-keamanan.ts`, dipasang di `next.config.ts`): HSTS, nosniff, Referrer-Policy, `X-Frame-Options: DENY`, Permissions-Policy, dan CSP **report-only** (belum memblokir; dijadikan enforce setelah stabil). `X-Powered-By` dimatikan.
 - **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.

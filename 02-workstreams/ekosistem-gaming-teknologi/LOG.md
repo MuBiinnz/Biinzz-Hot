@@ -235,3 +235,20 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 56 E2E mode CI ✓;
   - cek visual `/kontak` desktop, state galat mobile, `/pasang-iklan`, header 900 px ✓.
 - **PR:** #32
+
+### PUB-07 SEO teknis
+- **Dikerjakan:**
+  - helper `susunMetadata`/`metadataSeo`: title, description, canonical, Open Graph (siteName, locale `id_ID`), Twitter card, di semua halaman publik;
+  - `metadataBase` dari `NEXT_PUBLIC_SITE_URL`; SEO bawaan (judul, deskripsi, gambar OG) dari pengaturan situs;
+  - paginasi: canonical `?halaman=n` dan judul "(halaman n)" agar tidak dobel;
+  - JSON-LD `NewsArticle` (detail artikel) dan `Organization` + `WebSite` (beranda), di-escape agar isi CMS tidak bisa menutup tag `<script>`;
+  - `/sitemap.xml` dan `/robots.txt` dinamis;
+  - header keamanan untuk semua route + CSP report-only; `X-Powered-By` dimatikan.
+- **Keputusan:**
+  - CSP masih report-only sesuai TDD §9 ("bertahap"). Cek konsol di beranda, artikel, kontak, dan login admin: tidak ada pelanggaran;
+  - sitemap belum di-cache (dibuat per request); cache menyusul di PUB-09.
+- **Temuan:** judul beranda akan menjadi "BiinzzHot | BiinzzHot" karena template layout; diperbaiki dengan `judulAbsolut` (ada test).
+- **Verifikasi:**
+  - 199 test unit + integrasi ✓ (termasuk 4 test integrasi sitemap: draft/terjadwal/kosong tidak masuk);
+  - build dan 68 E2E mode CI ✓ (header, robots, canonical, OG, JSON-LD, judul unik, isi sitemap).
+- **PR:** #33

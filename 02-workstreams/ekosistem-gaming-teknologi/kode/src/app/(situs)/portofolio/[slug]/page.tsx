@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import { gambarMedia } from '@/lib/berita/gambar'
 import { ambilPortofolio } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 import { hrefAman } from '@/lib/url'
 
 interface Props {
@@ -13,7 +14,14 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await ambilPortofolio((await params).slug)
-  return p ? { title: p.title, description: p.description.slice(0, 160) } : {}
+  return p
+    ? metadataSeo({
+        judul: p.title,
+        deskripsi: p.description.slice(0, 160),
+        path: `/portofolio/${p.slug}`,
+        gambar: gambarMedia(p.images?.[0], 'w1200'),
+      })
+    : {}
 }
 
 export default async function PortofolioDetailPage({ params }: Props) {

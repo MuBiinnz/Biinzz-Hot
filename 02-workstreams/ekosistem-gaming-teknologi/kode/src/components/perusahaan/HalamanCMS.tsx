@@ -6,11 +6,16 @@ import { IsiArtikel } from '@/components/berita/IsiArtikel'
 import type { SlugHalaman } from '@/lib/perusahaan/halaman'
 import { ambilHalaman } from '@/lib/perusahaan/query'
 import { formatTanggal } from '@/lib/tanggal'
+import { metadataSeo } from '@/lib/seo-situs'
 
 export async function metadataHalaman(slug: SlugHalaman): Promise<Metadata> {
   const h = await ambilHalaman(slug)
   if (!h) return {}
-  return { title: h.seo?.title || h.title, description: h.seo?.description || undefined }
+  return metadataSeo({
+    judul: h.seo?.title || h.title,
+    deskripsi: h.seo?.description,
+    path: `/${slug}`,
+  })
 }
 
 /** Halaman statis dari koleksi `pages`. Belum terbit = 404 (isi legal ditulis pemilik). */

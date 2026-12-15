@@ -6,6 +6,8 @@ import { FooterSitus } from '@/components/layout/FooterSitus'
 import { HeaderSitus } from '@/components/layout/HeaderSitus'
 import { SkripTema } from '@/components/layout/SkripTema'
 import { navigasiSitus } from '@/components/layout/navigasi'
+import { gambarMedia } from '@/lib/berita/gambar'
+import { getEnv } from '@/lib/env'
 import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
 import { SLUG_HALAMAN, SLUG_LEGAL } from '@/lib/perusahaan/halaman'
 import { halamanTerbit } from '@/lib/perusahaan/query'
@@ -30,10 +32,22 @@ const jakarta = Plus_Jakarta_Sans({
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteName, tagline } = await ambilPengaturanSitus()
+  const { siteName, tagline, defaultSeo } = await ambilPengaturanSitus()
+  const deskripsi =
+    defaultSeo?.description ||
+    tagline ||
+    'Berita gaming & teknologi, serta jasa pembuatan website dan aplikasi.'
+  const gambar = gambarMedia(defaultSeo?.ogImage, 'w1200')
   return {
-    title: { default: siteName, template: `%s | ${siteName}` },
-    description: tagline ?? 'Berita gaming & teknologi, serta jasa pembuatan website dan aplikasi.',
+    metadataBase: new URL(getEnv().NEXT_PUBLIC_SITE_URL),
+    title: { default: defaultSeo?.title || siteName, template: `%s | ${siteName}` },
+    description: deskripsi,
+    openGraph: {
+      siteName,
+      locale: 'id_ID',
+      type: 'website',
+      images: gambar ? [gambar] : undefined,
+    },
   }
 }
 
