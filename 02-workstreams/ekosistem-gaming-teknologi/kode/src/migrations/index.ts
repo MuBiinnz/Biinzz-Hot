@@ -5,6 +5,7 @@ import * as migration_20261215_044026_hero_beranda from './20261215_044026_hero_
 import * as migration_20261215_045430_contact_leads from './20261215_045430_contact_leads';
 import * as migration_20261215_074625_editorial_review_audit from './20261215_074625_editorial_review_audit';
 import * as migration_20261215_082338_jobs_jadwal from './20261215_082338_jobs_jadwal';
+import * as migration_20261215_090312_notifikasi from './20261215_090312_notifikasi';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261215_082338_jobs_jadwal.up,
     down: migration_20261215_082338_jobs_jadwal.down,
-    name: '20261215_082338_jobs_jadwal'
+    name: '20261215_082338_jobs_jadwal',
+  },
+  {
+    up: migration_20261215_090312_notifikasi.up,
+    down: migration_20261215_090312_notifikasi.down,
+    name: '20261215_090312_notifikasi'
   },
 ];

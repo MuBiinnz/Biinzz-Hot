@@ -10,6 +10,7 @@ import { AuditLogs } from './collections/AuditLogs'
 import { Categories } from './collections/Categories'
 import { ContactLeads } from './collections/ContactLeads'
 import { EditorialReviews } from './collections/EditorialReviews'
+import { Notifications } from './collections/Notifications'
 import { Pages } from './collections/Pages'
 import { PortfolioItems } from './collections/PortfolioItems'
 import { Services } from './collections/Services'
@@ -28,6 +29,9 @@ const env = getEnv()
 export default buildConfig({
   admin: {
     user: Users.slug,
+    components: {
+      beforeDashboard: ['/components/admin/DasborEditorial#DasborEditorial'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -44,6 +48,7 @@ export default buildConfig({
     Pages,
     ContactLeads,
     AuditLogs,
+    Notifications,
   ],
   globals: [SiteSettings],
   jobs,

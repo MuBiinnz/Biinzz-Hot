@@ -55,8 +55,8 @@
 | EDT-04 Tombol transisi di admin | ✅ Done | #38 |
 | EDT-05 Penjadwalan | ✅ Done | #39 |
 | EDT-06 Undangan kontributor + kunci login | ✅ Done | #40 |
-| EDT-07 Dashboard kontributor + notifikasi | Ready | |
-| EDT-08 Riwayat revisi | Backlog | |
+| EDT-07 Dashboard kontributor + notifikasi | ✅ Done | #41 |
+| EDT-08 Riwayat revisi | Ready | |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

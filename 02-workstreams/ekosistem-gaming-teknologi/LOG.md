@@ -360,3 +360,15 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 204 test unit + seluruh integrasi ✓, typecheck dan lint ✓, build ✓;
   - E2E: buat akun → 401 tanpa sesi → tautan → atur sandi di halaman reset → login → kontributor ditolak 403 ✓; suite E2E penuh: 84 lulus, 2 di antaranya baru lulus pada retry (flaky di atas); setelah perbaikan, test undangan lulus 3× tanpa retry, dan CI menjalankan ulang suite penuh;
   - cek visual panel undangan desktop terang dan mobile gelap ✓.
+
+### EDT-07 dashboard kontributor + notifikasi in-app
+- **Dikerjakan:**
+  - koleksi `notifications` (recipient, type, message, link, readAt) + migrasi `20261215_090312_notifikasi`; create/delete ditutup, penerima hanya membaca miliknya dan hanya bisa mengubah `readAt`;
+  - `rencanaNotifikasi` (domain murni): submit → editor+; direview/revisi/tolak/disetujui/dijadwalkan/terbit/diarsipkan → penulis; catatan editor ikut (maks. 200 karakter);
+  - `jalankanTransisi` membuat notifikasi di transaksi yang sama (aktor tidak pernah dikirimi);
+  - dashboard admin (`beforeDashboard`): kartu "Antrean review" (editor+), "Artikel saya" (jumlah per status, 8 terakhir, empty state + tautan tulis artikel), "Catatan editor terakhir" (contributor), "Notifikasi" (lencana jumlah baru, tandai dibaca per item atau semua).
+- **Verifikasi:**
+  - 4 test unit notifikasi, 5 test integrasi (penerima benar, aktor tidak dikirimi, akses baca/ubah readAt saja/create ditolak, data dasbor hanya milik sendiri, antrean editor, dasbor kosong) ✓;
+  - 303 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E acceptance: admin membuat kontributor → kontributor tidak bisa membuka draft orang lain (404) → upload gambar + tulis artikel → submit → tidak bisa mereview sendiri (403) → editor review/setujui/terbitkan → halaman publik 200 → dashboard kontributor menampilkan artikel, "1 Terbit", notifikasi terbit, lalu "Tandai semua dibaca" ✓ (desktop + mobile). Run pertama gagal karena locator: tautan notifikasi juga memuat judul artikel, jadi test diubah memakai `exact: true`. Setelah itu suite E2E penuh 86 lulus tanpa flaky;
+  - cek visual: kontributor desktop terang dan mobile gelap, editor desktop gelap/terang. Kartu dibuat `align-items: start` agar tidak meregang setinggi kartu notifikasi.
