@@ -174,3 +174,24 @@ describe('ambilDasbor', () => {
     })
   })
 })
+
+describe('hapus akun penerima notifikasi', () => {
+  it('akun yang punya notifikasi tetap bisa dihapus; notifikasinya ikut terhapus', async () => {
+    const editorSementara = await buatPengguna(payload, 'editor')
+    const c = await draft(penulisLain, 'Pemicu notifikasi editor')
+    await transisi(penulisLain, c, 'submitted')
+    expect((await notifUntuk(editorSementara)).length).toBeGreaterThan(0)
+
+    await payload.delete({
+      collection: 'users',
+      id: editorSementara.id,
+      overrideAccess: true,
+    })
+    const sisa = await payload.count({
+      collection: 'notifications',
+      overrideAccess: true,
+      where: { recipient: { equals: editorSementara.id } },
+    })
+    expect(sisa.totalDocs).toBe(0)
+  })
+})

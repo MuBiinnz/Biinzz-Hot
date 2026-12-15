@@ -12,7 +12,11 @@ import {
 import { periksaPerubahanPengguna } from '@/domain/pengguna/aturan'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { endpointUndangan } from '@/lib/pengguna/endpoint-undangan'
-import { hookPenggunaSetelahHapus, hookPenggunaSetelahUbah } from '@/lib/pengguna/hook-pengguna'
+import {
+  hookPenggunaSebelumHapus,
+  hookPenggunaSetelahHapus,
+  hookPenggunaSetelahUbah,
+} from '@/lib/pengguna/hook-pengguna'
 import { hookRevalidasiHapus, hookRevalidasiPenulis } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
@@ -70,6 +74,7 @@ export const Users: CollectionConfig = {
   endpoints: [endpointUndangan],
   hooks: {
     afterChange: [hookRevalidasiPenulis, hookPenggunaSetelahUbah],
+    beforeDelete: [hookPenggunaSebelumHapus],
     afterDelete: [hookRevalidasiHapus, hookPenggunaSetelahHapus],
     beforeLogin: [
       ({ user }) => {

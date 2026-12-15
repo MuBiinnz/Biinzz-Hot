@@ -1,4 +1,9 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, PayloadRequest } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionBeforeDeleteHook,
+  PayloadRequest,
+} from 'payload'
 
 import { perubahanSensitif } from '@/domain/pengguna/audit-pengguna'
 import { logger } from '@/lib/logger'
@@ -51,6 +56,19 @@ export const hookPenggunaSetelahUbah: CollectionAfterChangeHook = async ({
     await catatAudit(req, p.action, doc.id, p.meta)
   }
   return doc
+}
+
+/**
+ * Notifikasi wajib punya penerima (FK `recipient` NOT NULL), jadi ikut dihapus bersama akunnya.
+ * Tanpa ini, menghapus akun yang pernah menerima notifikasi gagal di database.
+ */
+export const hookPenggunaSebelumHapus: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'notifications',
+    where: { recipient: { equals: id } },
+    overrideAccess: true,
+    req,
+  })
 }
 
 export const hookPenggunaSetelahHapus: CollectionAfterDeleteHook = async ({ doc, req }) => {
