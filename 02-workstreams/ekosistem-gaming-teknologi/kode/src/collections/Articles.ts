@@ -45,7 +45,11 @@ export const Articles: CollectionConfig = {
         }
         data.readingTime = hitungWaktuBaca(data.body ?? originalDoc?.body)
         const status = data.status ?? originalDoc?.status
-        if (status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
+        const publishAt = data.publishAt ?? originalDoc?.publishAt
+        if (status === 'scheduled' && publishAt) {
+          // Waktu terbit efektif = jadwal, agar urutan daftar publik benar sebelum job merapikan status.
+          data.publishedAt = publishAt
+        } else if (status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
           data.publishedAt = new Date().toISOString()
         }
         return data
