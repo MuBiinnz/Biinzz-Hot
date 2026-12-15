@@ -1,14 +1,23 @@
 import { z } from 'zod'
 
-const envSchema = z.object({
-  DATABASE_URL: z
-    .string({ error: 'wajib diisi' })
-    .regex(/^postgres(ql)?:\/\//, 'harus berupa URL PostgreSQL (postgres://...)'),
-  PAYLOAD_SECRET: z
-    .string({ error: 'wajib diisi' })
-    .min(32, 'minimal 32 karakter (buat dengan: openssl rand -hex 32)'),
-  NEXT_PUBLIC_SITE_URL: z.url('harus berupa URL').default('http://localhost:3000'),
-})
+const envSchema = z
+  .object({
+    DATABASE_URL: z
+      .string({ error: 'wajib diisi' })
+      .regex(/^postgres(ql)?:\/\//, 'harus berupa URL PostgreSQL (postgres://...)'),
+    PAYLOAD_SECRET: z
+      .string({ error: 'wajib diisi' })
+      .min(32, 'minimal 32 karakter (buat dengan: openssl rand -hex 32)'),
+    NEXT_PUBLIC_SITE_URL: z.url('harus berupa URL').default('http://localhost:3000'),
+    // Cloudflare Turnstile (anti-spam form). Opsional: tanpa kunci, widget tidak tampil dan
+    // verifikasi dilewati (honeypot + rate limit tetap aktif). Wajib diisi sebelum rilis (W5).
+    TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+  })
+  .refine((e) => !!e.TURNSTILE_SITE_KEY === !!e.TURNSTILE_SECRET_KEY, {
+    message: 'TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY harus diisi berpasangan',
+    path: ['TURNSTILE_SECRET_KEY'],
+  })
 
 export type Env = z.infer<typeof envSchema>
 

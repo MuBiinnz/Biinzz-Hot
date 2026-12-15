@@ -75,6 +75,7 @@ export interface Config {
     services: Service;
     'portfolio-items': PortfolioItem;
     pages: Page;
+    'contact-leads': ContactLead;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +91,7 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     'portfolio-items': PortfolioItemsSelect<false> | PortfolioItemsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'contact-leads': ContactLeadsSelect<false> | ContactLeadsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -412,6 +414,29 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * Permintaan dari form Kontak dan Pasang Iklan.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-leads".
+ */
+export interface ContactLead {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  company?: string | null;
+  serviceInterest?: (number | null) | Service;
+  budgetRange?: ('di-bawah-5jt' | '5-15jt' | '15-50jt' | 'di-atas-50jt' | 'belum-tahu') | null;
+  message: string;
+  status: 'baru' | 'dihubungi' | 'proposal' | 'menang' | 'kalah' | 'spam';
+  source: 'kontak' | 'advertise';
+  consentAt: string;
+  notes?: string | null;
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -466,6 +491,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'contact-leads';
+        value: number | ContactLead;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -705,6 +734,26 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
       };
   published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-leads_select".
+ */
+export interface ContactLeadsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  company?: T;
+  serviceInterest?: T;
+  budgetRange?: T;
+  message?: T;
+  status?: T;
+  source?: T;
+  consentAt?: T;
+  notes?: T;
+  ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

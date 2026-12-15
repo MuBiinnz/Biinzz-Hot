@@ -85,6 +85,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - halaman CMS yang belum terbit menghasilkan 404; "Tentang" di menu dan tautan legal di footer hanya muncul bila halamannya terbit;
   - isi legal **ditulis dan diterbitkan pemilik** di admin, tidak di-seed;
   - seed `pastikanLayananAwal` membuat 8 layanan dokumen induk (dev: tampil; production: tidak tampil sampai diperiksa pemilik).
+- **Form lead (PUB-06):**
+  - `/kontak` (sumber `kontak`, pilihan layanan; `?layanan=<slug>` memilih layanan awal) dan `/pasang-iklan` (sumber `advertise`);
+  - koleksi `contact-leads`: tidak bisa dibuat lewat API publik (create `false`), dibaca/diubah admin+; IP hanya disimpan sebagai hash (garam `PAYLOAD_SECRET`);
+  - urutan proses (`src/lib/lead/proses.ts`): honeypot `situs_web` (bot diberi "berhasil" palsu) → validasi Zod → Turnstile → batas 5 kiriman/jam per IP → simpan;
+  - Turnstile aktif bila `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` diisi (wajib berpasangan); verifikasi gagal-tertutup;
+  - notifikasi lead baru saat ini hanya log server (`lead baru diterima`). Email menyusul setelah adapter email dipasang.
 - **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.

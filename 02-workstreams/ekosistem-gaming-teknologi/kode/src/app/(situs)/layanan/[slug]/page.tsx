@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation'
 
 import { IsiArtikel } from '@/components/berita/IsiArtikel'
 import { Tombol } from '@/components/ui/Tombol'
-import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
 import { ambilLayanan } from '@/lib/perusahaan/query'
 
 interface Props {
@@ -18,10 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LayananDetailPage({ params }: Props) {
-  const [l, { kontak }] = await Promise.all([
-    ambilLayanan((await params).slug),
-    ambilPengaturanSitus(),
-  ])
+  const l = await ambilLayanan((await params).slug)
   if (!l) notFound()
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
@@ -35,15 +31,9 @@ export default async function LayananDetailPage({ params }: Props) {
           <IsiArtikel data={l.body as unknown as SerializedEditorState} />
         </div>
       )}
-      {kontak?.email && (
-        <div className="mt-10 border-t border-garis pt-8">
-          <Tombol
-            href={`mailto:${kontak.email}?subject=${encodeURIComponent(`Tanya: ${l.title}`)}`}
-          >
-            Diskusikan proyek {l.title}
-          </Tombol>
-        </div>
-      )}
+      <div className="mt-10 border-t border-garis pt-8">
+        <Tombol href={`/kontak?layanan=${l.slug}`}>Diskusikan proyek {l.title}</Tombol>
+      </div>
     </article>
   )
 }

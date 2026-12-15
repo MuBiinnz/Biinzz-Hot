@@ -24,7 +24,7 @@ export function HeaderSitus({
           <Wordmark nama={namaSitus} />
         </Link>
         <div className="flex items-center gap-3">
-          <nav aria-label="Navigasi utama" className="hidden md:block">
+          <nav aria-label="Navigasi utama" className="hidden lg:block">
             <ul className="flex items-center gap-5">
               {navigasi.map((t) => (
                 <li key={t.href}>

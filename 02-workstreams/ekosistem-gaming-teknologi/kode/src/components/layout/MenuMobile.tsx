@@ -36,7 +36,7 @@ export function MenuMobile({ tautan }: Props) {
   }, [buka])
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={tombol}
         type="button"

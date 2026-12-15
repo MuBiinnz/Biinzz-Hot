@@ -61,22 +61,20 @@ export function FooterSitus({
           </ul>
         )}
       </div>
-      {tautanLegal.length > 0 && (
-        <nav aria-label="Informasi legal" className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
-          <ul className="flex flex-wrap gap-x-5">
-            {tautanLegal.map((t) => (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  className="inline-flex min-h-11 items-center text-sm text-teks-redup underline underline-offset-4 hover:text-teks"
-                >
-                  {t.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <nav aria-label="Tautan lain" className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+        <ul className="flex flex-wrap gap-x-5">
+          {[{ href: '/pasang-iklan', label: 'Pasang iklan' }, ...tautanLegal].map((t) => (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                className="inline-flex min-h-11 items-center text-sm text-teks-redup underline underline-offset-4 hover:text-teks"
+              >
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <p className="border-t border-garis px-4 py-4 text-center text-sm text-teks-redup">
         © {tahun} {siteName}
       </p>
