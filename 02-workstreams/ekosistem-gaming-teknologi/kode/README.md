@@ -98,6 +98,11 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - `/sitemap.xml` (`src/lib/sitemap.ts`) hanya berisi URL publik; kategori/tag/penulis hanya bila punya artikel publik. `/robots.txt` menutup `/admin`, `/api/`, `/cari`;
   - URL absolut memakai `NEXT_PUBLIC_SITE_URL`, jadi **wajib diisi domain asli di production**.
 - **Pencarian (PUB-08):** `/cari?q=` mencari judul atau ringkasan artikel publik (`whereCari`, `like` Payload = tanpa beda huruf besar/kecil), paginasi 12, minimal 2 huruf, maksimal 100. Halaman hasil `noindex` dan diblokir di robots. Full-text Postgres (P1) bisa menggantikan `whereCari` nanti.
+- **Cache & revalidasi (PUB-09):**
+  - halaman dirender per request; query publik dibungkus `denganCache` (`src/lib/cache.ts`, `unstable_cache`, tag `konten`, umur maks. 60 detik);
+  - hook `afterChange`/`afterDelete` di koleksi publik dan pengaturan situs memanggil `revalidasiKonten` (`src/lib/revalidasi.ts`), jadi perubahan dari admin langsung tampil. Perubahan user hanya menghapus cache bila field profil publik berubah;
+  - pencarian tidak dicache (kombinasi kueri tak terbatas). Perubahan langsung di DB (di luar Payload) baru tampil setelah ≤ 60 detik;
+  - gambar: `next/image` dengan `sizes`, `preload` untuk gambar utama.
 - **Header keamanan** (`src/lib/header-keamanan.ts`, dipasang di `next.config.ts`): HSTS, nosniff, Referrer-Policy, `X-Frame-Options: DENY`, Permissions-Policy, dan CSP **report-only** (belum memblokir; dijadikan enforce setelah stabil). `X-Powered-By` dimatikan.
 - **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.

@@ -19,7 +19,7 @@ export const SLUG = {
   kategori: 'e2e-kategori',
 }
 
-async function masuk(api: APIRequestContext): Promise<string | null> {
+export async function masuk(api: APIRequestContext): Promise<string | null> {
   const res = await api.post('/api/users/login', {
     data: { email: AKUN.email, password: AKUN.password },
   })

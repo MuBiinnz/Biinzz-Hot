@@ -48,6 +48,7 @@ export default async function CariPage({ searchParams }: Props) {
       where={whereCari(kueri)}
       halamanParam={halaman}
       sebelumDaftar={<FormCari kueri={kueri} />}
+      tanpaCache
       pesanKosong={`Tidak ada artikel yang cocok dengan "${kueri}".`}
       kosong={
         <>

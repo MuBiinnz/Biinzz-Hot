@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { bacaPublished, kelolaAdminPlus } from '@/access/perusahaan'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 /**
  * Halaman statis dari CMS. Situs hanya punya route untuk slug di `SLUG_HALAMAN`
@@ -22,7 +23,11 @@ export const Pages: CollectionConfig = {
     update: kelolaAdminPlus,
     delete: kelolaAdminPlus,
   },
-  hooks: { beforeValidate: [hookSlugUnik('pages', 'slug', 'title')] },
+  hooks: {
+    beforeValidate: [hookSlugUnik('pages', 'slug', 'title')],
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
+  },
   fields: [
     { name: 'title', label: 'Judul', type: 'text', required: true, maxLength: 100 },
     { name: 'slug', type: 'text', unique: true, index: true, admin: { position: 'sidebar' } },

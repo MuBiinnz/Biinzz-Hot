@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { Where } from 'payload'
 
 import { parseHalaman } from '@/domain/editorial/paginasi'
-import { ambilDaftarArtikel } from '@/lib/berita/query'
+import { ambilDaftarArtikel, ambilDaftarArtikelLangsung } from '@/lib/berita/query'
 
 import { KartuArtikel } from './KartuArtikel'
 import { Paginasi } from './Paginasi'
@@ -21,6 +21,8 @@ interface Props {
   pesanKosong?: string
   /** Konten di antara header dan daftar, mis. form pencarian. */
   sebelumDaftar?: ReactNode
+  /** Lewati data cache (pencarian: kombinasi kueri tak terbatas). */
+  tanpaCache?: boolean
 }
 
 /** Kerangka bersama /berita, /kategori, /tag, /penulis, dan /cari. */
@@ -34,9 +36,11 @@ export async function HalamanDaftar({
   kosong,
   pesanKosong = 'Belum ada artikel yang terbit di sini.',
   sebelumDaftar,
+  tanpaCache = false,
 }: Props) {
   const halaman = parseHalaman(halamanParam)
-  const hasil = await ambilDaftarArtikel({ halaman, where })
+  const ambil = tanpaCache ? ambilDaftarArtikelLangsung : ambilDaftarArtikel
+  const hasil = await ambil({ halaman, where })
   // Halaman di luar rentang adalah URL yang tidak ada.
   if (halaman > 1 && halaman > hasil.totalHalaman) notFound()
 

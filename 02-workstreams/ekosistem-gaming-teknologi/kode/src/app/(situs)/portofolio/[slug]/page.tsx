@@ -68,7 +68,7 @@ export default async function PortofolioDetailPage({ params }: Props) {
                 sizes={
                   i === 0 ? '(min-width: 1024px) 976px, 100vw' : '(min-width: 640px) 50vw, 100vw'
                 }
-                priority={i === 0}
+                preload={i === 0}
                 className="w-full rounded-sm"
               />
             </li>

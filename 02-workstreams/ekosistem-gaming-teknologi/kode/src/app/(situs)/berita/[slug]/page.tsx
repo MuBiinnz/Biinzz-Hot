@@ -113,7 +113,7 @@ export default async function ArtikelPage({ params }: Props) {
           width={gambar.width}
           height={gambar.height}
           sizes="(min-width: 1152px) 1104px, 100vw"
-          priority
+          preload
           className="mx-auto mt-8 w-full max-w-5xl rounded-sm"
         />
       )}

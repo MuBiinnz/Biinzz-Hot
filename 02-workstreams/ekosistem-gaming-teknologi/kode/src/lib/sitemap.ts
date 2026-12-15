@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { denganCache } from './cache'
 import { SLUG_HALAMAN, type SlugHalaman } from './perusahaan/halaman'
 
 export interface EntriSitemap {
@@ -18,7 +19,7 @@ const MAKS_ARTIKEL = 45_000
  * jadi draft, artikel terjadwal yang belum tayang, dan konten belum terbit tidak ikut.
  * Kategori, tag, dan penulis hanya dimasukkan bila punya minimal satu artikel publik.
  */
-export async function ambilEntriSitemap(): Promise<EntriSitemap[]> {
+export const ambilEntriSitemap = denganCache('sitemap', async (): Promise<EntriSitemap[]> => {
   const payload = await getPayload({ config })
   const visitor = { overrideAccess: false, depth: 0, pagination: false } as const
 
@@ -95,4 +96,4 @@ export async function ambilEntriSitemap(): Promise<EntriSitemap[]> {
       h.slug && halamanDikenal(h.slug) ? [{ path: `/${h.slug}`, diubah: h.updatedAt }] : [],
     ),
   ]
-}
+})

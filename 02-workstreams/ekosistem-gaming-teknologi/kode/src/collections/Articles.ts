@@ -11,6 +11,7 @@ import { isEditorPlus, type PenggunaAkses } from '@/access/peran'
 import { STATUS_ARTIKEL, hitungWaktuBaca } from '@/domain/editorial/artikel'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { validasiUrlHttp } from '@/lib/url'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
@@ -35,6 +36,8 @@ export const Articles: CollectionConfig = {
     delete: hapusArtikel,
   },
   hooks: {
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
     beforeValidate: [hookSlugUnik('articles', 'slug', 'title')],
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {

@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { bacaPublished, kelolaAdminPlus } from '@/access/perusahaan'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { validasiUrlHttp } from '@/lib/url'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const PortfolioItems: CollectionConfig = {
   slug: 'portfolio-items',
@@ -15,7 +16,11 @@ export const PortfolioItems: CollectionConfig = {
     update: kelolaAdminPlus,
     delete: kelolaAdminPlus,
   },
-  hooks: { beforeValidate: [hookSlugUnik('portfolio-items', 'slug', 'title')] },
+  hooks: {
+    beforeValidate: [hookSlugUnik('portfolio-items', 'slug', 'title')],
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
+  },
   fields: [
     { name: 'title', label: 'Judul proyek', type: 'text', required: true, maxLength: 100 },
     {

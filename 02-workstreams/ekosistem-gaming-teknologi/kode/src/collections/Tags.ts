@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { bacaPublik, kelolaEditorPlus } from '@/access/editorial'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
@@ -15,6 +16,8 @@ export const Tags: CollectionConfig = {
     delete: kelolaEditorPlus,
   },
   hooks: {
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
     beforeValidate: [hookSlugUnik('tags', 'slug', 'name')],
   },
   fields: [
