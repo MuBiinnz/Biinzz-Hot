@@ -5,11 +5,14 @@ import { FormLead } from '@/components/lead/FormLead'
 import { getEnv } from '@/lib/env'
 import { kirimPasangIklan } from '@/lib/lead/aksi'
 import { halamanTerbit } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 
-export const metadata: Metadata = {
-  title: 'Pasang Iklan',
-  description: 'Pasang iklan di portal berita gaming dan teknologi.',
-}
+export const generateMetadata = (): Promise<Metadata> =>
+  metadataSeo({
+    judul: 'Pasang Iklan',
+    deskripsi: 'Pasang iklan di portal berita gaming dan teknologi.',
+    path: '/pasang-iklan',
+  })
 
 // Format slot iklan mengikuti TDD §4.1 (ad-creatives.format).
 const FORMAT = [

@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 
 import { KartuLayanan } from '@/components/perusahaan/KartuLayanan'
 import { daftarLayanan } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 
-export const metadata: Metadata = {
-  title: 'Layanan',
-  description: 'Jasa pembuatan website, portal berita, toko online, web app, dan aplikasi mobile.',
-}
+export const generateMetadata = (): Promise<Metadata> =>
+  metadataSeo({
+    judul: 'Layanan',
+    deskripsi: 'Jasa pembuatan website, portal berita, toko online, web app, dan aplikasi mobile.',
+    path: '/layanan',
+  })
 
 export default async function LayananPage() {
   const layanan = await daftarLayanan()

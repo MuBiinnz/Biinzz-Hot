@@ -4,11 +4,14 @@ import Link from 'next/link'
 
 import { gambarMedia } from '@/lib/berita/gambar'
 import { daftarPortofolio } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 
-export const metadata: Metadata = {
-  title: 'Portofolio',
-  description: 'Proyek website dan aplikasi yang sudah kami kerjakan.',
-}
+export const generateMetadata = (): Promise<Metadata> =>
+  metadataSeo({
+    judul: 'Portofolio',
+    deskripsi: 'Proyek website dan aplikasi yang sudah kami kerjakan.',
+    path: '/portofolio',
+  })
 
 export default async function PortofolioPage() {
   const proyek = await daftarPortofolio()

@@ -4,16 +4,24 @@ import { notFound } from 'next/navigation'
 import { HalamanDaftar } from '@/components/berita/HalamanDaftar'
 import { TautanSemuaBerita } from '@/components/berita/TautanSemuaBerita'
 import { ambilTag } from '@/lib/berita/query'
+import { parseHalaman } from '@/domain/editorial/paginasi'
+import { pathDaftar } from '@/lib/seo'
+import { judulDaftar, metadataSeo } from '@/lib/seo-situs'
 
 interface Props {
   params: Promise<{ slug: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const tag = await ambilTag((await params).slug)
   if (!tag) return {}
-  return { title: `#${tag.name}`, description: `Artikel dengan tag ${tag.name}.` }
+  const halaman = parseHalaman((await searchParams).halaman)
+  return metadataSeo({
+    judul: judulDaftar(`#${tag.name}`, halaman),
+    deskripsi: `Artikel dengan tag ${tag.name}.`,
+    path: pathDaftar(`/tag/${tag.slug}`, halaman),
+  })
 }
 
 export default async function TagPage({ params, searchParams }: Props) {

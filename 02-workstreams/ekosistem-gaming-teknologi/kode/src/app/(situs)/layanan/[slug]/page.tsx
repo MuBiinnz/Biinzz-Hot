@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { IsiArtikel } from '@/components/berita/IsiArtikel'
 import { Tombol } from '@/components/ui/Tombol'
 import { ambilLayanan } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -13,7 +14,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await ambilLayanan((await params).slug)
-  return l ? { title: l.title, description: l.summary } : {}
+  return l ? metadataSeo({ judul: l.title, deskripsi: l.summary, path: `/layanan/${l.slug}` }) : {}
 }
 
 export default async function LayananDetailPage({ params }: Props) {

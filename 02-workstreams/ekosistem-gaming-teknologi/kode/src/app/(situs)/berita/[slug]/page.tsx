@@ -4,6 +4,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { JsonLd } from '@/components/seo/JsonLd'
+import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
+import { jsonLdNewsArticle } from '@/lib/seo'
+import { metadataSeo, urlSitus } from '@/lib/seo-situs'
+
 import { IsiArtikel } from '@/components/berita/IsiArtikel'
 import { KartuArtikel } from '@/components/berita/KartuArtikel'
 import { Lencana } from '@/components/ui/Lencana'
@@ -19,10 +24,17 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const artikel = await ambilArtikel((await params).slug)
   if (!artikel) return {}
-  return {
-    title: artikel.seo?.title || artikel.title,
-    description: artikel.seo?.description || artikel.excerpt || undefined,
-  }
+  return metadataSeo({
+    judul: artikel.seo?.title || artikel.title,
+    deskripsi: artikel.seo?.description || artikel.excerpt,
+    path: `/berita/${artikel.slug}`,
+    canonical: artikel.seo?.canonical,
+    gambar:
+      gambarMedia(artikel.seo?.ogImage, 'w1200') ?? gambarMedia(artikel.featuredImage, 'w1200'),
+    tipe: 'article',
+    terbit: artikel.publishedAt,
+    diubah: artikel.updatedAt,
+  })
 }
 
 export default async function ArtikelPage({ params }: Props) {
@@ -41,8 +53,26 @@ export default async function ArtikelPage({ params }: Props) {
     .map((s) => ({ label: s.label, href: hrefAman(s.url) }))
     .filter((s): s is { label: string; href: string } => !!s.href)
 
+  const { siteName } = await ambilPengaturanSitus()
+  const jsonLd = jsonLdNewsArticle({
+    judul: artikel.title,
+    deskripsi: artikel.excerpt,
+    url: urlSitus(`/berita/${artikel.slug}`),
+    gambar: gambar ? urlSitus(gambar.url) : null,
+    terbit: artikel.publishedAt,
+    diubah: artikel.updatedAt,
+    penulis: penulis
+      ? {
+          nama: penulis.name,
+          url: penulis.slugPenulis ? urlSitus(`/penulis/${penulis.slugPenulis}`) : undefined,
+        }
+      : null,
+    penerbit: { nama: siteName, url: urlSitus('/') },
+  })
+
   return (
     <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd data={jsonLd} />
       <header className="mx-auto max-w-3xl">
         <div className="flex flex-wrap items-center gap-3">
           {kategori && (

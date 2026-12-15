@@ -6,11 +6,14 @@ import { getEnv } from '@/lib/env'
 import { kirimKontak } from '@/lib/lead/aksi'
 import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
 import { daftarLayanan, halamanTerbit } from '@/lib/perusahaan/query'
+import { metadataSeo } from '@/lib/seo-situs'
 
-export const metadata: Metadata = {
-  title: 'Kontak',
-  description: 'Ceritakan proyek website atau aplikasi yang ingin kamu bangun.',
-}
+export const generateMetadata = (): Promise<Metadata> =>
+  metadataSeo({
+    judul: 'Kontak',
+    deskripsi: 'Ceritakan proyek website atau aplikasi yang ingin kamu bangun.',
+    path: '/kontak',
+  })
 
 export default async function KontakPage({
   searchParams,
