@@ -284,3 +284,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 ## W2 selesai — 2026-12-15
 - Semua task PUB-01 s.d. PUB-09 selesai (PR #27–#35). Laporan: [hasil/2026-12-15-w2-delivery-gate.md](hasil/2026-12-15-w2-delivery-gate.md).
 - **Berhenti di sini:** W3 menunggu persetujuan user (aturan dokumen induk: satu milestone, lalu minta persetujuan).
+
+## W3 Identity & Editorial MVP — 2026-12-15
+- **Perintah user:** "setuju lanjut W3".
+
+### EDT-01 state machine artikel
+- **Dikerjakan:** `kode/src/domain/editorial/transisi.ts`, modul murni (tanpa Payload):
+  - `canTransition(artikel, aktor, ke, now, opsi)` → `{ok}` atau `{ok:false, reason}` berbahasa Indonesia;
+  - `applyTransition(...)` → patch artikel + entri `editorial-reviews` + entri `audit-logs` (belum disimpan; itu tugas EDT-03);
+  - `daftarTransisi(artikel, aktor)` → status tujuan yang boleh ditawarkan ke tombol admin (EDT-04);
+  - aktor `SISTEM` untuk job penjadwalan, hanya boleh `scheduled → published` saat waktunya tiba.
+- **Aturan yang ditegakkan (TDD §6.1):** 12 transisi sah; pemilik hanya submit/kirim ulang; editor+ review, setujui, jadwalkan, terbitkan, arsipkan; hanya admin+ menerbitkan ulang arsip; catatan wajib (maks. 2000 karakter) untuk revisi/tolak; submit butuh judul, slug, ringkasan, isi berteks, kategori, gambar utama; jadwal harus di masa depan; akun nonaktif ditolak.
+- **Keputusan:** `scheduled → published` hanya bila jadwal sudah tiba, sesuai tabel. Editor yang ingin terbit lebih cepat membatalkan jadwal dulu (`scheduled → approved`) lalu menerbitkan.
+- **Verifikasi:** 46 test unit (tabel transisi baris per baris, transisi tidak sah, syarat, patch) ✓; typecheck dan lint ✓.

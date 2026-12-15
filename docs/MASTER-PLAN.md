@@ -24,7 +24,7 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 | T2 | W0: audit + keputusan produk + TDD rinci disetujui | ✅ Selesai | 2026-12-14 |
 | T3 | W1: Foundation | ✅ Selesai | 2026-12-15 |
 | T4 | W2: Public MVP | ✅ Selesai | 2026-12-15 |
-| T5 | W3: Identity & Editorial MVP | ⏳ Belum | |
+| T5 | W3: Identity & Editorial MVP | 🔄 Berjalan | |
 | T6 | W4: Advertising MVP | ⏳ Belum | |
 | T7 | W5: Quality & launch (PASS) | ⏳ Belum | |
 
@@ -34,10 +34,11 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Tahap berikutnya
 
-- T5/W3 Identity & Editorial MVP (EDT-01 s.d. EDT-08): **menunggu persetujuan user**. Laporan W2: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-15-w2-delivery-gate.md`.
+- T5/W3 Identity & Editorial MVP berjalan (disetujui user 2026-12-15). Status per task: `02-workstreams/ekosistem-gaming-teknologi/README.md`.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-15: W3 disetujui user ("setuju lanjut W3"); T5 dimulai.
 - 2026-12-15: T4/W2 selesai (PUB-01 s.d. PUB-09, PR #27–#35, Delivery Gate PASS); W3 menunggu persetujuan.
 - 2026-12-15: W2 disetujui user ("setuju lanjut W2"); T4 dimulai.
 - 2026-12-15: T3/W1 selesai (FND-05 design system, PR #26); W2 menunggu persetujuan.
