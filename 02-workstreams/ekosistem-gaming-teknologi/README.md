@@ -15,8 +15,8 @@
 | Tahap | Nama | Exit criteria (ringkas) | Status |
 |-------|------|-------------------------|--------|
 | W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ✅ Disetujui user 2026-12-14 |
-| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai (menunggu persetujuan W2) |
-| W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ⏳ Belum |
+| W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai |
+| W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | 🔄 Berjalan (1/9), disetujui user 2026-12-15 |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
@@ -32,6 +32,19 @@
 | FND-05 Design system | ✅ Done | #26 |
 | FND-06 CI | ✅ Done | #25 |
 | FND-07 Test harness | ✅ Done | #23 (unit+integrasi), #24 (Playwright) |
+
+## Status task W2
+| Task | Status | PR |
+|---|---|---|
+| PUB-01 Kategori, tag, artikel | ✅ Done | #27 |
+| PUB-02 Daftar berita/kategori/tag | ⏳ Backlog | |
+| PUB-03 Detail artikel + penulis | ⏳ Backlog | |
+| PUB-04 Layanan, portofolio, halaman | ⏳ Backlog | |
+| PUB-05 Beranda | ⏳ Backlog | |
+| PUB-06 Form kontak & pasang iklan | ⏳ Backlog | |
+| PUB-07 SEO teknis | ⏳ Backlog | |
+| PUB-08 Pencarian | ⏳ Backlog | |
+| PUB-09 Gambar & ISR | ⏳ Backlog | |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

@@ -5,6 +5,9 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Articles } from './collections/Articles'
+import { Categories } from './collections/Categories'
+import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
 import { Media, UKURAN_MAKS_MEDIA } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
@@ -22,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Articles, Categories, Tags],
   globals: [SiteSettings],
   upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },
   editor: lexicalEditor(),
