@@ -67,7 +67,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - akses ada di `src/access/editorial.ts`, aturan murni (waktu baca, visibilitas publik) di `src/domain/editorial/artikel.ts`;
   - visitor hanya melihat artikel `published`, atau `scheduled` yang jadwalnya sudah lewat;
   - contributor hanya melihat dan mengubah draft miliknya;
-  - status sementara diatur editor+ dari admin. W3 menguncinya ke endpoint transisi;
+  - status, jadwal, dan waktu terbit **hanya** berubah lewat endpoint transisi (lihat "Workflow editorial" di bawah); lewat form admin atau REST biasa nilainya diabaikan;
   - slug unik otomatis lewat `src/lib/slug-unik.ts`;
   - riwayat revisi memakai versions Payload, maksimal 50 per artikel.
 - **Daftar berita (PUB-02):**
@@ -75,6 +75,11 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - nomor halaman yang rusak jatuh ke halaman 1, halaman di luar rentang menghasilkan 404;
   - query ada di `src/lib/berita/query.ts` dan selalu berjalan sebagai visitor, jadi aturan visibilitas tetap di access koleksi;
   - menu "Berita" aktif (`aria-current="true"`) juga di detail, kategori, tag, dan penulis.
+- **Workflow editorial (EDT-01–03):**
+  - state machine murni di `src/domain/editorial/transisi.ts` (`canTransition`, `applyTransition`, `daftarTransisi`, aktor `SISTEM`);
+  - `POST /api/articles/:id/transition` `{to, notes?, publishAt?}` (`src/lib/editorial/endpoint-transisi.ts`) → 200 `{doc}`, atau 400 body rusak, 401 tanpa sesi, 403 tidak berwenang, 404 tidak ada/bukan milik, 409 transisi tidak sah, 422 syarat belum terpenuhi;
+  - `jalankanTransisi` (`src/lib/editorial/transisi-server.ts`) bekerja dalam satu transaksi: kunci baris `FOR UPDATE` (dua editor bersamaan → hanya satu berhasil), baca dengan hak akses aktor, patch, entri `editorial-reviews`, entri `audit-logs`;
+  - `editorial-reviews` dan `audit-logs` append-only (create/update/delete ditutup untuk semua peran). Contributor hanya membaca riwayat artikel miliknya; audit hanya admin+.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

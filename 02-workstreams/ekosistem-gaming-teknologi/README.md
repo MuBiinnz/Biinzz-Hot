@@ -49,10 +49,10 @@
 ## Status task W3
 | Task | Status | PR |
 |---|---|---|
-| EDT-01 State machine artikel | ✅ Done | (PR ini) |
-| EDT-02 Akses artikel per peran & kepemilikan | Ready | |
-| EDT-03 Endpoint transisi + review + audit | Backlog | |
-| EDT-04 Tombol transisi di admin | Backlog | |
+| EDT-01 State machine artikel | ✅ Done | #36 |
+| EDT-02 Akses artikel per peran & kepemilikan | ✅ Done | #37 |
+| EDT-03 Endpoint transisi + review + audit | ✅ Done | #37 |
+| EDT-04 Tombol transisi di admin | Ready | |
 | EDT-05 Penjadwalan | Backlog | |
 | EDT-06 Undangan kontributor + kunci login | Backlog | |
 | EDT-07 Dashboard kontributor + notifikasi | Backlog | |

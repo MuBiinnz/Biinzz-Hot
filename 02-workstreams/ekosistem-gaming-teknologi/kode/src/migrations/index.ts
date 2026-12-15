@@ -3,6 +3,7 @@ import * as migration_20261215_022919_artikel_kategori_tag from './20261215_0229
 import * as migration_20261215_043220_layanan_portofolio_halaman from './20261215_043220_layanan_portofolio_halaman';
 import * as migration_20261215_044026_hero_beranda from './20261215_044026_hero_beranda';
 import * as migration_20261215_045430_contact_leads from './20261215_045430_contact_leads';
+import * as migration_20261215_074625_editorial_review_audit from './20261215_074625_editorial_review_audit';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261215_045430_contact_leads.up,
     down: migration_20261215_045430_contact_leads.down,
-    name: '20261215_045430_contact_leads'
+    name: '20261215_045430_contact_leads',
+  },
+  {
+    up: migration_20261215_074625_editorial_review_audit.up,
+    down: migration_20261215_074625_editorial_review_audit.down,
+    name: '20261215_074625_editorial_review_audit'
   },
 ];

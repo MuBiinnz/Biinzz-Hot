@@ -38,7 +38,15 @@ export interface OpsiTransisi {
   publishAt?: string | null
 }
 
-export type HasilCek = { ok: true } | { ok: false; reason: string }
+/**
+ * Jenis penolakan, untuk dipetakan ke status HTTP oleh endpoint:
+ * `sesi` 401, `wewenang` 403, `tidak_sah` 409 (status sekarang tidak mengizinkan), `syarat` 422.
+ */
+export type KodeTolak = 'sesi' | 'wewenang' | 'tidak_sah' | 'syarat'
+
+export type Tolak = { ok: false; kode: KodeTolak; reason: string }
+
+export type HasilCek = { ok: true } | Tolak
 
 export interface PatchArtikel {
   status: StatusArtikel
@@ -63,8 +71,7 @@ export interface EntriAudit {
 }
 
 export type HasilTransisi =
-  | { ok: true; patch: PatchArtikel; review: EntriReview; audit: EntriAudit }
-  | { ok: false; reason: string }
+  { ok: true; patch: PatchArtikel; review: EntriReview; audit: EntriAudit } | Tolak
 
 export const CATATAN_MAKS = 2000
 
@@ -104,7 +111,7 @@ const idRelasi = (r: Relasi): string | null => {
   return String(typeof r === 'object' ? r.id : r)
 }
 
-const tolak = (reason: string): HasilCek => ({ ok: false, reason })
+const tolak = (reason: string, kode: KodeTolak = 'syarat'): Tolak => ({ ok: false, kode, reason })
 
 function bolehOleh(
   aturan: Aturan,
@@ -174,11 +181,12 @@ export function canTransition(
   now: Date,
   opsi: OpsiTransisi = {},
 ): HasilCek {
-  if (!aktor) return tolak('Masuk dulu untuk mengubah status artikel.')
+  if (!aktor) return tolak('Masuk dulu untuk mengubah status artikel.', 'sesi')
   const aturan = ATURAN.find((a) => a.dari === artikel.status && a.ke === ke)
-  if (!aturan) return tolak(`Status tidak bisa berpindah dari ${artikel.status} ke ${ke}.`)
+  if (!aturan)
+    return tolak(`Status tidak bisa berpindah dari ${artikel.status} ke ${ke}.`, 'tidak_sah')
   if (!bolehOleh(aturan, artikel, aktor))
-    return tolak('Anda tidak berwenang melakukan transisi ini.')
+    return tolak('Anda tidak berwenang melakukan transisi ini.', 'wewenang')
   return cekSyarat(aturan.syarat, artikel, now, opsi)
 }
 

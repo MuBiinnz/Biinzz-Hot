@@ -11,9 +11,16 @@ import { isEditorPlus, type PenggunaAkses } from '@/access/peran'
 import { STATUS_ARTIKEL, hitungWaktuBaca } from '@/domain/editorial/artikel'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { validasiUrlHttp } from '@/lib/url'
+import { endpointTransisi } from '@/lib/editorial/endpoint-transisi'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
+
+/**
+ * Status dan jadwal hanya berubah lewat endpoint transisi (TDD §5.3), yang memakai overrideAccess
+ * setelah domain memvalidasi. Lewat form admin atau REST biasa, nilainya diabaikan.
+ */
+const hanyaLewatTransisi = { create: () => false, update: () => false }
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -29,6 +36,7 @@ export const Articles: CollectionConfig = {
     { fields: ['status', 'publishedAt'] },
     { fields: ['category', 'status', 'publishedAt'] },
   ],
+  endpoints: [endpointTransisi],
   access: {
     read: bacaArtikel,
     create: buatArtikel,
@@ -110,22 +118,21 @@ export const Articles: CollectionConfig = {
       required: true,
       defaultValue: 'draft',
       options: STATUS_ARTIKEL.map((s) => ({ label: s, value: s })),
-      // Sementara (W2): editor+ mengatur status langsung. W3 menguncinya ke endpoint transisi.
-      access: { create: fieldEditorPlus, update: fieldEditorPlus },
-      admin: { position: 'sidebar' },
+      access: hanyaLewatTransisi,
+      admin: { position: 'sidebar', readOnly: true },
     },
     {
       name: 'publishAt',
       label: 'Jadwal terbit',
       type: 'date',
-      access: { create: fieldEditorPlus, update: fieldEditorPlus },
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+      access: hanyaLewatTransisi,
+      admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
     },
     {
       name: 'publishedAt',
       label: 'Terbit pada',
       type: 'date',
-      access: { create: fieldEditorPlus, update: fieldEditorPlus },
+      access: hanyaLewatTransisi,
       admin: { position: 'sidebar', readOnly: true },
     },
     {

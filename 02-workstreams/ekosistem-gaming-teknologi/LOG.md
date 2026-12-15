@@ -297,3 +297,19 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Aturan yang ditegakkan (TDD §6.1):** 12 transisi sah; pemilik hanya submit/kirim ulang; editor+ review, setujui, jadwalkan, terbitkan, arsipkan; hanya admin+ menerbitkan ulang arsip; catatan wajib (maks. 2000 karakter) untuk revisi/tolak; submit butuh judul, slug, ringkasan, isi berteks, kategori, gambar utama; jadwal harus di masa depan; akun nonaktif ditolak.
 - **Keputusan:** `scheduled → published` hanya bila jadwal sudah tiba, sesuai tabel. Editor yang ingin terbit lebih cepat membatalkan jadwal dulu (`scheduled → approved`) lalu menerbitkan.
 - **Verifikasi:** 46 test unit (tabel transisi baris per baris, transisi tidak sah, syarat, patch) ✓; typecheck dan lint ✓.
+
+### EDT-02 + EDT-03 akses artikel, endpoint transisi, riwayat & audit
+- **Keputusan:** EDT-02 dan EDT-03 digabung dalam satu PR. Mengunci field status (EDT-02) tanpa endpoint (EDT-03) akan mematikan semua jalur penerbitan, termasuk seed E2E.
+- **Dikerjakan:**
+  - field `status`, `publishAt`, `publishedAt` di `articles` dikunci (`create/update = false`, read-only di admin); hanya endpoint transisi yang mengubahnya (overrideAccess setelah domain memvalidasi);
+  - `POST /api/articles/:id/transition` dengan validasi Zod, pemetaan kode penolakan → HTTP (400/401/403/404/409/422), error 500 generik + `requestId`;
+  - `jalankanTransisi`: satu transaksi DB, kunci baris `SELECT … FOR UPDATE`, baca artikel dengan hak akses aktor (artikel privat orang lain = 404), patch, entri review, entri audit, revalidasi cache setelah commit;
+  - koleksi baru `editorial-reviews` (grup Editorial) dan `audit-logs` (grup Sistem), keduanya append-only; migrasi `20261215_074625_editorial_review_audit`;
+  - kode penolakan (`sesi`, `wewenang`, `tidak_sah`, `syarat`) ditambahkan ke domain transisi;
+  - seed E2E kini mengunggah gambar utama dan menerbitkan artikel lewat endpoint (draft → submitted → in_review → approved → published).
+- **Ditunda:** notifikasi in-app ke penulis/editor dibuat di EDT-07 (koleksi `notifications` belum ada).
+- **Verifikasi:**
+  - 11 test integrasi transisi: alur lengkap dengan revisi, IDOR, wewenang, arsip hanya admin+, syarat gagal tanpa jejak, penjadwalan oleh sistem, transisi bersamaan, append-only, hak baca riwayat/audit;
+  - uji mutasi: tanpa kunci baris, test transisi bersamaan gagal (dua-duanya "berhasil"); dengan kunci lulus;
+  - test akses artikel diperbarui (status diabaikan untuk admin pun; IDOR baca/ubah/hapus);
+  - 279 test unit + integrasi ✓, typecheck dan lint ✓, build ✓, 80 E2E mode CI ✓ (termasuk 401/400/409/422/404 dan PATCH status diabaikan).

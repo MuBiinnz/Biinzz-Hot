@@ -70,12 +70,14 @@ export interface Config {
     users: User;
     media: Media;
     articles: Article;
+    'editorial-reviews': EditorialReview;
     categories: Category;
     tags: Tag;
     services: Service;
     'portfolio-items': PortfolioItem;
     pages: Page;
     'contact-leads': ContactLead;
+    'audit-logs': AuditLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,12 +88,14 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'editorial-reviews': EditorialReviewsSelect<false> | EditorialReviewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     'portfolio-items': PortfolioItemsSelect<false> | PortfolioItemsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'contact-leads': ContactLeadsSelect<false> | ContactLeadsSelect<true>;
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -323,6 +327,40 @@ export interface Tag {
   createdAt: string;
 }
 /**
+ * Catatan setiap perubahan status artikel. Tidak bisa diubah.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "editorial-reviews".
+ */
+export interface EditorialReview {
+  id: number;
+  article: number | Article;
+  actor?: (number | null) | User;
+  fromStatus:
+    | 'draft'
+    | 'submitted'
+    | 'in_review'
+    | 'revision_requested'
+    | 'rejected'
+    | 'approved'
+    | 'scheduled'
+    | 'published'
+    | 'archived';
+  toStatus:
+    | 'draft'
+    | 'submitted'
+    | 'in_review'
+    | 'revision_requested'
+    | 'rejected'
+    | 'approved'
+    | 'scheduled'
+    | 'published'
+    | 'archived';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
  */
@@ -437,6 +475,30 @@ export interface ContactLead {
   createdAt: string;
 }
 /**
+ * Catatan tindakan penting. Tidak bisa diubah atau dihapus.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs".
+ */
+export interface AuditLog {
+  id: number;
+  actor?: (number | null) | User;
+  action: string;
+  entityType: string;
+  entityId: string;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -473,6 +535,10 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'editorial-reviews';
+        value: number | EditorialReview;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -495,6 +561,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contact-leads';
         value: number | ContactLead;
+      } | null)
+    | ({
+        relationTo: 'audit-logs';
+        value: number | AuditLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -669,6 +739,19 @@ export interface ArticlesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "editorial-reviews_select".
+ */
+export interface EditorialReviewsSelect<T extends boolean = true> {
+  article?: T;
+  actor?: T;
+  fromStatus?: T;
+  toStatus?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
@@ -754,6 +837,19 @@ export interface ContactLeadsSelect<T extends boolean = true> {
   consentAt?: T;
   notes?: T;
   ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  actor?: T;
+  action?: T;
+  entityType?: T;
+  entityId?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
