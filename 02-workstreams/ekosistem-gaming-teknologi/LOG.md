@@ -252,3 +252,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 199 test unit + integrasi ✓ (termasuk 4 test integrasi sitemap: draft/terjadwal/kosong tidak masuk);
   - build dan 68 E2E mode CI ✓ (header, robots, canonical, OG, JSON-LD, judul unik, isi sitemap).
 - **PR:** #33
+
+### PUB-08 pencarian
+- **Dikerjakan:**
+  - `/cari?q=`: form GET (jalan tanpa JavaScript, URL hasil bisa dibagikan), hasil judul + ringkasan, paginasi yang membawa kueri (`hrefHalaman` mendukung `?` di URL dasar);
+  - `normalisasiKueri`: pangkas, rapatkan spasi, min. 2 / maks. 100 karakter. Kueri kosong menampilkan form, bukan semua artikel;
+  - state kosong dengan saran dan tautan ke semua berita; halaman hasil `noindex`;
+  - tombol ikon "Cari berita" di header (semua ukuran layar, target 44 px).
+- **Keputusan:** pencarian memakai `like` Payload (ILIKE) sesuai TDD A5. Full-text Postgres tetap P1.
+- **Verifikasi:**
+  - unit `cari` + `hrefHalaman`, 4 test integrasi pencarian (judul/ringkasan, huruf besar, draft tidak muncul, karakter khusus SQL aman) ✓;
+  - build dan 74 E2E mode CI ✓;
+  - cek visual desktop terang dan 360 px gelap ✓. Judul daftar diberi `break-words` agar kata kunci panjang tidak meluap.
+- **PR:** #34

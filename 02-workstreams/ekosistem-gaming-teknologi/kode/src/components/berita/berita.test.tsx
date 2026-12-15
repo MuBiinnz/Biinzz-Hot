@@ -49,6 +49,7 @@ describe('Paginasi', () => {
   it('halaman 1 memakai URL dasar tanpa query', () => {
     expect(hrefHalaman('/berita', 1)).toBe('/berita')
     expect(hrefHalaman('/berita', 3)).toBe('/berita?halaman=3')
+    expect(hrefHalaman('/cari?q=gta', 2)).toBe('/cari?q=gta&halaman=2')
   })
 
   it('tidak dirender bila hanya satu halaman', () => {

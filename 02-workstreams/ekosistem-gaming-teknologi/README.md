@@ -16,7 +16,7 @@
 |-------|------|-------------------------|--------|
 | W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ✅ Disetujui user 2026-12-14 |
 | W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai |
-| W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | 🔄 Berjalan (7/9), disetujui user 2026-12-15 |
+| W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | 🔄 Berjalan (8/9), disetujui user 2026-12-15 |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ⏳ Belum |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
@@ -43,7 +43,7 @@
 | PUB-05 Beranda | ✅ Done | #31 |
 | PUB-06 Form kontak & pasang iklan | ✅ Done | #32 |
 | PUB-07 SEO teknis | ✅ Done | #33 |
-| PUB-08 Pencarian | ⏳ Backlog | |
+| PUB-08 Pencarian | ✅ Done | #34 |
 | PUB-09 Gambar & ISR | ⏳ Backlog | |
 
 ## Kriteria selesai
