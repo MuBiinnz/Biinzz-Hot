@@ -6,8 +6,10 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Articles } from './collections/Articles'
+import { AuditLogs } from './collections/AuditLogs'
 import { Categories } from './collections/Categories'
 import { ContactLeads } from './collections/ContactLeads'
+import { EditorialReviews } from './collections/EditorialReviews'
 import { Pages } from './collections/Pages'
 import { PortfolioItems } from './collections/PortfolioItems'
 import { Services } from './collections/Services'
@@ -33,12 +35,14 @@ export default buildConfig({
     Users,
     Media,
     Articles,
+    EditorialReviews,
     Categories,
     Tags,
     Services,
     PortfolioItems,
     Pages,
     ContactLeads,
+    AuditLogs,
   ],
   globals: [SiteSettings],
   upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },

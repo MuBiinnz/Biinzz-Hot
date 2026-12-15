@@ -99,14 +99,23 @@ describe('canTransition: tabel §6.1', () => {
     ]
     for (const [dari, ke] of tidakSah) {
       const r = canTransition(artikel(dari), SUPER, ke, SEKARANG, opsiUntuk(ke))
-      expect(r, `${dari} → ${ke}`).toEqual({ ok: false, reason: expect.any(String) })
+      expect(r, `${dari} → ${ke}`).toEqual({
+        ok: false,
+        kode: 'tidak_sah',
+        reason: expect.any(String),
+      })
     }
   })
 
   it('akun nonaktif atau tanpa sesi ditolak', () => {
     const nonaktif = { ...EDITOR, status: 'nonaktif' as const }
     expect(canTransition(artikel('submitted'), nonaktif, 'in_review', SEKARANG).ok).toBe(false)
-    expect(canTransition(artikel('submitted'), null, 'in_review', SEKARANG).ok).toBe(false)
+    expect(canTransition(artikel('submitted'), null, 'in_review', SEKARANG)).toMatchObject({
+      kode: 'sesi',
+    })
+    expect(canTransition(artikel('draft'), KONTRIBUTOR_LAIN, 'submitted', SEKARANG)).toMatchObject({
+      kode: 'wewenang',
+    })
   })
 
   it('pemilik dicocokkan juga saat author berupa objek terpopulasi', () => {
@@ -121,7 +130,7 @@ describe('syarat transisi', () => {
     'submit butuh %s terisi',
     (field) => {
       const r = canTransition(artikel('draft', { [field]: null }), PEMILIK, 'submitted', SEKARANG)
-      expect(r).toEqual({ ok: false, reason: expect.stringMatching(/lengkapi/i) })
+      expect(r).toEqual({ ok: false, kode: 'syarat', reason: expect.stringMatching(/lengkapi/i) })
     },
   )
 

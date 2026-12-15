@@ -28,6 +28,21 @@ async function buatArtikel(
   })
 }
 
+/** Menyiapkan artikel berstatus tertentu lewat jalur sistem; status tidak bisa diatur pengguna. */
+async function buatArtikelSistem(
+  data: Partial<RequiredDataFromCollectionSlug<'articles'>>,
+): Promise<Article> {
+  return payload.create({
+    collection: 'articles',
+    overrideAccess: true,
+    data: {
+      title: 'Artikel uji',
+      author: editor.id,
+      ...data,
+    } as RequiredDataFromCollectionSlug<'articles'>,
+  })
+}
+
 beforeAll(async () => {
   payload = await getTestPayload()
   admin = await buatPengguna(payload, 'admin')
@@ -105,7 +120,7 @@ describe('articles: field otomatis', () => {
   })
 
   it('publishedAt terisi saat status menjadi published', async () => {
-    const a = await buatArtikel({ status: 'published' })
+    const a = await buatArtikelSistem({ status: 'published' })
     expect(a.publishedAt).toBeTruthy()
   })
 
@@ -117,6 +132,48 @@ describe('articles: field otomatis', () => {
 })
 
 describe('articles: hak akses (TDD §5.2)', () => {
+  it('status dan jadwal tidak bisa diatur lewat create/update biasa, termasuk oleh admin', async () => {
+    const a = await buatArtikel(
+      {
+        status: 'published',
+        publishAt: new Date().toISOString(),
+        publishedAt: new Date().toISOString(),
+      },
+      admin,
+    )
+    expect(a.status).toBe('draft')
+    expect(a.publishAt).toBeFalsy()
+    expect(a.publishedAt).toBeFalsy()
+    const ubah = await payload.update({
+      collection: 'articles',
+      id: a.id,
+      overrideAccess: false,
+      user: admin,
+      data: { status: 'published', title: 'Judul diubah' },
+    })
+    expect(ubah.title).toBe('Judul diubah')
+    expect(ubah.status).toBe('draft')
+  })
+
+  it('contributor tidak bisa membaca, mengubah, atau menghapus draft orang lain lewat ID', async () => {
+    const punyaLain = await buatArtikel({ title: 'Draft B' }, kontributorLain)
+    const opsi = {
+      collection: 'articles' as const,
+      id: punyaLain.id,
+      overrideAccess: false,
+      user: kontributor,
+    }
+    await expect(payload.findByID(opsi)).rejects.toThrow(/not found/i)
+    await expect(payload.update({ ...opsi, data: { title: 'Dibajak' } })).rejects.toThrow()
+    await expect(payload.delete(opsi)).rejects.toThrow()
+    const tetap = await payload.findByID({
+      collection: 'articles',
+      id: punyaLain.id,
+      overrideAccess: true,
+    })
+    expect(tetap.title).toBe('Draft B')
+  })
+
   it('contributor selalu menjadi penulis dan tidak bisa menerbitkan sendiri', async () => {
     const a = await buatArtikel(
       { author: editor.id, status: 'published', sponsored: true },
@@ -129,13 +186,13 @@ describe('articles: hak akses (TDD §5.2)', () => {
 
   it('visitor hanya melihat artikel publik; draft lewat ID menghasilkan 404', async () => {
     const draft = await buatArtikel({ title: 'Rahasia Draft' })
-    const terbit = await buatArtikel({ title: 'Sudah Terbit', status: 'published' })
-    const jadwalLewat = await buatArtikel({
+    const terbit = await buatArtikelSistem({ title: 'Sudah Terbit', status: 'published' })
+    const jadwalLewat = await buatArtikelSistem({
       title: 'Jadwal Lewat',
       status: 'scheduled',
       publishAt: new Date(Date.now() - 60_000).toISOString(),
     })
-    const jadwalNanti = await buatArtikel({
+    const jadwalNanti = await buatArtikelSistem({
       title: 'Jadwal Nanti',
       status: 'scheduled',
       publishAt: new Date(Date.now() + 3_600_000).toISOString(),
@@ -203,7 +260,7 @@ describe('articles: hak akses (TDD §5.2)', () => {
 
   it('hapus: hanya draft; editor tidak bisa menghapus', async () => {
     const draft = await buatArtikel({})
-    const terbit = await buatArtikel({ status: 'published' })
+    const terbit = await buatArtikelSistem({ status: 'published' })
     await expect(
       payload.delete({ collection: 'articles', id: draft.id, overrideAccess: false, user: editor }),
     ).rejects.toThrow()
