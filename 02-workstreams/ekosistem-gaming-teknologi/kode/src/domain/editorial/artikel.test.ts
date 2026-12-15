@@ -65,6 +65,16 @@ describe('bolehTampilPublik (TDD §6.1 visibilitas)', () => {
       bolehTampilPublik({ status: 'scheduled', publishAt: '2026-12-15T10:01:00Z' }, sekarang),
     ).toBe(false)
     expect(bolehTampilPublik({ status: 'scheduled', publishAt: null }, sekarang)).toBe(false)
+    // Tepi waktu: tepat pada jadwal sudah tampil, 1 ms sebelumnya belum.
+    expect(
+      bolehTampilPublik({ status: 'scheduled', publishAt: sekarang.toISOString() }, sekarang),
+    ).toBe(true)
+    expect(
+      bolehTampilPublik(
+        { status: 'scheduled', publishAt: new Date(sekarang.getTime() + 1).toISOString() },
+        sekarang,
+      ),
+    ).toBe(false)
   })
 
   it('status lain tidak tampil', () => {

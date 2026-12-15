@@ -17,6 +17,7 @@ import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
 import { Media, UKURAN_MAKS_MEDIA } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
+import { jobs } from './jobs'
 import { getEnv } from './lib/env'
 import { migrations } from './migrations'
 
@@ -45,6 +46,7 @@ export default buildConfig({
     AuditLogs,
   ],
   globals: [SiteSettings],
+  jobs,
   upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },
   editor: lexicalEditor(),
   // GraphQL tidak dipakai (TDD §7.3, asumsi A7): memperkecil permukaan serangan.
