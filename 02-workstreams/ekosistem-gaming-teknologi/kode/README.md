@@ -74,6 +74,11 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - `/berita`, `/kategori/[slug]`, `/tag/[slug]`, 12 artikel per halaman (`?halaman=N`);
   - nomor halaman yang rusak jatuh ke halaman 1, halaman di luar rentang menghasilkan 404;
   - query ada di `src/lib/berita/query.ts` dan selalu berjalan sebagai visitor, jadi aturan visibilitas tetap di access koleksi;
-  - menu "Berita" baru ditambahkan di PUB-03 bersama halaman detail, agar tidak ada tautan ke 404.
+  - menu "Berita" aktif (`aria-current="true"`) juga di detail, kategori, tag, dan penulis.
+- **Detail artikel & penulis (PUB-03):**
+  - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
+  - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);
+  - isi Lexical dirender oleh `IsiArtikel`: href disaring `hrefAman` (tautan `javascript:`/`data:` jadi teks biasa), tautan keluar diberi `rel="noopener noreferrer"` (+`sponsored` di artikel bersponsor), dan H1 di isi diturunkan ke H2.
+- **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.

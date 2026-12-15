@@ -1,0 +1,97 @@
+import type { APIRequestContext } from '@playwright/test'
+
+import { paragrafLexical } from '../../src/seed/lexical'
+
+/**
+ * Data uji E2E lewat REST API. Akun ini hanya untuk DB uji sekali pakai (CI membuat DB kosong):
+ * dibuat lewat first-register, jadi tidak bisa dipakai bila DB sudah punya pengguna lain.
+ */
+const AKUN = {
+  email: 'e2e@biinzzhot.test',
+  password: process.env.E2E_PASSWORD ?? 'sandi-e2e-db-sekali-pakai',
+  name: 'Penulis E2E',
+}
+
+export const SLUG = {
+  terbit: 'e2e-artikel-terbit',
+  draft: 'e2e-artikel-draft',
+  penulis: 'penulis-e2e',
+  kategori: 'e2e-kategori',
+}
+
+async function masuk(api: APIRequestContext): Promise<string | null> {
+  const res = await api.post('/api/users/login', {
+    data: { email: AKUN.email, password: AKUN.password },
+  })
+  if (res.ok()) return (await res.json()).token
+  const daftar = await api.post('/api/users/first-register', { data: AKUN })
+  if (!daftar.ok()) return null
+  const ulang = await api.post('/api/users/login', {
+    data: { email: AKUN.email, password: AKUN.password },
+  })
+  return ulang.ok() ? (await ulang.json()).token : null
+}
+
+async function pastikan(
+  api: APIRequestContext,
+  token: string,
+  koleksi: string,
+  slug: string,
+  data: Record<string, unknown>,
+): Promise<number> {
+  const headers = { Authorization: `JWT ${token}` }
+  const ada = await api.get(`/api/${koleksi}?where[slug][equals]=${slug}&depth=0`, { headers })
+  const docs = (await ada.json()).docs
+  if (docs?.length) return docs[0].id
+  const res = await api.post(`/api/${koleksi}`, { headers, data: { slug, ...data } })
+  if (!res.ok()) throw new Error(`Gagal membuat ${koleksi}/${slug}: ${await res.text()}`)
+  return (await res.json()).doc.id
+}
+
+/** Menyiapkan data uji. Mengembalikan false bila DB bukan DB uji (akun E2E tidak bisa dipakai). */
+export async function siapkanData(api: APIRequestContext): Promise<boolean> {
+  const token = await masuk(api)
+  if (!token) return false
+
+  const kategori = await pastikan(api, token, 'categories', SLUG.kategori, {
+    name: 'E2E Kategori',
+  })
+  const tag = await pastikan(api, token, 'tags', 'e2e-tag', { name: 'e2e-tag' })
+  const isi = paragrafLexical('Paragraf pertama artikel uji E2E.')
+  // Tautan berbahaya di isi: harus dirender sebagai teks biasa.
+  ;(isi.root.children[0].children as unknown[]).push({
+    type: 'link',
+    version: 3,
+    direction: null,
+    format: '',
+    indent: 0,
+    fields: { url: 'javascript:alert(1)', newTab: false, linkType: 'custom' },
+    children: [
+      {
+        type: 'text',
+        text: ' tautan jahat',
+        format: 0,
+        detail: 0,
+        mode: 'normal',
+        style: '',
+        version: 1,
+      },
+    ],
+  })
+  await pastikan(api, token, 'articles', SLUG.terbit, {
+    title: 'E2E artikel terbit',
+    excerpt: 'Ringkasan artikel uji E2E.',
+    body: isi,
+    status: 'published',
+    sponsored: true,
+    category: kategori,
+    tags: [tag],
+    sources: [{ label: 'Sumber resmi uji', url: 'https://example.com/sumber' }],
+  })
+  await pastikan(api, token, 'articles', SLUG.draft, {
+    title: 'E2E artikel draft',
+    status: 'draft',
+    category: kategori,
+  })
+  return true
+}
