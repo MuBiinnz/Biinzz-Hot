@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
+import { KartuLayanan } from '@/components/perusahaan/KartuLayanan'
 import { daftarLayanan } from '@/lib/perusahaan/query'
 
 export const metadata: Metadata = {
@@ -26,25 +26,8 @@ export default async function LayananPage() {
       ) : (
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {layanan.map((l, i) => (
-            <li
-              key={l.id}
-              className="group relative flex flex-col rounded-sm border border-garis bg-permukaan p-6 transition-colors hover:border-garis-kontrol"
-            >
-              <span
-                aria-hidden="true"
-                className="potongan-hud inline-flex size-11 items-center justify-center bg-aksen font-display text-lg font-bold text-di-aksen"
-              >
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h2 className="mt-4 text-xl font-bold">
-                <Link
-                  href={`/layanan/${l.slug}`}
-                  className="after:absolute after:inset-0 group-hover:underline"
-                >
-                  {l.title}
-                </Link>
-              </h2>
-              <p className="mt-2 text-teks-redup">{l.summary}</p>
+            <li key={l.id}>
+              <KartuLayanan layanan={l} nomor={i + 1} />
             </li>
           ))}
         </ol>

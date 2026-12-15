@@ -1,6 +1,7 @@
 import * as migration_20261214_085803_awal from './20261214_085803_awal';
 import * as migration_20261215_022919_artikel_kategori_tag from './20261215_022919_artikel_kategori_tag';
 import * as migration_20261215_043220_layanan_portofolio_halaman from './20261215_043220_layanan_portofolio_halaman';
+import * as migration_20261215_044026_hero_beranda from './20261215_044026_hero_beranda';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261215_043220_layanan_portofolio_halaman.up,
     down: migration_20261215_043220_layanan_portofolio_halaman.down,
-    name: '20261215_043220_layanan_portofolio_halaman'
+    name: '20261215_043220_layanan_portofolio_halaman',
+  },
+  {
+    up: migration_20261215_044026_hero_beranda.up,
+    down: migration_20261215_044026_hero_beranda.down,
+    name: '20261215_044026_hero_beranda'
   },
 ];
