@@ -199,3 +199,20 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 46 E2E mode CI ✓;
   - cek visual (desktop, 768 px gelap, mobile) tanpa overflow dan tanpa error konsol ✓.
 - **PR:** #30
+
+### PUB-05 beranda
+- **Dikerjakan:**
+  - beranda baru: hero dari pengaturan situs (grup `hero`: judul + subjudul, dengan judul bawaan bila kosong), CTA "Baca berita" dan "Lihat layanan";
+  - "Berita terbaru": 1 kartu utama besar + maks. 5 kartu;
+  - "Layanan kami": maks. 4 layanan bernomor;
+  - CTA penutup (email tim bila diisi, selain itu ke layanan);
+  - tiap bagian punya state kosong yang jujur; label "Segera hadir" dihapus karena situs sudah berisi;
+  - komponen `KartuLayanan` dipakai bersama `/layanan`;
+  - migrasi `20261215_044026_hero_beranda`.
+- **Keputusan:** "berita unggulan" = artikel terbaru. TDD §4.1 tidak punya field unggulan; pin manual bisa ditambahkan bila dibutuhkan.
+- **Temuan:** kartu artikel dengan isi pendek tidak memenuhi kolom (item `flex` tanpa `w-full`). Ini juga berlaku di halaman daftar, dan sudah diperbaiki.
+- **Verifikasi:**
+  - 166 test unit + integrasi ✓;
+  - build dan 50 E2E mode CI ✓;
+  - cek visual desktop terang dan mobile gelap ✓.
+- **PR:** #31

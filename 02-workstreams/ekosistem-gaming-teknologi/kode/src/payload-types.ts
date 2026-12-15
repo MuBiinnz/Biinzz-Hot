@@ -756,6 +756,13 @@ export interface SiteSetting {
   id: number;
   siteName: string;
   tagline?: string | null;
+  /**
+   * Kosongkan untuk memakai judul bawaan.
+   */
+  hero?: {
+    judul?: string | null;
+    subjudul?: string | null;
+  };
   logo?: (number | null) | Media;
   kontak?: {
     email?: string | null;
@@ -790,6 +797,12 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   tagline?: T;
+  hero?:
+    | T
+    | {
+        judul?: T;
+        subjudul?: T;
+      };
   logo?: T;
   kontak?:
     | T

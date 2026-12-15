@@ -19,6 +19,16 @@ export const SiteSettings: GlobalConfig = {
       defaultValue: 'BiinzzHot',
     },
     { name: 'tagline', type: 'text', maxLength: 160 },
+    {
+      name: 'hero',
+      label: 'Hero beranda',
+      type: 'group',
+      admin: { description: 'Kosongkan untuk memakai judul bawaan.' },
+      fields: [
+        { name: 'judul', label: 'Judul', type: 'text', maxLength: 120 },
+        { name: 'subjudul', label: 'Subjudul', type: 'textarea', maxLength: 240 },
+      ],
+    },
     { name: 'logo', type: 'upload', relationTo: 'media' },
     {
       name: 'kontak',
