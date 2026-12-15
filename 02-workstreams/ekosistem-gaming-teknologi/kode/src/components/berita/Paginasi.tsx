@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
 interface Props {
-  /** Path daftar tanpa query, mis. `/berita` atau `/kategori/roblox`. */
+  /** Path daftar, mis. `/berita`, `/kategori/roblox`, atau `/cari?q=gta`. */
   dasar: string
   halaman: number
   totalHalaman: number
 }
 
-export const hrefHalaman = (dasar: string, n: number) => (n <= 1 ? dasar : `${dasar}?halaman=${n}`)
+export const hrefHalaman = (dasar: string, n: number) =>
+  n <= 1 ? dasar : `${dasar}${dasar.includes('?') ? '&' : '?'}halaman=${n}`
 
 const kelasTautan =
   'inline-flex min-h-11 items-center rounded-sm border border-garis-kontrol px-4 font-display font-semibold transition-colors hover:border-teks hover:bg-permukaan'

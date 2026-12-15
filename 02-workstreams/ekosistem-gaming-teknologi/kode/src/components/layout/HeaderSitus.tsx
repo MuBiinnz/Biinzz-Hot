@@ -33,6 +33,25 @@ export function HeaderSitus({
               ))}
             </ul>
           </nav>
+          <Link
+            href="/cari"
+            aria-label="Cari berita"
+            title="Cari berita"
+            className="inline-flex size-11 items-center justify-center rounded-sm border border-garis-kontrol text-teks transition-colors hover:border-teks hover:bg-latar"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="square"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+          </Link>
           <ToggleTema />
           <MenuMobile tautan={navigasi} />
         </div>

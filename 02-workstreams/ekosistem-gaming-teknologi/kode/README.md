@@ -97,6 +97,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - artikel: canonical bisa diisi manual (`seo.canonical`), JSON-LD `NewsArticle`; beranda: JSON-LD `Organization` + `WebSite`. JSON-LD di-escape (`jsonLdAman`);
   - `/sitemap.xml` (`src/lib/sitemap.ts`) hanya berisi URL publik; kategori/tag/penulis hanya bila punya artikel publik. `/robots.txt` menutup `/admin`, `/api/`, `/cari`;
   - URL absolut memakai `NEXT_PUBLIC_SITE_URL`, jadi **wajib diisi domain asli di production**.
+- **Pencarian (PUB-08):** `/cari?q=` mencari judul atau ringkasan artikel publik (`whereCari`, `like` Payload = tanpa beda huruf besar/kecil), paginasi 12, minimal 2 huruf, maksimal 100. Halaman hasil `noindex` dan diblokir di robots. Full-text Postgres (P1) bisa menggantikan `whereCari` nanti.
 - **Header keamanan** (`src/lib/header-keamanan.ts`, dipasang di `next.config.ts`): HSTS, nosniff, Referrer-Policy, `X-Frame-Options: DENY`, Permissions-Policy, dan CSP **report-only** (belum memblokir; dijadikan enforce setelah stabil). `X-Powered-By` dimatikan.
 - **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
