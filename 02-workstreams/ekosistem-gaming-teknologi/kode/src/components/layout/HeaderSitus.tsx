@@ -22,7 +22,7 @@ export function HeaderSitus({ namaSitus }: { namaSitus: string }) {
             <ul className="flex items-center gap-5">
               {NAVIGASI_SITUS.map((t) => (
                 <li key={t.href}>
-                  <TautanAktif {...t} />
+                  <TautanAktif item={t} />
                 </li>
               ))}
             </ul>

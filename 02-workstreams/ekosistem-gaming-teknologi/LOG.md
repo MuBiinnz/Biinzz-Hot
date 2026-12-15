@@ -168,3 +168,18 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 30 E2E mode CI di DB baru ✓;
   - cek visual 14 artikel contoh (desktop terang, mobile gelap, kategori, tag) tanpa error konsol ✓.
 - **PR:** #28
+
+### PUB-03 detail artikel dan halaman penulis
+- **Perintah user:** "lanjutkan hingga tuntas" (selesaikan W2).
+- **Dikerjakan:**
+  - `/berita/[slug]`: kategori, label "Konten Bersponsor", penulis, tanggal, waktu baca, gambar utama (w1200, priority), isi, daftar sumber, tag, dan maks. 3 artikel terkait (kategori sama, hanya publik);
+  - `/penulis/[slug]`: hanya untuk penulis yang punya artikel publik, dengan field publik saja;
+  - menu "Berita" ditambahkan; status aktif juga berlaku di halaman turunannya;
+  - gaya isi artikel (`.isi-artikel`) di `globals.css`;
+  - E2E berbasis data (detail, draft 404, penulis, klik kartu) dengan data yang disiapkan lewat REST.
+- **Temuan keamanan:** konverter tautan bawaan Lexical merender `href` apa adanya, sehingga tautan `javascript:` dari contributor bisa lolos ke halaman publik. Kini disaring oleh `hrefAman`, dengan test unit dan E2E.
+- **Verifikasi:**
+  - 160 test unit + integrasi ✓;
+  - build dan 38 E2E mode CI di DB baru ✓;
+  - cek visual detail (desktop terang, mobile gelap) tanpa error konsol ✓.
+- **PR:** #29

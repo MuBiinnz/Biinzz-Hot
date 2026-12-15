@@ -2,22 +2,20 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { Lencana } from '@/components/ui/Lencana'
+import { gambarMedia } from '@/lib/berita/gambar'
 import type { ArtikelKartu } from '@/lib/berita/query'
 import { formatTanggal } from '@/lib/tanggal'
-import type { Media } from '@/payload-types'
-
-/** Ukuran turunan media yang cukup untuk kartu (lebar kartu maks. ~400px, layar 2x). */
-function gambarKartu(media: ArtikelKartu['featuredImage']) {
-  if (!media || typeof media !== 'object') return null
-  const m = media as Media
-  const ukuran = m.sizes?.w800?.url ? m.sizes.w800 : m
-  if (!ukuran.url || !ukuran.width || !ukuran.height) return null
-  return { url: ukuran.url, width: ukuran.width, height: ukuran.height, alt: m.alt ?? '' }
-}
 
 /** Kartu artikel untuk daftar. Seluruh kartu bisa diklik lewat tautan judul. */
-export function KartuArtikel({ artikel }: { artikel: ArtikelKartu }) {
-  const gambar = gambarKartu(artikel.featuredImage)
+export function KartuArtikel({
+  artikel,
+  tingkatJudul: Judul = 'h2',
+}: {
+  artikel: ArtikelKartu
+  /** h2 di halaman daftar, h3 bila kartu berada di bawah bagian ber-H2 (mis. artikel terkait). */
+  tingkatJudul?: 'h2' | 'h3'
+}) {
+  const gambar = gambarMedia(artikel.featuredImage, 'w800')
   const kategori = typeof artikel.category === 'object' ? artikel.category : null
   const tanggal = formatTanggal(artikel.publishedAt)
 
@@ -50,14 +48,14 @@ export function KartuArtikel({ artikel }: { artikel: ArtikelKartu }) {
           )}
           {artikel.sponsored && <Lencana nada="aksen">Konten Bersponsor</Lencana>}
         </div>
-        <h2 className="mt-2 text-xl leading-snug font-bold">
+        <Judul className="mt-2 text-xl leading-snug font-bold">
           <Link
             href={`/berita/${artikel.slug}`}
             className="after:absolute after:inset-0 group-hover:underline"
           >
             {artikel.title}
           </Link>
-        </h2>
+        </Judul>
         {artikel.excerpt && <p className="mt-2 line-clamp-3 text-teks-redup">{artikel.excerpt}</p>}
         <p className="mt-auto pt-4 text-sm text-teks-redup">
           {tanggal && <time dateTime={artikel.publishedAt ?? undefined}>{tanggal}</time>}

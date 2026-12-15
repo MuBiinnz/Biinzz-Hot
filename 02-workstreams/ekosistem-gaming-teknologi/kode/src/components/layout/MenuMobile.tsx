@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
+import { ariaCurrent, type ItemNavigasi } from './navigasi'
 
 interface Props {
-  tautan: { href: string; label: string }[]
+  tautan: ItemNavigasi[]
 }
 
 /** Menu navigasi layar kecil: tombol dengan aria-expanded, tutup dengan Escape, fokus kembali ke tombol. */
@@ -68,8 +69,8 @@ export function MenuMobile({ tautan }: Props) {
             <li key={t.href}>
               <Link
                 href={t.href}
-                aria-current={pathname === t.href ? 'page' : undefined}
-                className="flex min-h-11 items-center font-semibold aria-[current=page]:text-aksen-teks"
+                aria-current={ariaCurrent(pathname, t)}
+                className="flex min-h-11 items-center font-semibold aria-[current=page]:text-aksen-teks aria-[current=true]:text-aksen-teks"
               >
                 {t.label}
               </Link>
