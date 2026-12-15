@@ -23,14 +23,14 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 | T1 | Dokumen induk (desain website) dicatat di repo | ✅ Selesai | 2026-12-14 |
 | T2 | W0: audit + keputusan produk + TDD rinci disetujui | ✅ Selesai | 2026-12-14 |
 | T3 | W1: Foundation | ✅ Selesai | 2026-12-15 |
-| T4 | W2: Public MVP | 🔄 Berjalan (3/9 task) | |
+| T4 | W2: Public MVP | 🔄 Berjalan (4/9 task) | |
 | T5 | W3: Identity & Editorial MVP | ⏳ Belum | |
 | T6 | W4: Advertising MVP | ⏳ Belum | |
 | T7 | W5: Quality & launch (PASS) | ⏳ Belum | |
 
 Fase Growth (W6) berada di luar PASS awal.
 
-**Progress menuju PASS: 26%** (T0–T3 selesai; W2 3/9 task)
+**Progress menuju PASS: 28%** (T0–T3 selesai; W2 4/9 task)
 
 ## Tahap berikutnya
 

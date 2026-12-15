@@ -88,6 +88,24 @@ export async function siapkanData(api: APIRequestContext): Promise<boolean> {
     tags: [tag],
     sources: [{ label: 'Sumber resmi uji', url: 'https://example.com/sumber' }],
   })
+  await pastikan(api, token, 'services', 'e2e-layanan', {
+    title: 'E2E Layanan',
+    summary: 'Ringkasan layanan uji E2E.',
+    published: true,
+  })
+  await pastikan(api, token, 'portfolio-items', 'e2e-proyek', {
+    title: 'E2E Proyek',
+    description: 'Deskripsi proyek uji E2E.',
+    category: 'Company profile',
+    url: 'https://example.com/proyek',
+    published: true,
+  })
+  await pastikan(api, token, 'pages', 'tentang', { title: 'Tentang E2E', published: true })
+  // Sengaja belum terbit: route harus 404 dan tidak muncul di footer.
+  await pastikan(api, token, 'pages', 'kebijakan-privasi', {
+    title: 'Kebijakan Privasi E2E',
+    published: false,
+  })
   await pastikan(api, token, 'articles', SLUG.draft, {
     title: 'E2E artikel draft',
     status: 'draft',

@@ -6,13 +6,21 @@ export interface ItemNavigasi {
 }
 
 /**
- * Navigasi utama. HANYA halaman yang sudah ada (R-24): Layanan, Portofolio, dan Kontak
- * ditambahkan di sini saat dibangun di W2.
+ * Navigasi utama. HANYA halaman yang sudah ada (R-24). Kontak ditambahkan saat PUB-06 selesai.
  */
 export const NAVIGASI_SITUS: ItemNavigasi[] = [
   { href: '/', label: 'Beranda' },
   { href: '/berita', label: 'Berita', awalan: ['/berita/', '/kategori/', '/tag/', '/penulis/'] },
+  { href: '/layanan', label: 'Layanan', awalan: ['/layanan/'] },
+  { href: '/portofolio', label: 'Portofolio', awalan: ['/portofolio/'] },
 ]
+
+/** Menu lengkap: "Tentang" hanya muncul bila halamannya sudah terbit (tanpa tautan ke 404). */
+export function navigasiSitus(tentangTerbit: boolean): ItemNavigasi[] {
+  return tentangTerbit
+    ? [...NAVIGASI_SITUS, { href: '/tentang', label: 'Tentang' }]
+    : NAVIGASI_SITUS
+}
 
 /**
  * Nilai aria-current: 'page' untuk halaman itu sendiri, 'true' untuk halaman di dalam

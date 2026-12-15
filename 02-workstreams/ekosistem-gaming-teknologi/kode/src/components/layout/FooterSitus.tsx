@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import type { PengaturanSitus } from '@/lib/pengaturan-situs'
 
 import { Wordmark } from './Wordmark'
@@ -13,7 +15,14 @@ const NAMA_PLATFORM: Record<string, string> = {
 }
 
 /** Footer hanya memuat informasi nyata dari pengaturan situs; bagian yang kosong tidak ditampilkan. */
-export function FooterSitus({ pengaturan }: { pengaturan: PengaturanSitus }) {
+export function FooterSitus({
+  pengaturan,
+  tautanLegal = [],
+}: {
+  pengaturan: PengaturanSitus
+  /** Halaman legal yang sudah terbit saja. */
+  tautanLegal?: { href: string; label: string }[]
+}) {
   const { siteName, tagline, kontak, sosial } = pengaturan
   const tahun = new Date().getFullYear()
 
@@ -52,6 +61,22 @@ export function FooterSitus({ pengaturan }: { pengaturan: PengaturanSitus }) {
           </ul>
         )}
       </div>
+      {tautanLegal.length > 0 && (
+        <nav aria-label="Informasi legal" className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+          <ul className="flex flex-wrap gap-x-5">
+            {tautanLegal.map((t) => (
+              <li key={t.href}>
+                <Link
+                  href={t.href}
+                  className="inline-flex min-h-11 items-center text-sm text-teks-redup underline underline-offset-4 hover:text-teks"
+                >
+                  {t.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <p className="border-t border-garis px-4 py-4 text-center text-sm text-teks-redup">
         © {tahun} {siteName}
       </p>

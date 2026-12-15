@@ -5,7 +5,10 @@ import React from 'react'
 import { FooterSitus } from '@/components/layout/FooterSitus'
 import { HeaderSitus } from '@/components/layout/HeaderSitus'
 import { SkripTema } from '@/components/layout/SkripTema'
+import { navigasiSitus } from '@/components/layout/navigasi'
 import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
+import { SLUG_HALAMAN, SLUG_LEGAL } from '@/lib/perusahaan/halaman'
+import { halamanTerbit } from '@/lib/perusahaan/query'
 
 import './globals.css'
 
@@ -35,7 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SitusLayout({ children }: { children: React.ReactNode }) {
-  const pengaturan = await ambilPengaturanSitus()
+  const [pengaturan, terbit] = await Promise.all([ambilPengaturanSitus(), halamanTerbit()])
+  const tautanLegal = SLUG_LEGAL.filter((s) => terbit.has(s)).map((s) => ({
+    href: `/${s}`,
+    label: SLUG_HALAMAN[s],
+  }))
 
   return (
     <html lang="id" className={`${chakra.variable} ${jakarta.variable}`} suppressHydrationWarning>
@@ -49,11 +56,14 @@ export default async function SitusLayout({ children }: { children: React.ReactN
         >
           Langsung ke konten
         </a>
-        <HeaderSitus namaSitus={pengaturan.siteName} />
+        <HeaderSitus
+          namaSitus={pengaturan.siteName}
+          navigasi={navigasiSitus(terbit.has('tentang'))}
+        />
         <main id="konten" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
-        <FooterSitus pengaturan={pengaturan} />
+        <FooterSitus pengaturan={pengaturan} tautanLegal={tautanLegal} />
       </body>
     </html>
   )

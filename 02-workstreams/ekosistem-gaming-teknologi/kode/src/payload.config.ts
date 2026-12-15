@@ -7,6 +7,9 @@ import sharp from 'sharp'
 
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
+import { Pages } from './collections/Pages'
+import { PortfolioItems } from './collections/PortfolioItems'
+import { Services } from './collections/Services'
 import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
 import { Media, UKURAN_MAKS_MEDIA } from './collections/Media'
@@ -25,7 +28,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Articles, Categories, Tags],
+  collections: [Users, Media, Articles, Categories, Tags, Services, PortfolioItems, Pages],
   globals: [SiteSettings],
   upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },
   editor: lexicalEditor(),
