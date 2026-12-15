@@ -10,7 +10,7 @@ import {
   type PenggunaAkses,
 } from '@/access/peran'
 import { periksaPerubahanPengguna } from '@/domain/pengguna/aturan'
-import { buatSlug } from '@/lib/slug'
+import { hookSlugUnik } from '@/lib/slug-unik'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
@@ -73,30 +73,7 @@ export const Users: CollectionConfig = {
         return user
       },
     ],
-    beforeValidate: [
-      async ({ data, originalDoc, req }) => {
-        if (!data) return data
-        const dasar = buatSlug(String(data.slugPenulis || data.name || ''))
-        if (!dasar) return data
-        // Nama kembar wajar terjadi: beri sufiks -2, -3, ... agar slug tetap unik.
-        let kandidat = dasar
-        for (let n = 2; ; n++) {
-          const { totalDocs } = await req.payload.count({
-            collection: 'users',
-            req,
-            overrideAccess: true,
-            where: {
-              slugPenulis: { equals: kandidat },
-              ...(originalDoc?.id != null && { id: { not_equals: originalDoc.id } }),
-            },
-          })
-          if (totalDocs === 0) break
-          kandidat = `${dasar}-${n}`
-        }
-        data.slugPenulis = kandidat
-        return data
-      },
-    ],
+    beforeValidate: [hookSlugUnik('users', 'slugPenulis', 'name')],
     beforeChange: [
       async ({ data, operation, originalDoc, req }) => {
         // Pengguna pertama (dibuat lewat halaman create-first-user) menjadi super-admin.

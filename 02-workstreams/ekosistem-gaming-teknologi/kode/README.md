@@ -62,4 +62,13 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 - **Design system:** arah visual, token, dan aturan komponen ada di `../DESIGN.md`. Token warna terang/gelap ada di `src/app/(situs)/globals.css`. Kontras semua pasangan token dicek otomatis oleh `src/lib/kontras-token.test.ts`, jadi ubah token hanya bersama test itu. Komponen dasar ada di `src/components/ui/`, layout publik di `src/components/layout/`.
 - **Tema:** `data-theme` di `<html>` diatur sebelum render oleh skrip inline `SkripTema` (pilihan tersimpan di `localStorage`, atau preferensi sistem). QA-03 perlu hash CSP untuk skrip ini.
 - **Render situs per request** (`dynamic = 'force-dynamic'` di layout situs), karena pengaturan situs dibaca dari DB dan build tidak boleh bergantung pada DB. Cache data menyusul di W2 (PUB-09).
+- **Editorial (PUB-01):**
+  - koleksi `categories`, `tags`, `articles`;
+  - akses ada di `src/access/editorial.ts`, aturan murni (waktu baca, visibilitas publik) di `src/domain/editorial/artikel.ts`;
+  - visitor hanya melihat artikel `published`, atau `scheduled` yang jadwalnya sudah lewat;
+  - contributor hanya melihat dan mengubah draft miliknya;
+  - status sementara diatur editor+ dari admin. W3 menguncinya ke endpoint transisi;
+  - slug unik otomatis lewat `src/lib/slug-unik.ts`;
+  - riwayat revisi memakai versions Payload, maksimal 50 per artikel.
+- **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.

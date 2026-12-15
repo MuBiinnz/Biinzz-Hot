@@ -132,3 +132,22 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - cek visual terang/gelap di 1280 px dan 375 px ✓.
 - **Hasil / status:** W1 selesai 7/7. W2 menunggu persetujuan user.
 - **PR:** #26
+
+### W2 disetujui, PUB-01 kategori, tag, artikel
+- **Perintah user:** "setuju lanjut W2".
+- **Dikerjakan:**
+  - koleksi `categories` dan `tags` (slug unik otomatis; kategori yang masih dipakai artikel tidak bisa dihapus) dan `articles` (field TDD §4.1, indeks gabungan status/publishedAt, versions maks. 50);
+  - akses sesuai matriks TDD §5.2: visitor hanya artikel publik; contributor hanya draft miliknya, dengan penulis dipaksa ke dirinya dan status/sponsored tidak bisa diubahnya; hapus hanya draft (admin+ atau pemilik), editor tidak bisa menghapus;
+  - hook waktu baca (200 kata/menit) dan publishedAt otomatis; URL sumber/canonical wajib http(s);
+  - helper slug unik bersama (`src/lib/slug-unik.ts`), dipakai juga oleh Users;
+  - migrasi `20261215_022919_artikel_kategori_tag`;
+  - seed 10 kategori dokumen induk (idempoten) dan 3 artikel contoh dev yang jelas ditandai "Contoh dev".
+- **Keputusan:** sampai W3, status artikel diatur langsung oleh editor+ dari admin (backlog: "tanpa workflow"). W3 menguncinya ke endpoint transisi.
+- **Temuan:** import map admin belum memuat komponen Lexical, sehingga editor isi artikel tidak tampil, tanpa error build atau test. Ini ketahuan lewat klik-uji panel admin. Import map diregenerasi, dan CI kini gagal bila types atau import map tidak sinkron.
+- **Verifikasi:**
+  - 129 test unit + integrasi (termasuk 15 test akses artikel) ✓;
+  - typecheck, lint, format ✓;
+  - migrasi dan seed di DB baru ✓;
+  - build dan 22 E2E mode CI ✓;
+  - klik-uji admin (buat kategori dan artikel; visitor tidak melihat draft) ✓.
+- **PR:** #27

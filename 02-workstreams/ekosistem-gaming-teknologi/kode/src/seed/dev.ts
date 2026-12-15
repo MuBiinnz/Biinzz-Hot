@@ -7,7 +7,10 @@
  */
 import config from '@payload-config'
 import { randomBytes } from 'crypto'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
+
+import { pastikanKategoriAwal } from './kategori-awal'
+import { paragrafLexical } from './lexical'
 
 async function main() {
   if (process.env.NODE_ENV === 'production') {
@@ -40,7 +43,52 @@ async function main() {
       tagline: 'Berita gaming & teknologi, serta jasa website dan aplikasi.',
     },
   })
+  const kategori = await pastikanKategoriAwal(payload)
+  await seedArtikelContoh(
+    payload,
+    kategori.map((k) => k.id),
+  )
   payload.logger.info('Seed dev selesai.')
+}
+
+/**
+ * Artikel contoh khusus dev, ditandai jelas sebagai contoh agar tidak tertukar dengan berita asli.
+ * Hanya dibuat bila belum ada artikel sama sekali.
+ */
+async function seedArtikelContoh(payload: Payload, idKategori: number[]) {
+  const { totalDocs } = await payload.count({ collection: 'articles', overrideAccess: true })
+  if (totalDocs > 0) return
+  const { docs } = await payload.find({
+    collection: 'users',
+    overrideAccess: true,
+    where: { role: { equals: 'super-admin' } },
+    limit: 1,
+  })
+  const penulis = docs[0]
+  if (!penulis) return
+
+  const isi = paragrafLexical(
+    'Ini artikel contoh untuk pengembangan, bukan berita sungguhan.',
+    'Dipakai untuk mengecek daftar berita, halaman kategori, paginasi, dan tampilan artikel.',
+  )
+  const contoh = [
+    { title: 'Contoh dev: artikel berita terbit', status: 'published' as const },
+    { title: 'Contoh dev: artikel bersponsor', status: 'published' as const, sponsored: true },
+    { title: 'Contoh dev: artikel masih draft', status: 'draft' as const },
+  ]
+  for (const [i, a] of contoh.entries()) {
+    await payload.create({
+      collection: 'articles',
+      overrideAccess: true,
+      data: {
+        ...a,
+        excerpt: 'Artikel contoh untuk pengembangan.',
+        body: isi,
+        author: penulis.id,
+        category: idKategori[i % idKategori.length],
+      },
+    })
+  }
 }
 
 // Top-level await: `payload run` hanya meng-import file ini lalu keluar,
