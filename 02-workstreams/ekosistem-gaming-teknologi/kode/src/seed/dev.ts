@@ -10,6 +10,7 @@ import { randomBytes } from 'crypto'
 import { getPayload, type Payload } from 'payload'
 
 import { pastikanKategoriAwal } from './kategori-awal'
+import { pastikanLayananAwal } from './layanan-awal'
 import { paragrafLexical } from './lexical'
 
 async function main() {
@@ -48,6 +49,7 @@ async function main() {
     payload,
     kategori.map((k) => k.id),
   )
+  await pastikanLayananAwal(payload, true)
   payload.logger.info('Seed dev selesai.')
 }
 

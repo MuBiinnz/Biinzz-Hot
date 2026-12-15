@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { NAVIGASI_SITUS, ariaCurrent } from './navigasi'
+import { NAVIGASI_SITUS, ariaCurrent, navigasiSitus } from './navigasi'
 
 const berita = NAVIGASI_SITUS.find((i) => i.href === '/berita')!
 const beranda = NAVIGASI_SITUS.find((i) => i.href === '/')!
@@ -20,5 +20,12 @@ describe('ariaCurrent', () => {
   it('beranda tidak aktif di halaman lain', () => {
     expect(ariaCurrent('/berita', beranda)).toBeUndefined()
     expect(ariaCurrent('/beritaku', berita)).toBeUndefined()
+  })
+})
+
+describe('navigasiSitus', () => {
+  it('Tentang hanya muncul bila halamannya terbit', () => {
+    expect(navigasiSitus(false).map((i) => i.href)).not.toContain('/tentang')
+    expect(navigasiSitus(true).map((i) => i.href)).toContain('/tentang')
   })
 })

@@ -183,3 +183,19 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 38 E2E mode CI di DB baru ✓;
   - cek visual detail (desktop terang, mobile gelap) tanpa error konsol ✓.
 - **PR:** #29
+
+### PUB-04 layanan, portofolio, halaman CMS
+- **Dikerjakan:**
+  - koleksi `services`, `portfolio-items`, `pages`, dengan akses TDD §5.2 (admin+ mengelola, visitor hanya `published`, editor tidak bisa);
+  - halaman `/layanan` (+detail dengan tombol email bila email kontak diisi), `/portofolio` (+detail dengan galeri dan tautan proyek aman), `/tentang`, dan empat halaman legal;
+  - menu kini Beranda, Berita, Layanan, Portofolio, plus Tentang bila terbit. Footer menampilkan tautan legal yang terbit saja;
+  - seed 8 layanan dokumen induk; migrasi `20261215_043220_layanan_portofolio_halaman`.
+- **Keputusan:**
+  - isi halaman legal tidak dibuat oleh AI; route siap, isi ditulis pemilik (sebelum rilis W5);
+  - field `icon` layanan (TDD §4.1) diganti penanda nomor bergaya HUD (01–08), agar tidak membuat ikon generik. Ikon bisa ditambahkan nanti bila ada aset.
+- **Temuan:** lint menangkap seed layanan yang di-import tetapi belum dipanggil di `seed/dev.ts`; sudah diperbaiki.
+- **Verifikasi:**
+  - 166 test unit + integrasi ✓;
+  - build dan 46 E2E mode CI ✓;
+  - cek visual (desktop, 768 px gelap, mobile) tanpa overflow dan tanpa error konsol ✓.
+- **PR:** #30

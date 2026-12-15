@@ -79,6 +79,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);
   - isi Lexical dirender oleh `IsiArtikel`: href disaring `hrefAman` (tautan `javascript:`/`data:` jadi teks biasa), tautan keluar diberi `rel="noopener noreferrer"` (+`sponsored` di artikel bersponsor), dan H1 di isi diturunkan ke H2.
+- **Konten perusahaan (PUB-04):**
+  - koleksi `services`, `portfolio-items`, `pages`: dikelola admin+, visitor hanya melihat yang `published`;
+  - route `/layanan`, `/portofolio` (plus detail) dan halaman CMS `/tentang`, `/kebijakan-privasi`, `/syarat`, `/kebijakan-editorial`, `/kebijakan-iklan` (`src/lib/perusahaan/halaman.ts`);
+  - halaman CMS yang belum terbit menghasilkan 404; "Tentang" di menu dan tautan legal di footer hanya muncul bila halamannya terbit;
+  - isi legal **ditulis dan diterbitkan pemilik** di admin, tidak di-seed;
+  - seed `pastikanLayananAwal` membuat 8 layanan dokumen induk (dev: tampil; production: tidak tampil sampai diperiksa pemilik).
 - **Data E2E:** `tests/e2e/data.ts` mengisi DB uji lewat REST memakai akun first-register khusus E2E. Di DB yang sudah berisi pengguna lain, test berbasis data dilewati (skip).
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.
