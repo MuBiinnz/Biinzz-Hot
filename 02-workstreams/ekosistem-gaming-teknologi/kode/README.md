@@ -70,5 +70,10 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - status sementara diatur editor+ dari admin. W3 menguncinya ke endpoint transisi;
   - slug unik otomatis lewat `src/lib/slug-unik.ts`;
   - riwayat revisi memakai versions Payload, maksimal 50 per artikel.
+- **Daftar berita (PUB-02):**
+  - `/berita`, `/kategori/[slug]`, `/tag/[slug]`, 12 artikel per halaman (`?halaman=N`);
+  - nomor halaman yang rusak jatuh ke halaman 1, halaman di luar rentang menghasilkan 404;
+  - query ada di `src/lib/berita/query.ts` dan selalu berjalan sebagai visitor, jadi aturan visibilitas tetap di access koleksi;
+  - menu "Berita" baru ditambahkan di PUB-03 bersama halaman detail, agar tidak ada tautan ke 404.
 - **Setelah mengubah koleksi atau field:** jalankan `npm run generate:types`, `npm run generate:importmap`, dan `npm run migrate:create -- <nama>`. CI gagal bila types atau import map tidak sinkron. Import map yang basi membuat editor admin (mis. Lexical) tidak tampil, tanpa error build.
 - **E2E smoke** (`tests/e2e/`): beranda (lang, judul, request ID), tanpa overflow horizontal di mobile, 404 situs + tautan kembali, health check, panel admin.

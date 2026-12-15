@@ -151,3 +151,20 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 22 E2E mode CI ✓;
   - klik-uji admin (buat kategori dan artikel; visitor tidak melihat draft) ✓.
 - **PR:** #27
+
+### PUB-02 daftar berita, kategori, tag
+- **Dikerjakan:**
+  - halaman `/berita`, `/kategori/[slug]`, `/tag/[slug]`: 12 per halaman, paginasi sebelum/berikutnya, state kosong yang jujur, metadata judul;
+  - `KartuArtikel`: gambar `next/image` ukuran w800, kategori, label "Konten Bersponsor", tanggal WIB, waktu baca, seluruh kartu bisa diklik. Kartu tanpa gambar memakai blok dekoratif agar tinggi baris seragam;
+  - query visitor di `src/lib/berita/query.ts`, dengan field kartu saja (tanpa isi artikel);
+  - artikel `scheduled` kini mengisi `publishedAt` = jadwal, agar urutan daftar benar.
+- **Keputusan:** menu "Berita" belum ditambahkan. Kartu menaut ke `/berita/[slug]` yang dibangun di PUB-03, sehingga menu baru muncul bersama halaman detail.
+- **Temuan:**
+  - seed atau script `payload run` di mode dev menandai DB sebagai "dev push", sehingga `next start` berhenti menunggu konfirmasi. Untuk cek lokal mode production, jalankan `next start` dulu (migrasi), baru isi data;
+  - test skip link sesekali timeout di mode dev karena kompilasi halaman pertama. Di mode CI (`next start`) stabil.
+- **Verifikasi:**
+  - 145 test unit + integrasi ✓;
+  - build ✓;
+  - 30 E2E mode CI di DB baru ✓;
+  - cek visual 14 artikel contoh (desktop terang, mobile gelap, kategori, tag) tanpa error konsol ✓.
+- **PR:** #28
