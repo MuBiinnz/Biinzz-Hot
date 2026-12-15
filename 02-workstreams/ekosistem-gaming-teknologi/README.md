@@ -17,7 +17,7 @@
 | W0 | Discovery & audit + keputusan produk | Audit repo, keputusan Lampiran A, TDD rinci disetujui, backlog prioritas | ✅ Disetujui user 2026-12-14 |
 | W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ✅ Selesai ([Delivery Gate](hasil/2026-12-15-w2-delivery-gate.md)) |
-| W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | 🔄 Berjalan |
+| W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ✅ Selesai (Delivery Gate PASS) |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
 | W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |

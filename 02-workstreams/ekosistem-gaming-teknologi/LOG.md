@@ -388,3 +388,7 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 310 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
   - E2E baru: editor membuka tab Versions (2 versi) dan halaman perbandingan (judul lama dan baru tampil), contributor lain mendapat 0 versi lewat API, panel menampilkan "Disetujui → Terbit", catatan revisi editor tampil di riwayat ✓. Suite E2E penuh 90 lulus tanpa flaky;
   - cek visual panel riwayat desktop dan mobile ✓.
+
+### W3 selesai
+- Delivery Gate W3: **PASS** (`hasil/2026-12-15-w3-delivery-gate.md`). EDT-01 s.d. EDT-08 selesai lewat PR #36–#42; 310 test unit + integrasi, 90 E2E, CI hijau.
+- W4 (Advertising MVP) menunggu persetujuan user.
