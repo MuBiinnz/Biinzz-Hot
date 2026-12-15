@@ -7,6 +7,7 @@ import { LABEL_STATUS, type StatusArtikel } from '@/domain/editorial/artikel'
 import { CATATAN_MAKS, daftarTransisi, type AktorTransisi } from '@/domain/editorial/transisi'
 
 import { labelAksi, perluIsian, type Isian } from './aksi-transisi'
+import { RiwayatStatus } from './RiwayatStatus'
 
 /**
  * Tombol transisi status artikel di sidebar admin (EDT-04). Hanya transisi yang sah untuk peran
@@ -161,6 +162,8 @@ export function PanelTransisi() {
           {galat}
         </p>
       )}
+
+      <RiwayatStatus idArtikel={id} />
     </section>
   )
 }

@@ -28,6 +28,17 @@ export const bacaArtikel: Access = ({ req: { user } }) => {
   return publik
 }
 
+/**
+ * Baca riwayat revisi (versions, EDT-08): editor+ semua; contributor hanya versi artikel miliknya.
+ * Tanpa aturan ini Payload mengizinkan semua pengguna login membaca semua versi, termasuk draf orang lain.
+ */
+export const bacaVersiArtikel: Access = ({ req: { user } }) => {
+  const u = pengguna(user)
+  if (isEditorPlus(u)) return true
+  if (!isAktif(u)) return false
+  return { 'version.author': { equals: u.id } }
+}
+
 /** Buat artikel: semua akun aktif. Penulis contributor dipaksa ke dirinya lewat hook. */
 export const buatArtikel: Access = ({ req: { user } }) => isAktif(pengguna(user))
 

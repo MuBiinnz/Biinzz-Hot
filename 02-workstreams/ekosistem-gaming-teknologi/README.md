@@ -56,7 +56,7 @@
 | EDT-05 Penjadwalan | ✅ Done | #39 |
 | EDT-06 Undangan kontributor + kunci login | ✅ Done | #40 |
 | EDT-07 Dashboard kontributor + notifikasi | ✅ Done | #41 |
-| EDT-08 Riwayat revisi | Ready | |
+| EDT-08 Riwayat revisi | ✅ Done | #42 |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

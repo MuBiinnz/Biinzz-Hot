@@ -373,3 +373,18 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - E2E acceptance: admin membuat kontributor → kontributor tidak bisa membuka draft orang lain (404) → upload gambar + tulis artikel → submit → tidak bisa mereview sendiri (403) → editor review/setujui/terbitkan → halaman publik 200 → dashboard kontributor menampilkan artikel, "1 Terbit", notifikasi terbit, lalu "Tandai semua dibaca" ✓ (desktop + mobile). Run pertama gagal karena locator: tautan notifikasi juga memuat judul artikel, jadi test diubah memakai `exact: true`. Setelah itu suite E2E penuh 86 lulus tanpa flaky;
   - cek visual: kontributor desktop terang dan mobile gelap, editor desktop gelap/terang. Kartu dibuat `align-items: start` agar tidak meregang setinggi kartu notifikasi.
 - **Temuan (CI):** test lama "pengguna pertama otomatis menjadi super-admin" gagal di CI karena urutan file berbeda. Penyebab aslinya bug: `notifications.recipient` wajib, tetapi FK Payload `ON DELETE SET NULL`, sehingga akun yang pernah menerima notifikasi **tidak bisa dihapus** (Postgres 23502). Hapus massal di test diam-diam melewati akun itu. Perbaikan: hook `beforeDelete` di Users menghapus notifikasi milik akun tersebut. Test baru membuktikannya (gagal tanpa hook, lulus dengan hook); 304 test unit + integrasi ✓.
+
+### EDT-08 riwayat revisi
+- **Dikerjakan:**
+  - akses `readVersions` artikel: editor+ semua versi, contributor aktif hanya versi yang `version.author`-nya dirinya, pengunjung tidak ada (`bacaVersiArtikel` di `src/access/editorial.ts`);
+  - field `status`, `publishAt`, `publishedAt`: akses ubah "nilai sama boleh, nilai beda ditolak" + guard `beforeChange` yang mengembalikan nilai lama untuk update oleh pengguna tanpa `context.transisi`. `jalankanTransisi` mengirim `context: { transisi: true }`;
+  - komponen `RiwayatStatus` di panel status: 5 transisi terakhir (dari → ke, pelaku atau "Sistem", waktu, catatan editor), dengan state memuat, gagal, dan kosong.
+- **Temuan:**
+  - (a) **kebocoran versi**: tanpa `readVersions`, Payload memakai bawaan "pengguna login", sehingga contributor bisa membaca versi draf artikel contributor lain (test membuktikan 3 versi terlihat). Diperbaiki dengan `bacaVersiArtikel`;
+  - (b) **pulihkan versi rusak total**: restore gagal dengan "field is invalid: Status" karena akses ubah field status selalu `false`, padahal restore menulis ulang semua field. Diperbaiki dengan akses nilai-sama + guard di atas; restore kini mengembalikan isi dan status tetap;
+  - (c) bentrok slug antar file test integrasi ("judul-awal-2") → judul test dibuat unik.
+- **Verifikasi:**
+  - 6 test integrasi revisi (editor melihat semua versi, penulis melihat miliknya, contributor lain 0 versi + `findVersionByID` ditolak, pengunjung ditolak, contributor tidak bisa restore milik orang lain, restore mempertahankan status) ✓;
+  - 310 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E baru: editor membuka tab Versions (2 versi) dan halaman perbandingan (judul lama dan baru tampil), contributor lain mendapat 0 versi lewat API, panel menampilkan "Disetujui → Terbit", catatan revisi editor tampil di riwayat ✓. Suite E2E penuh 90 lulus tanpa flaky;
+  - cek visual panel riwayat desktop dan mobile ✓.

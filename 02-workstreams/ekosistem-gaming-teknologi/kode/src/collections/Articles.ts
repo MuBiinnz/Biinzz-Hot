@@ -1,7 +1,8 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, FieldAccess } from 'payload'
 
 import {
   bacaArtikel,
+  bacaVersiArtikel,
   buatArtikel,
   fieldEditorPlus,
   hapusArtikel,
@@ -16,11 +17,22 @@ import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
+/** Field yang hanya boleh berubah lewat endpoint transisi (TDD §5.3). */
+const FIELD_TRANSISI = ['status', 'publishAt', 'publishedAt'] as const
+
+const nilai = (v: unknown) => (v == null ? null : String(v))
+
 /**
- * Status dan jadwal hanya berubah lewat endpoint transisi (TDD §5.3), yang memakai overrideAccess
- * setelah domain memvalidasi. Lewat form admin atau REST biasa, nilainya diabaikan.
+ * Status dan jadwal hanya berubah lewat endpoint transisi, yang memakai overrideAccess setelah domain
+ * memvalidasi. Lewat form admin, REST, atau pulihkan versi, nilai yang BERBEDA ditolak (diabaikan);
+ * nilai yang sama tetap lolos agar validasi field wajib tidak gagal.
  */
-const hanyaLewatTransisi = { create: () => false, update: () => false }
+const hanyaLewatTransisi = (
+  field: (typeof FIELD_TRANSISI)[number],
+): { create: FieldAccess; update: FieldAccess } => ({
+  create: () => false,
+  update: ({ siblingData, doc }) => nilai(siblingData?.[field]) === nilai(doc?.[field]),
+})
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -39,6 +51,7 @@ export const Articles: CollectionConfig = {
   endpoints: [endpointTransisi],
   access: {
     read: bacaArtikel,
+    readVersions: bacaVersiArtikel,
     create: buatArtikel,
     update: ubahArtikel,
     delete: hapusArtikel,
@@ -50,6 +63,11 @@ export const Articles: CollectionConfig = {
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {
         const u = pengguna(req.user)
+        // Pengguna (bukan transisi) tidak bisa mengubah status/jadwal, termasuk lewat pulihkan versi
+        // yang membawa status lama dari snapshot.
+        if (operation === 'update' && u && !req.context?.transisi && originalDoc) {
+          for (const f of FIELD_TRANSISI) data[f] = originalDoc[f]
+        }
         // Contributor selalu menulis atas namanya sendiri (TDD §5.2).
         if (operation === 'create' && u && (!isEditorPlus(u) || !data.author)) {
           data.author = u.id
@@ -126,21 +144,21 @@ export const Articles: CollectionConfig = {
       required: true,
       defaultValue: 'draft',
       options: OPSI_STATUS,
-      access: hanyaLewatTransisi,
+      access: hanyaLewatTransisi('status'),
       admin: { position: 'sidebar', readOnly: true },
     },
     {
       name: 'publishAt',
       label: 'Jadwal terbit',
       type: 'date',
-      access: hanyaLewatTransisi,
+      access: hanyaLewatTransisi('publishAt'),
       admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
     },
     {
       name: 'publishedAt',
       label: 'Terbit pada',
       type: 'date',
-      access: hanyaLewatTransisi,
+      access: hanyaLewatTransisi('publishedAt'),
       admin: { position: 'sidebar', readOnly: true },
     },
     {
