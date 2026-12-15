@@ -1,17 +1,60 @@
 import type { Metadata } from 'next'
+import { Chakra_Petch, Plus_Jakarta_Sans } from 'next/font/google'
 import React from 'react'
+
+import { FooterSitus } from '@/components/layout/FooterSitus'
+import { HeaderSitus } from '@/components/layout/HeaderSitus'
+import { SkripTema } from '@/components/layout/SkripTema'
+import { ambilPengaturanSitus } from '@/lib/pengaturan-situs'
 
 import './globals.css'
 
-export const metadata: Metadata = {
-  title: 'BiinzzHot',
-  description: 'Berita gaming & teknologi, serta jasa pembuatan website dan aplikasi.',
+// Display: sudut tegas selaras motif HUD. Teks: karya desainer Indonesia, terbaca di layar kecil.
+const chakra = Chakra_Petch({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-chakra',
+  display: 'swap',
+})
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  display: 'swap',
+})
+
+// Render per request: site settings are read from the DB, and the build must not
+// depend on a database. Data caching is added in W2 (revalidation by tag).
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName, tagline } = await ambilPengaturanSitus()
+  return {
+    title: { default: siteName, template: `%s | ${siteName}` },
+    description: tagline ?? 'Berita gaming & teknologi, serta jasa pembuatan website dan aplikasi.',
+  }
 }
 
-export default function SitusLayout({ children }: { children: React.ReactNode }) {
+export default async function SitusLayout({ children }: { children: React.ReactNode }) {
+  const pengaturan = await ambilPengaturanSitus()
+
   return (
-    <html lang="id">
-      <body>{children}</body>
+    <html lang="id" className={`${chakra.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <head>
+        <SkripTema />
+      </head>
+      <body className="flex flex-col">
+        <a
+          href="#konten"
+          className="sr-only z-50 bg-permukaan px-4 py-3 font-semibold focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+        >
+          Langsung ke konten
+        </a>
+        <HeaderSitus namaSitus={pengaturan.siteName} />
+        <main id="konten" tabIndex={-1} className="flex-1 focus:outline-none">
+          {children}
+        </main>
+        <FooterSitus pengaturan={pengaturan} />
+      </body>
     </html>
   )
 }

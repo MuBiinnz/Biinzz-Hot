@@ -22,7 +22,7 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 | T0 | Reset workspace ke nol (aturan paten dipertahankan) | ✅ Selesai | 2026-12-14 |
 | T1 | Dokumen induk (desain website) dicatat di repo | ✅ Selesai | 2026-12-14 |
 | T2 | W0: audit + keputusan produk + TDD rinci disetujui | ✅ Selesai | 2026-12-14 |
-| T3 | W1: Foundation | 🔄 Berjalan (6/7 task) | |
+| T3 | W1: Foundation | ✅ Selesai | 2026-12-15 |
 | T4 | W2: Public MVP | ⏳ Belum | |
 | T5 | W3: Identity & Editorial MVP | ⏳ Belum | |
 | T6 | W4: Advertising MVP | ⏳ Belum | |
@@ -30,14 +30,15 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 
 Fase Growth (W6) berada di luar PASS awal.
 
-**Progress menuju PASS: 17%** (T0–T2 selesai; W1 6/7 task)
+**Progress menuju PASS: 20%** (T0–T3 selesai; W1 7/7 task)
 
 ## Tahap berikutnya
 
-- T3/W1: lanjut FND-02 sampai FND-07 (lihat status task di README workstream). Setelah W1 selesai, berhenti dan minta persetujuan user sebelum W2.
+- T4/W2 Public MVP (PUB-01 sampai PUB-09): **menunggu persetujuan user** sesuai aturan dokumen induk (berhenti setelah tiap fase besar).
 
 ## Riwayat perubahan master plan
 
+- 2026-12-15: T3/W1 selesai (FND-05 design system, PR #26); W2 menunggu persetujuan.
 - 2026-12-14: T2 disetujui user ("setuju lanjut ke W1"); W1 dimulai.
 - 2026-12-14: T2 dokumen W0 (audit, keputusan produk, TDD rinci, backlog) disusun; menunggu persetujuan.
 - 2026-12-14: tujuan dan tahapan T1–T7 diisi dari dokumen induk v1.0 (PDF user).

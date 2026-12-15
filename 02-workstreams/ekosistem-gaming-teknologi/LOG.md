@@ -109,3 +109,26 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 5 moderate tersisa: esbuild lewat drizzle-kit, alat dev migrasi, tidak ada di runtime production; dicatat dan dipantau.
 - **Verifikasi lokal setelah perubahan dependensi:** 54 test, build, dan 10 E2E lulus. Run CI pertama: lihat PR.
 - **PR:** #25
+
+## 2026-12-15
+
+### FND-05: design system dan layout publik
+- **Perintah user:** "yang 3 kasih desain warna yang cocok dengan dunia gaming". Pilihan 3: dasar terang, font judul berkarakter, satu aksen gaming yang kuat, toggle terang/gelap.
+- **Dikerjakan:**
+  - `DESIGN.md`: aksen **Magma** (`#F2501A` terang, `#FF6A33` gelap) di atas netral kertas/tinta; motif "potongan HUD"; font Chakra Petch (judul) dan Plus Jakarta Sans (isi); dial ENERGY 2 / RHYTHM 2 / MOTION 1;
+  - token terang/gelap di `globals.css`, dengan test kontras otomatis untuk semua pasangan token (teks ≥4.5, non-teks ≥3);
+  - komponen `Tombol`, `Kartu`, `Lencana`, `Masukan`;
+  - layout publik: header, nav desktop, menu mobile (Escape menutup, fokus kembali ke tombol), toggle tema (tersimpan, ikut preferensi sistem), footer yang hanya menampilkan data asli dari pengaturan situs, skip link;
+  - beranda placeholder jujur ("Segera hadir"), tanpa konten palsu.
+- **Temuan:**
+  - test token menangkap cincin fokus terang di atas aksen yang gagal 3:1 di mode gelap. Aturannya sekarang: di atas isi aksen, cincin fokus memakai `di-aksen`;
+  - build macet karena beranda membaca DB saat prerender. Layout situs kini dirender per request;
+  - cek visual menemukan sudut HUD kartu yang tampak seperti garis nyasar. Diganti segitiga aksen solid.
+- **Verifikasi:**
+  - format, lint, typecheck ✓;
+  - 105 test unit + integrasi ✓;
+  - build ✓;
+  - 22 E2E ✓, lokal dan simulasi CI dengan DB baru;
+  - cek visual terang/gelap di 1280 px dan 375 px ✓.
+- **Hasil / status:** W1 selesai 7/7. W2 menunggu persetujuan user.
+- **PR:** #26

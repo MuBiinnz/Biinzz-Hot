@@ -1,1 +1,155 @@
 @import 'tailwindcss';
+
+/* Mode gelap dikendalikan atribut data-theme di <html> (lihat SkripTema). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Token warna: sumber kebenaran arahan visual (../../../../DESIGN.md).
+ * Kontras setiap pasangan dijaga oleh src/lib/kontras-token.test.ts.
+ */
+:root {
+  --warna-latar: #f6f4f0;
+  --warna-permukaan: #ffffff;
+  --warna-teks: #17141c;
+  --warna-teks-redup: #5a5462;
+  --warna-garis: #e2ddd5;
+  --warna-garis-kontrol: #8a8391;
+  --warna-aksen: #f2501a;
+  --warna-di-aksen: #17141c;
+  --warna-aksen-teks: #b83a0b;
+  --warna-aksen-lembut: #ffe3d6;
+  --warna-sukses: #1e7a3c;
+  --warna-bahaya: #b42318;
+  --warna-fokus: #17141c;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --warna-latar: #131117;
+  --warna-permukaan: #1d1a22;
+  --warna-teks: #f3efe8;
+  --warna-teks-redup: #aba4b3;
+  --warna-garis: #2e2a34;
+  --warna-garis-kontrol: #6f6878;
+  --warna-aksen: #ff6a33;
+  --warna-di-aksen: #17141c;
+  --warna-aksen-teks: #ff8a5c;
+  --warna-aksen-lembut: #3a1d12;
+  --warna-sukses: #5bd889;
+  --warna-bahaya: #ff8a80;
+  --warna-fokus: #f3efe8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-latar: var(--warna-latar);
+  --color-permukaan: var(--warna-permukaan);
+  --color-teks: var(--warna-teks);
+  --color-teks-redup: var(--warna-teks-redup);
+  --color-garis: var(--warna-garis);
+  --color-garis-kontrol: var(--warna-garis-kontrol);
+  --color-aksen: var(--warna-aksen);
+  --color-di-aksen: var(--warna-di-aksen);
+  --color-aksen-teks: var(--warna-aksen-teks);
+  --color-aksen-lembut: var(--warna-aksen-lembut);
+  --color-sukses: var(--warna-sukses);
+  --color-bahaya: var(--warna-bahaya);
+  --color-fokus: var(--warna-fokus);
+
+  --font-display: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius tajam (2px) selaras motif HUD; lihat DESIGN.md. */
+  --radius-sm: 2px;
+  --radius: 2px;
+}
+
+@layer base {
+  html {
+    background-color: var(--warna-latar);
+    color: var(--warna-teks);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* R-39: semua kontrol aktif menunjukkan pointer; yang nonaktif menunjukkan not-allowed. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'],
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  /* R-32: cincin fokus jelas untuk keyboard, tidak pernah dihapus. */
+  :focus-visible {
+    outline: 2px solid var(--warna-fokus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--warna-aksen-lembut);
+    color: var(--warna-teks);
+  }
+}
+
+@layer components {
+  /* Motif identitas "potongan HUD": sudut kanan atas dipotong diagonal. */
+  .potongan-hud {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  /*
+   * Varian kartu: sudut dipotong secara visual dengan segitiga warna latar + goresan aksen,
+   * sehingga border kartu tetap utuh (clip-path akan menghapus border di sudut).
+   */
+  .sudut-hud::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    background: linear-gradient(225deg, var(--warna-aksen) 50%, transparent 50%);
+  }
+
+  /* clip-path memotong outline luar, jadi cincin fokus elemen berpotongan dibuat inset. */
+  .potongan-hud:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
