@@ -9,6 +9,7 @@ import {
   type ArtikelTransisi,
   type KodeTolak,
 } from '@/domain/editorial/transisi'
+import { rencanaNotifikasi } from '@/domain/editorial/notifikasi'
 import { revalidasiKonten } from '@/lib/revalidasi'
 
 export interface PermintaanTransisi {
@@ -51,10 +52,63 @@ async function kunciArtikel(req: PayloadRequest, id: number): Promise<void> {
   await db.execute(sql`select id from articles where id = ${id} for update`)
 }
 
+const idDari = (r: unknown): number | null => {
+  if (r == null) return null
+  const id = typeof r === 'object' ? (r as { id?: unknown }).id : r
+  return id == null ? null : Number(id)
+}
+
+/** Membuat notifikasi in-app untuk transisi ini (dalam transaksi yang sama). Aktor tidak dikirimi. */
+async function buatNotifikasi(
+  req: PayloadRequest,
+  artikel: { id: number; title?: string | null; author?: unknown },
+  ke: StatusArtikel,
+  notes: string | null,
+  idAktor: number | null,
+): Promise<void> {
+  const rencana = rencanaNotifikasi(artikel.title ?? 'Tanpa judul', ke, notes)
+  if (!rencana) return
+  let penerima: number[]
+  if (rencana.penerima === 'penulis') {
+    const penulis = idDari(artikel.author)
+    penerima = penulis === null ? [] : [penulis]
+  } else {
+    const { docs } = await req.payload.find({
+      collection: 'users',
+      overrideAccess: true,
+      depth: 0,
+      limit: 100,
+      pagination: false,
+      select: { role: true },
+      where: {
+        and: [
+          { role: { in: ['super-admin', 'admin', 'editor'] } },
+          { status: { equals: 'aktif' } },
+        ],
+      },
+      req,
+    })
+    penerima = docs.map((d) => d.id)
+  }
+  for (const recipient of penerima.filter((id) => id !== idAktor)) {
+    await req.payload.create({
+      collection: 'notifications',
+      overrideAccess: true,
+      req,
+      data: {
+        recipient,
+        type: rencana.type,
+        message: rencana.message,
+        link: `/admin/collections/articles/${artikel.id}`,
+      },
+    })
+  }
+}
+
 /**
  * Menjalankan satu transisi status artikel (TDD §6.1) dalam satu transaksi DB:
  * kunci baris → baca dengan hak akses aktor → validasi domain → patch artikel →
- * entri `editorial-reviews` → entri `audit-logs`. Gagal di langkah mana pun = tidak ada yang tersimpan.
+ * entri `editorial-reviews` → entri `audit-logs` → `notifications`. Gagal di langkah mana pun = tidak ada yang tersimpan.
  */
 export async function jalankanTransisi({
   req,
@@ -131,6 +185,14 @@ export async function jalankanTransisi({
       overrideAccess: true,
       req,
     })
+
+    await buatNotifikasi(
+      req,
+      { id, title: artikel.title, author: artikel.author },
+      ke,
+      hasil.review.notes,
+      hasil.review.actor === null ? null : Number(hasil.review.actor),
+    )
 
     if (transaksiBaru) await commitTransaction(req)
     // Hook afterChange sudah merevalidasi, tetapi sebelum commit; ulangi agar render berikutnya
