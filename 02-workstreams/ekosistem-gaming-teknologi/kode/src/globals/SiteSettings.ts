@@ -1,9 +1,11 @@
 import type { GlobalConfig } from 'payload'
 
 import { isAdminPlus, type PenggunaAkses } from '@/access/peran'
+import { hookRevalidasiGlobal } from '@/lib/revalidasi'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
+  hooks: { afterChange: [hookRevalidasiGlobal] },
   label: 'Pengaturan Situs',
   access: {
     read: () => true,

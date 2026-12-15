@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { bacaPublished, kelolaAdminPlus } from '@/access/perusahaan'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -14,7 +15,11 @@ export const Services: CollectionConfig = {
     update: kelolaAdminPlus,
     delete: kelolaAdminPlus,
   },
-  hooks: { beforeValidate: [hookSlugUnik('services', 'slug', 'title')] },
+  hooks: {
+    beforeValidate: [hookSlugUnik('services', 'slug', 'title')],
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
+  },
   fields: [
     { name: 'title', label: 'Nama layanan', type: 'text', required: true, maxLength: 80 },
     {

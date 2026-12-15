@@ -35,7 +35,7 @@ export function KartuArtikel({
               ? '(min-width: 1024px) 736px, 100vw'
               : '(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw'
           }
-          priority={besar}
+          preload={besar}
           className="aspect-video w-full object-cover"
         />
       ) : (

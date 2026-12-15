@@ -11,6 +11,7 @@ import {
 } from '@/access/peran'
 import { periksaPerubahanPengguna } from '@/domain/pengguna/aturan'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { hookRevalidasiHapus, hookRevalidasiPenulis } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
@@ -65,6 +66,8 @@ export const Users: CollectionConfig = {
     },
   },
   hooks: {
+    afterChange: [hookRevalidasiPenulis],
+    afterDelete: [hookRevalidasiHapus],
     beforeLogin: [
       ({ user }) => {
         if (pengguna(user)?.status === 'nonaktif') {

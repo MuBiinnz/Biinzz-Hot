@@ -2,6 +2,7 @@ import path from 'path'
 import { APIError, type CollectionConfig } from 'payload'
 
 import { isAktif, isEditorPlus, type PenggunaAkses } from '@/access/peran'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const UKURAN_MAKS_MEDIA = 5 * 1024 * 1024 // 5 MB (TDD §8)
 export const MIME_MEDIA = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
@@ -23,6 +24,8 @@ export const Media: CollectionConfig = {
     delete: ({ req: { user } }) => milikSendiriAtauEditor(pengguna(user)),
   },
   hooks: {
+    afterChange: [hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
     beforeOperation: [
       ({ operation, req }) => {
         const file = req.file

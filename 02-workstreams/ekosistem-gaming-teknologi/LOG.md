@@ -265,3 +265,22 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 74 E2E mode CI ✓;
   - cek visual desktop terang dan 360 px gelap ✓. Judul daftar diberi `break-words` agar kata kunci panjang tidak meluap.
 - **PR:** #34
+
+### PUB-09 gambar, cache, revalidasi
+- **Dikerjakan:**
+  - data cache untuk semua query publik (`denganCache`, tag `konten`, revalidate 60 dtk), termasuk pengaturan situs, halaman terbit, dan sitemap;
+  - hook revalidasi di articles, categories, tags, media, services, portfolio-items, pages, pengaturan situs; users hanya bila profil publik berubah; contact-leads tidak menyentuh cache;
+  - `priority` → `preload` pada `next/image` (Next 16); semua gambar sudah memakai `sizes`.
+- **Keputusan:**
+  - tidak memakai ISR halaman penuh karena build akan butuh DB. Hasilnya setara untuk pengunjung: render HTML murah, query DB dicache;
+  - satu tag kasar `konten` dipilih agar tidak ada ketergantungan cache yang terlewat; konten jarang berubah, jadi biayanya kecil.
+- **Temuan:** test unit sempat gagal karena `beforeEach(() => mock.mockReset())` mengembalikan fungsi mock, yang lalu dijalankan Vitest sebagai cleanup. Kode produksi benar; test diperbaiki dan diberi komentar.
+- **Verifikasi:**
+  - 220 test unit + integrasi ✓;
+  - build dan 76 E2E mode CI ✓ (termasuk ubah layanan via REST → judul baru langsung tampil);
+  - uji manual: ubah DB langsung (tanpa hook) → halaman tetap lama (cache aktif) → setelah > 60 dtk berganti ✓.
+- **PR:** #35
+
+## W2 selesai — 2026-12-15
+- Semua task PUB-01 s.d. PUB-09 selesai (PR #27–#35). Laporan: [hasil/2026-12-15-w2-delivery-gate.md](hasil/2026-12-15-w2-delivery-gate.md).
+- **Berhenti di sini:** W3 menunggu persetujuan user (aturan dokumen induk: satu milestone, lalu minta persetujuan).

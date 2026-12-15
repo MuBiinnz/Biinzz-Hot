@@ -27,8 +27,8 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-// Render per request: site settings are read from the DB, and the build must not
-// depend on a database. Data caching is added in W2 (revalidation by tag).
+// Render per request agar build tidak bergantung pada DB. Query DB-nya dicache
+// (`src/lib/cache.ts`, tag `konten`) dan dihapus oleh hook CMS saat konten berubah.
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
