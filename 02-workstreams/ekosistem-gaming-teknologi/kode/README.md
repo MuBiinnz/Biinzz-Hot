@@ -75,7 +75,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - nomor halaman yang rusak jatuh ke halaman 1, halaman di luar rentang menghasilkan 404;
   - query ada di `src/lib/berita/query.ts` dan selalu berjalan sebagai visitor, jadi aturan visibilitas tetap di access koleksi;
   - menu "Berita" aktif (`aria-current="true"`) juga di detail, kategori, tag, dan penulis.
-- **Workflow editorial (EDT-01–05, EDT-07):**
+- **Workflow editorial (EDT-01–08):**
   - state machine murni di `src/domain/editorial/transisi.ts` (`canTransition`, `applyTransition`, `daftarTransisi`, aktor `SISTEM`);
   - `POST /api/articles/:id/transition` `{to, notes?, publishAt?}` (`src/lib/editorial/endpoint-transisi.ts`) → 200 `{doc}`, atau 400 body rusak, 401 tanpa sesi, 403 tidak berwenang, 404 tidak ada/bukan milik, 409 transisi tidak sah, 422 syarat belum terpenuhi;
   - `jalankanTransisi` (`src/lib/editorial/transisi-server.ts`) bekerja dalam satu transaksi: kunci baris `FOR UPDATE` (dua editor bersamaan → hanya satu berhasil), baca dengan hak akses aktor, patch, entri `editorial-reviews`, entri `audit-logs`;
@@ -83,6 +83,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - penjadwalan (EDT-05): pengunjung melihat artikel `scheduled` tepat saat jadwal tiba (aturan visibilitas). Job Payload `rapikanJadwalArtikel` (`src/jobs/index.ts`, antrean `jadwal`, cron `0 */5 * * * *`) lalu mengubah statusnya menjadi `published` lewat transisi sistem (`src/lib/editorial/jadwal.ts`). `autoRun` butuh server Node yang hidup terus (`next start`), bukan serverless; dimatikan saat test. Menjalankan/mengantrekan job lewat API hanya admin+;
   - notifikasi in-app (EDT-07): koleksi `notifications` (tersembunyi dari menu); dibuat oleh transisi dalam transaksi yang sama (submit → semua editor+ aktif; keputusan/terbit/arsip → penulis; aktor tidak dikirimi); penerima hanya bisa membaca miliknya dan mengisi `readAt`;
   - dashboard editorial (`src/components/admin/DasborEditorial.tsx`, `admin.components.beforeDashboard`, data dari `src/lib/editorial/dasbor.ts` dengan hak akses pengguna): artikel saya per status, catatan editor terakhir (contributor), notifikasi + tandai dibaca, antrean review (editor+);
+  - riwayat revisi (EDT-08): versi Payload artikel dibaca editor+ semua, contributor hanya versi artikel miliknya (`bacaVersiArtikel`, `readVersions`). Pulihkan versi (restore) mengembalikan isi saja; `status`, `publishAt`, `publishedAt` tetap milik transisi (akses field "nilai sama boleh" + guard `beforeChange` yang hanya dilewati `context.transisi`). Panel status menampilkan 5 "Riwayat status" terakhir (dari → ke, pelaku atau "Sistem", waktu, catatan editor) dari `editorial-reviews`;
   - `editorial-reviews` dan `audit-logs` append-only (create/update/delete ditutup untuk semua peran). Contributor hanya membaca riwayat artikel miliknya; audit hanya admin+.
 - **Identitas & undangan (EDT-06):**
   - pendaftaran publik mati: akun hanya dibuat admin+ (`first-register` hanya saat DB belum punya pengguna);

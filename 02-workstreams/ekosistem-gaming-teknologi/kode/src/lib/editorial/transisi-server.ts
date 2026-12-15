@@ -159,6 +159,8 @@ export async function jalankanTransisi({
       data: hasil.patch,
       depth: 0,
       overrideAccess: true,
+      // Menandai perubahan status sah; hook Articles mengunci status untuk update lain.
+      context: { transisi: true },
       req,
     })
     await payload.create({

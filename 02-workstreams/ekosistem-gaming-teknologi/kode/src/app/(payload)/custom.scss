@@ -50,6 +50,43 @@
     color: var(--theme-error-500);
     font-weight: 600;
   }
+
+  &__riwayat {
+    padding-top: calc(var(--base) * 0.6);
+    border-top: 1px solid var(--theme-elevation-150);
+
+    h4 {
+      margin: 0 0 calc(var(--base) * 0.4);
+      font-size: 0.9rem;
+    }
+
+    ol {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--base) * 0.5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    blockquote {
+      margin: 0.2rem 0 0;
+      padding-left: calc(var(--base) * 0.5);
+      border-left: 3px solid var(--theme-elevation-400);
+      white-space: pre-wrap;
+    }
+  }
+
+  &__meta {
+    color: var(--theme-elevation-800);
+    font-size: 0.8rem;
+  }
 }
 
 // Dashboard editorial (EDT-07).

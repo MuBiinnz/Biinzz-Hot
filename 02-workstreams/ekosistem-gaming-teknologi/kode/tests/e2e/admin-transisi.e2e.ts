@@ -64,4 +64,8 @@ test('panel transisi di admin: kirim, review, minta revisi dengan catatan wajib'
   await panel.getByRole('button', { name: 'Minta revisi' }).click()
   await expect(panel.getByRole('heading', { name: 'Status: Perlu revisi' })).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Kirim ulang ke editor' })).toBeVisible()
+  // EDT-08: catatan editor tampil di riwayat status panel.
+  await expect(panel.locator('.panel-transisi__riwayat blockquote').first()).toHaveText(
+    'Tambahkan sumber resmi.',
+  )
 })
