@@ -8,7 +8,7 @@ import {
   ubahArtikel,
 } from '@/access/editorial'
 import { isEditorPlus, type PenggunaAkses } from '@/access/peran'
-import { STATUS_ARTIKEL, hitungWaktuBaca } from '@/domain/editorial/artikel'
+import { OPSI_STATUS, hitungWaktuBaca } from '@/domain/editorial/artikel'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { validasiUrlHttp } from '@/lib/url'
 import { endpointTransisi } from '@/lib/editorial/endpoint-transisi'
@@ -68,6 +68,14 @@ export const Articles: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'panelTransisi',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/PanelTransisi#PanelTransisi' },
+      },
+    },
     { name: 'title', label: 'Judul', type: 'text', required: true, maxLength: 140 },
     {
       name: 'slug',
@@ -117,7 +125,7 @@ export const Articles: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'draft',
-      options: STATUS_ARTIKEL.map((s) => ({ label: s, value: s })),
+      options: OPSI_STATUS,
       access: hanyaLewatTransisi,
       admin: { position: 'sidebar', readOnly: true },
     },

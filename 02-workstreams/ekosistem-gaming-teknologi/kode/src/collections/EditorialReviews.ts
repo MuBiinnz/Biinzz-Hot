@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 
 import { isAktif, isEditorPlus, type PenggunaAkses } from '@/access/peran'
-import { STATUS_ARTIKEL } from '@/domain/editorial/artikel'
+import { OPSI_STATUS } from '@/domain/editorial/artikel'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
@@ -13,7 +13,7 @@ const bacaReview: Access = ({ req: { user } }) => {
   return { 'article.author': { equals: u.id } }
 }
 
-const opsiStatus = STATUS_ARTIKEL.map((s) => ({ label: s, value: s }))
+const opsiStatus = OPSI_STATUS
 
 /**
  * Riwayat transisi artikel (TDD §4.1). Append-only: dibuat HANYA oleh endpoint transisi

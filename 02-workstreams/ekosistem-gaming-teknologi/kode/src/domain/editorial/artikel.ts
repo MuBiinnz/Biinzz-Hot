@@ -1,6 +1,6 @@
 import type { Where } from 'payload'
 
-/** Status artikel (TDD §6.1). Transisinya ditegakkan di W3; di W2 status diatur editor+. */
+/** Status artikel (TDD §6.1). Hanya berubah lewat transisi (`./transisi.ts`). */
 export const STATUS_ARTIKEL = [
   'draft',
   'submitted',
@@ -13,6 +13,21 @@ export const STATUS_ARTIKEL = [
   'archived',
 ] as const
 export type StatusArtikel = (typeof STATUS_ARTIKEL)[number]
+
+/** Label status untuk admin dan dashboard. */
+export const LABEL_STATUS: Record<StatusArtikel, string> = {
+  draft: 'Draf',
+  submitted: 'Dikirim ke editor',
+  in_review: 'Sedang direview',
+  revision_requested: 'Perlu revisi',
+  rejected: 'Ditolak',
+  approved: 'Disetujui',
+  scheduled: 'Terjadwal',
+  published: 'Terbit',
+  archived: 'Diarsipkan',
+}
+
+export const OPSI_STATUS = STATUS_ARTIKEL.map((s) => ({ label: LABEL_STATUS[s], value: s }))
 
 /** Status tempat contributor masih boleh mengubah isi artikelnya sendiri (TDD §5.2). */
 export const STATUS_BOLEH_DIUBAH_PENULIS: StatusArtikel[] = ['draft', 'revision_requested']

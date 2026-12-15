@@ -1,0 +1,50 @@
+// Panel transisi status artikel (EDT-04).
+.panel-transisi {
+  margin-bottom: var(--base);
+  padding: calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+
+  &__judul {
+    margin: 0 0 calc(var(--base) * 0.5);
+    font-size: 1rem;
+  }
+
+  &__info {
+    margin: 0;
+    color: var(--theme-elevation-800);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.4);
+
+    textarea,
+    input {
+      width: 100%;
+      padding: calc(var(--base) * 0.4);
+      border: 1px solid var(--theme-elevation-400);
+      border-radius: var(--style-radius-s);
+      background: var(--theme-input-bg);
+      color: var(--theme-text);
+      font: inherit;
+    }
+  }
+
+  &__tombol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--base) * 0.4);
+
+    .btn {
+      margin: 0;
+    }
+  }
+
+  &__galat {
+    margin: calc(var(--base) * 0.5) 0 0;
+    color: var(--theme-error-500);
+    font-weight: 600;
+  }
+}

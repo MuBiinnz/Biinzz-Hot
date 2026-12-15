@@ -313,3 +313,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - uji mutasi: tanpa kunci baris, test transisi bersamaan gagal (dua-duanya "berhasil"); dengan kunci lulus;
   - test akses artikel diperbarui (status diabaikan untuk admin pun; IDOR baca/ubah/hapus);
   - 279 test unit + integrasi ✓, typecheck dan lint ✓, build ✓, 80 E2E mode CI ✓ (termasuk 401/400/409/422/404 dan PATCH status diabaikan).
+
+### EDT-04 tombol transisi di admin
+- **Dikerjakan:**
+  - panel "Status" di sidebar edit artikel (field `ui` → `src/components/admin/PanelTransisi.tsx`), memanggil endpoint transisi lalu memuat ulang halaman;
+  - tombol hanya dari `daftarTransisi` (peran + status), berlabel kata kerja (`aksi-transisi.ts`: "Kirim ke editor", "Mulai review", "Minta revisi", "Setujui", "Jadwalkan", "Terbitkan sekarang", "Batalkan jadwal", "Arsipkan", "Terbitkan ulang", dll.);
+  - minta revisi/tolak membuka isian catatan wajib, jadwalkan membuka `datetime-local` (zona waktu perangkat), arsipkan meminta konfirmasi;
+  - tombol dikunci dengan pesan "Simpan perubahan dulu" bila form punya perubahan belum disimpan, agar yang dikirim ke review sama dengan yang tersimpan;
+  - label status berbahasa Indonesia (`LABEL_STATUS`) di select status dan riwayat editorial.
+- **Temuan:** versi pertama memakai `<form>` di dalam panel. Karena panel berada di dalam form dokumen Payload, tombolnya malah menyimpan dokumen (form bersarang tidak sah di HTML). Diganti `div` + tombol `type="button"`; Enter di input jadwal dicegat agar tidak menyimpan dokumen. E2E menangkap masalah ini.
+- **Verifikasi:**
+  - unit label/isian ✓, 200 test unit ✓, typecheck dan lint ✓, build ✓;
+  - 82 E2E mode CI ✓, termasuk E2E panel admin (kirim → review → minta revisi tanpa catatan = error tampil → dengan catatan = Perlu revisi → tombol "Kirim ulang ke editor");
+  - cek visual: desktop 1280 terang dan mobile 390 gelap, termasuk keadaan error. Warna memakai token tema admin Payload.
