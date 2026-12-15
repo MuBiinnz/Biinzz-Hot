@@ -216,3 +216,22 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - build dan 50 E2E mode CI ✓;
   - cek visual desktop terang dan mobile gelap ✓.
 - **PR:** #31
+
+### PUB-06 form kontak & pasang iklan
+- **Dikerjakan:**
+  - koleksi `contact-leads` (TDD §4.1) + migrasi `20261215_045430_contact_leads`; create publik ditutup, kelola admin+, IP disimpan sebagai hash;
+  - skema Zod `validasiLead` dengan pesan galat per bidang dalam Bahasa Indonesia;
+  - server action `kirimKontak` / `kirimPasangIklan` → `prosesLead`: honeypot, validasi, Turnstile (opsional via env, gagal-tertutup), batas 5/jam per IP, simpan, log notifikasi;
+  - halaman `/kontak` (form + kontak langsung dari pengaturan situs) dan `/pasang-iklan` (4 format slot sesuai TDD, tanpa harga karena paket dibahas langsung);
+  - komponen form `AreaTeks`, `Pilihan`, `Centang`; form memakai `useActionState`, nilai isian dipertahankan saat galat, fokus pindah ke pesan hasil;
+  - menu: "Kontak" ditambahkan; menu desktop kini mulai di `lg` (1024 px) agar 6 tautan muat; footer: tautan "Pasang iklan";
+  - CTA beranda dan detail layanan kini menuju `/kontak` (detail layanan memilih layanannya otomatis).
+- **Keputusan:**
+  - notifikasi email belum dibuat karena adapter email belum ada; lead tetap tersimpan dan tercatat di log;
+  - Turnstile tidak wajib di dev/CI; perlu diisi sebelum rilis.
+- **Temuan:** bidang kosong sempat menampilkan "Nama minimal 2 karakter"; kini "Nama wajib diisi" (ada test).
+- **Verifikasi:**
+  - 189 test unit + integrasi ✓ (termasuk 8 test integrasi lead: honeypot, rate limit, layanan tak terbit, akses API);
+  - build dan 56 E2E mode CI ✓;
+  - cek visual `/kontak` desktop, state galat mobile, `/pasang-iklan`, header 900 px ✓.
+- **PR:** #32

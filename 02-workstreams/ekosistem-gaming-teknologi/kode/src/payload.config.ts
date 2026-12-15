@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
+import { ContactLeads } from './collections/ContactLeads'
 import { Pages } from './collections/Pages'
 import { PortfolioItems } from './collections/PortfolioItems'
 import { Services } from './collections/Services'
@@ -28,7 +29,17 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Articles, Categories, Tags, Services, PortfolioItems, Pages],
+  collections: [
+    Users,
+    Media,
+    Articles,
+    Categories,
+    Tags,
+    Services,
+    PortfolioItems,
+    Pages,
+    ContactLeads,
+  ],
   globals: [SiteSettings],
   upload: { limits: { fileSize: UKURAN_MAKS_MEDIA } },
   editor: lexicalEditor(),

@@ -45,3 +45,26 @@ describe('parseEnv', () => {
     }
   })
 })
+
+describe('parseEnv: Turnstile', () => {
+  const dasar = {
+    DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+    PAYLOAD_SECRET: 'x'.repeat(32),
+  }
+
+  it('boleh kosong keduanya atau terisi keduanya', () => {
+    expect(() => parseEnv(dasar)).not.toThrow()
+    expect(() =>
+      parseEnv({ ...dasar, TURNSTILE_SITE_KEY: 'situs', TURNSTILE_SECRET_KEY: 'rahasia' }),
+    ).not.toThrow()
+  })
+
+  it('hanya satu yang terisi ditolak tanpa menampilkan nilainya', () => {
+    expect(() => parseEnv({ ...dasar, TURNSTILE_SITE_KEY: 'situs-publik' })).toThrow(/berpasangan/)
+    try {
+      parseEnv({ ...dasar, TURNSTILE_SECRET_KEY: 'nilai-rahasia-xyz' })
+    } catch (e) {
+      expect(String(e)).not.toContain('nilai-rahasia-xyz')
+    }
+  })
+})

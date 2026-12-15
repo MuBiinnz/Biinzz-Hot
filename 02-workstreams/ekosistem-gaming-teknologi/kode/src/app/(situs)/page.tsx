@@ -22,7 +22,7 @@ function TautanSemua({ href, children }: { href: string; children: string }) {
 }
 
 export default async function BerandaPage() {
-  const [{ hero, kontak }, berita, layanan] = await Promise.all([
+  const [{ hero }, berita, layanan] = await Promise.all([
     ambilPengaturanSitus(),
     ambilDaftarArtikel({ halaman: 1, limit: JUMLAH_BERITA }),
     daftarLayanan(),
@@ -112,11 +112,7 @@ export default async function BerandaPage() {
           Ceritakan kebutuhanmu. Kami bantu dari profil perusahaan sampai aplikasi mobile.
         </p>
         <div className="mt-6">
-          {kontak?.email ? (
-            <Tombol href={`mailto:${kontak.email}`}>Kirim email ke tim kami</Tombol>
-          ) : (
-            <Tombol href="/layanan">Lihat layanan</Tombol>
-          )}
+          <Tombol href="/kontak">Hubungi kami</Tombol>
         </div>
       </section>
     </div>
