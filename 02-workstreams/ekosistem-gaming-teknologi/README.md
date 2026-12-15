@@ -54,8 +54,8 @@
 | EDT-03 Endpoint transisi + review + audit | ✅ Done | #37 |
 | EDT-04 Tombol transisi di admin | ✅ Done | #38 |
 | EDT-05 Penjadwalan | ✅ Done | #39 |
-| EDT-06 Undangan kontributor + kunci login | Ready | |
-| EDT-07 Dashboard kontributor + notifikasi | Backlog | |
+| EDT-06 Undangan kontributor + kunci login | ✅ Done | #40 |
+| EDT-07 Dashboard kontributor + notifikasi | Ready | |
 | EDT-08 Riwayat revisi | Backlog | |
 
 ## Kriteria selesai

@@ -11,6 +11,8 @@ import {
 } from '@/access/peran'
 import { periksaPerubahanPengguna } from '@/domain/pengguna/aturan'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { endpointUndangan } from '@/lib/pengguna/endpoint-undangan'
+import { hookPenggunaSetelahHapus, hookPenggunaSetelahUbah } from '@/lib/pengguna/hook-pengguna'
 import { hookRevalidasiHapus, hookRevalidasiPenulis } from '@/lib/revalidasi'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
@@ -65,9 +67,10 @@ export const Users: CollectionConfig = {
       return { id: { not_equals: u.id } }
     },
   },
+  endpoints: [endpointUndangan],
   hooks: {
-    afterChange: [hookRevalidasiPenulis],
-    afterDelete: [hookRevalidasiHapus],
+    afterChange: [hookRevalidasiPenulis, hookPenggunaSetelahUbah],
+    afterDelete: [hookRevalidasiHapus, hookPenggunaSetelahHapus],
     beforeLogin: [
       ({ user }) => {
         if (pengguna(user)?.status === 'nonaktif') {
@@ -102,6 +105,14 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'panelUndangan',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/PanelUndangan#PanelUndangan' },
+      },
+    },
     { name: 'name', label: 'Nama', type: 'text', required: true },
     {
       name: 'role',
