@@ -326,3 +326,16 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - unit label/isian ✓, 200 test unit ✓, typecheck dan lint ✓, build ✓;
   - 82 E2E mode CI ✓, termasuk E2E panel admin (kirim → review → minta revisi tanpa catatan = error tampil → dengan catatan = Perlu revisi → tombol "Kirim ulang ke editor");
   - cek visual: desktop 1280 terang dan mobile 390 gelap, termasuk keadaan error. Warna memakai token tema admin Payload.
+
+### EDT-05 penjadwalan
+- **Dikerjakan:**
+  - `terbitkanJadwalJatuhTempo` (`kode/src/lib/editorial/jadwal.ts`): artikel `scheduled` yang jadwalnya ≤ sekarang diterbitkan lewat transisi sistem satu per satu (maks. 100 per putaran); satu gagal tidak menghentikan yang lain;
+  - job Payload `rapikanJadwalArtikel` (`kode/src/jobs/index.ts`): antrean `jadwal`, cron `0 */5 * * * *`, `autoRun` di server Node, mati saat test; akses run/queue/cancel lewat API hanya admin+ (bawaan Payload: semua pengguna panel admin);
+  - migrasi `20261215_082338_jobs_jadwal` (tabel `payload_jobs`, `payload_jobs_log`, `payload_jobs_stats`).
+- **Keputusan:** pengunjung sudah melihat artikel tepat saat jadwal tiba lewat aturan visibilitas (sejak PUB-02), jadi jeda job ≤ 5 menit hanya memengaruhi status di admin, riwayat, dan audit, bukan tampilan publik.
+- **Temuan:** di DB test yang kosong, pengguna pertama otomatis menjadi super-admin (hook first-user), sehingga "editor" di satu test ternyata super-admin. Test diberi akun super-admin lebih dulu.
+- **Verifikasi:**
+  - test unit tepi waktu visibilitas (tepat pada jadwal = tampil, 1 ms sebelum = belum) ✓;
+  - 4 test integrasi (hanya yang jatuh tempo, riwayat oleh sistem, tidak diproses ulang, tepi waktu, job lewat antrean, akses run admin+) ✓; 285 test unit + integrasi ✓;
+  - build ✓, 82 E2E mode CI ✓;
+  - uji nyata di `next start`: artikel dijadwalkan 08:32:30Z → tick cron 08:35:00Z mengubahnya menjadi `published` (publishedAt = jadwal), riwayat `scheduled → published` tanpa aktor, log `jadwal artikel dirapikan {diterbitkan: 1}` ✓.

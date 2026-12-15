@@ -75,11 +75,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - nomor halaman yang rusak jatuh ke halaman 1, halaman di luar rentang menghasilkan 404;
   - query ada di `src/lib/berita/query.ts` dan selalu berjalan sebagai visitor, jadi aturan visibilitas tetap di access koleksi;
   - menu "Berita" aktif (`aria-current="true"`) juga di detail, kategori, tag, dan penulis.
-- **Workflow editorial (EDT-01–04):**
+- **Workflow editorial (EDT-01–05):**
   - state machine murni di `src/domain/editorial/transisi.ts` (`canTransition`, `applyTransition`, `daftarTransisi`, aktor `SISTEM`);
   - `POST /api/articles/:id/transition` `{to, notes?, publishAt?}` (`src/lib/editorial/endpoint-transisi.ts`) → 200 `{doc}`, atau 400 body rusak, 401 tanpa sesi, 403 tidak berwenang, 404 tidak ada/bukan milik, 409 transisi tidak sah, 422 syarat belum terpenuhi;
   - `jalankanTransisi` (`src/lib/editorial/transisi-server.ts`) bekerja dalam satu transaksi: kunci baris `FOR UPDATE` (dua editor bersamaan → hanya satu berhasil), baca dengan hak akses aktor, patch, entri `editorial-reviews`, entri `audit-logs`;
   - panel status di sidebar artikel (`src/components/admin/PanelTransisi.tsx`, field `ui`): hanya tombol dari `daftarTransisi`; revisi/tolak minta catatan, jadwal minta waktu, arsip minta konfirmasi; tombol dikunci selama ada perubahan belum disimpan; error server tampil di `role="alert"`. Panel memakai `div`, bukan `form`, karena berada di dalam form dokumen Payload;
+  - penjadwalan (EDT-05): pengunjung melihat artikel `scheduled` tepat saat jadwal tiba (aturan visibilitas). Job Payload `rapikanJadwalArtikel` (`src/jobs/index.ts`, antrean `jadwal`, cron `0 */5 * * * *`) lalu mengubah statusnya menjadi `published` lewat transisi sistem (`src/lib/editorial/jadwal.ts`). `autoRun` butuh server Node yang hidup terus (`next start`), bukan serverless; dimatikan saat test. Menjalankan/mengantrekan job lewat API hanya admin+;
   - `editorial-reviews` dan `audit-logs` append-only (create/update/delete ditutup untuk semua peran). Contributor hanya membaca riwayat artikel miliknya; audit hanya admin+.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
