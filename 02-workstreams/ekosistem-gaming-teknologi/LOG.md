@@ -559,3 +559,9 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Belum:** skor Lighthouse. `npx -y lighthouse` ditahan oleh pengaman sesi karena mengunduh paket baru; menunggu izin pemilik.
 - **Catatan lingkungan:** server lokal sempat macet di prompt migrasi Payload karena `seed:dev` mem-push skema ke DB sementara; penanda push (batch -1) dihapus dari DB sementara itu saja.
 - **Verifikasi:** eslint, prettier ✓; E2E smoke + tata-letak 24 lulus; cek visual ikon dan cincin fokus (kontak, gelap).
+
+### QA-04 Lighthouse (run lokal)
+- **Dikerjakan:** Lighthouse 13.8.0 mobile (izin pemilik untuk satu kali `npx -y lighthouse`) di 7 halaman, server production lokal + DB sementara.
+- **Hasil:** a11y 100 di semua halaman; best practices 100 kecuali `/kontak` 96 (diperbaiki) dan `/tentang` 96 (404, belum terbit); SEO 100 kecuali `/cari` (sengaja noindex) dan `/tentang` (404); performa 93–99, kecuali beranda 59 (TBT 2.040 ms). Lighthouse memperingatkan CPU mesin uji di bawah patokan; DOM beranda kecil (168 elemen), dan ukur ulang Playwright memberi TBT beranda 121–726 ms, berayun sama seperti halaman artikel, jadi tidak ada perbaikan kode yang dibenarkan. Target beranda ≥ 90 diukur ulang di staging.
+- **Temuan & perbaikan:** `/kontak` mencatat pelanggaran CSP `script-src` eval: `FormLead` mengimpor konstanta dari `domain/lead/skema.ts` sehingga zod masuk bundle klien, dan zod 4 menguji JIT dengan `Function("")`. Konstanta dipindah ke `domain/lead/konstanta.ts` (tanpa zod), `skema.ts` mengekspor ulang. Test `keamanan.e2e` kini juga merekam event `securitypolicyviolation` (eval yang ditangkap try/catch tidak muncul di konsol, makanya lolos di QA-03).
+- **Verifikasi:** tsc, eslint, prettier, vitest lead ✓; build production ulang: `/kontak` 0 pelanggaran CSP, tidak ada `Function("")` di chunk klien; E2E penuh di DB uji kosong (lihat PR).
