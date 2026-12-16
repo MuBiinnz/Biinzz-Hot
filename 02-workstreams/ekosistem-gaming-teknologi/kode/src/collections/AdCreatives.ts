@@ -4,6 +4,7 @@ import { kelolaIklan } from '@/access/iklan'
 import { hookCreativeSebelumHapus } from '@/lib/iklan/hook-iklan'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 import { FORMAT_IKLAN, LABEL_FORMAT, STATUS_PERSETUJUAN } from '@/domain/iklan/konstanta'
+import { hookAuditHapus } from '@/lib/audit'
 
 const urlHttps = (v: unknown) => {
   if (typeof v !== 'string' || !v) return 'URL tujuan wajib diisi.'
@@ -27,7 +28,7 @@ export const AdCreatives: CollectionConfig = {
   hooks: {
     afterChange: [hookRevalidasiUbah],
     beforeDelete: [hookCreativeSebelumHapus],
-    afterDelete: [hookRevalidasiHapus],
+    afterDelete: [hookAuditHapus, hookRevalidasiHapus],
   },
   fields: [
     {

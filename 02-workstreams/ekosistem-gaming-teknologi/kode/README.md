@@ -91,6 +91,8 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - email undangan hanya dikirim bila adapter email sungguhan terpasang (adapter bawaan `console` dianggap belum terpasang); akun baru buatan admin otomatis dikirimi undangan saat itu. Token tidak pernah masuk log atau audit;
   - kunci login: 5 kali gagal → terkunci 10 menit (sandi benar pun ditolak);
   - audit akun (`src/lib/pengguna/hook-pengguna.ts`): dibuat, perubahan peran/status/izin iklan, dihapus, undangan dibuat.
+  - audit penghapusan (`src/lib/audit.ts`, `<koleksi>.dihapus`) untuk artikel, kategori, tag, layanan, portofolio, halaman, media, lead, pengiklan, kampanye, creative. Judul ikut dicatat kecuali untuk koleksi berisi data pribadi (lead): di sana hanya id. Penghapusan yang ditolak tidak tercatat;
+  - audit pengaturan situs (`site-settings.diubah`): nama field yang berubah, plus nilai sebelum/sesudah untuk kill switch iklan dan analitik. Simpan tanpa perubahan tidak dicatat.
 - **Iklan (ADS-01, ADS-02):**
   - koleksi grup "Iklan": `advertisers`, `campaigns` (pembayaran dicatat manual, tanpa data kartu), `ad-creatives` (URL tujuan wajib https, alt wajib, bobot 1–10, label default "Iklan"), `ad-slots`;
   - akses (`src/access/iklan.ts`): admin+, atau editor dengan flag `canManageAds`. Contributor tidak pernah, walau flag tercentang;
@@ -108,7 +110,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - penempatan: `beranda-atas` (di bawah hero), `artikel-tengah` (setelah isi), `artikel-sidebar` (desktop: artikel menjadi kolom kiri hanya bila iklan samping tayang; mobile: setelah isi);
   - perubahan kampanye, creative, dan slot merevalidasi cache publik.
 - **Event impresi & klik (ADS-04):**
-  - setiap iklan yang tayang membawa token HMAC-SHA256 (`src/domain/iklan/metrik.ts`, kunci turunan `PAYLOAD_SECRET`) berisi creative, kampanye, slot, dan waktu terbit; masa berlaku 30 menit;
+  - setiap iklan yang tayang membawa token HMAC-SHA256 (`src/domain/iklan/metrik.ts`; rahasia `AD_TOKEN_SECRET`, atau `PAYLOAD_SECRET` bila kosong, lalu diturunkan per keperluan) berisi creative, kampanye, slot, dan waktu terbit; masa berlaku 30 menit;
   - impresi: `PemantauIklan` mengirim `POST /api/iklan/event` sekali, setelah ≥ 50% kotak terlihat selama 1 detik (`sendBeacon`, cadangan `fetch keepalive`). Respons selalu 204;
   - klik: tautan iklan menuju `GET /api/iklan/klik/:token` → 302 ke URL tujuan (https saja). Token palsu → 302 ke `/`; token sah yang kedaluwarsa tetap diarahkan tetapi tidak dihitung;
   - event ditolak bila: token tidak sah/kedaluwarsa, user-agent bot/headless/kosong, lebih dari 60 event per menit per pengunjung (pembatas di memori, cukup untuk satu server), creative bukan milik kampanye, atau kampanye di luar periode tayang;

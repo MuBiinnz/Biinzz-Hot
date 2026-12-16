@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { getEnv } from '@/lib/env'
+import { rahasiaTokenIklan } from '@/lib/env'
 import { catatEvent } from '@/lib/iklan/event'
 import { ambilIp } from '@/lib/lead/keamanan'
 import { logger } from '@/lib/logger'
@@ -36,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
       token,
       ip: ambilIp(request.headers),
       userAgent: request.headers.get('user-agent'),
-      rahasia: getEnv().PAYLOAD_SECRET,
+      rahasia: rahasiaTokenIklan(),
     })
     const tujuan = tujuanAman(hasil.destinationUrl)
     if (tujuan) return arahkan(tujuan)

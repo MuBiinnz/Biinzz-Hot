@@ -9,6 +9,12 @@ const envSchema = z
       .string({ error: 'wajib diisi' })
       .min(32, 'minimal 32 karakter (buat dengan: openssl rand -hex 32)'),
     NEXT_PUBLIC_SITE_URL: z.url('harus berupa URL').default('http://localhost:3000'),
+    // Kunci token iklan (TDD §11.2). Opsional: tanpa nilai, kunci diturunkan dari PAYLOAD_SECRET.
+    // Diisi terpisah agar token iklan bisa dirotasi tanpa mengganti PAYLOAD_SECRET.
+    AD_TOKEN_SECRET: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.string().min(32, 'minimal 32 karakter (buat dengan: openssl rand -hex 32)').optional(),
+    ),
     // Cloudflare Turnstile (anti-spam form). Opsional: tanpa kunci, widget tidak tampil dan
     // verifikasi dilewati (honeypot + rate limit tetap aktif). Wajib diisi sebelum rilis (W5).
     TURNSTILE_SITE_KEY: z.string().min(1).optional(),
@@ -43,4 +49,9 @@ let cache: Env | undefined
 export function getEnv(): Env {
   cache ??= parseEnv(process.env)
   return cache
+}
+
+/** Rahasia untuk token HMAC iklan: `AD_TOKEN_SECRET`, atau `PAYLOAD_SECRET` bila kosong. */
+export function rahasiaTokenIklan(env: Env = getEnv()): string {
+  return env.AD_TOKEN_SECRET ?? env.PAYLOAD_SECRET
 }

@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { kelolaAdminPlus } from '@/access/perusahaan'
 import { ANGGARAN, STATUS_LEAD, SUMBER_LEAD } from '@/domain/lead/skema'
+import { hookAuditHapus } from '@/lib/audit'
 
 /**
  * Lead dari form kontak & pasang iklan. Dibuat HANYA lewat Server Action (overrideAccess),
@@ -16,6 +17,7 @@ export const ContactLeads: CollectionConfig = {
     description: 'Permintaan dari form Kontak dan Pasang Iklan.',
   },
   defaultSort: '-createdAt',
+  hooks: { afterDelete: [hookAuditHapus] },
   access: {
     create: () => false,
     read: kelolaAdminPlus,

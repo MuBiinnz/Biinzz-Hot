@@ -488,3 +488,13 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Hasil:** ✅ PASS. Laporan: `hasil/2026-12-16-w4-delivery-gate.md`.
 - **Bukti:** 528 test unit + integrasi, 98 E2E tanpa flaky, CI hijau (#48 merah ditutup #49), cek visual desktop/mobile terang/gelap.
 - **Berikutnya:** W5 menunggu persetujuan user.
+
+### Cek menyeluruh W4 (permintaan user) + perbaikan audit
+- **Perintah user:** "apakah W4 sudah selesai hingga tuntas cek menyeluruh jikalau sudah lanjut ke W5".
+- **Yang dicek:** setiap acceptance criteria ADS-01–06 di backlog; TDD §4.1 (field dan aturan koleksi iklan), §5.2 (matriks izin iklan dan laporan), §6.2–6.4, §7.3 (endpoint), §8 (audit), §9 (fraud klik, open redirect); migrasi dibandingkan skema (generate migrasi pada DB kosong: tidak ada selisih); `robots.txt` menutup `/api/`.
+- **Celah ditemukan (TDD §8 audit log):**
+  - perubahan site settings tidak diaudit, jadi kill switch iklan bisa dinyalakan/dimatikan tanpa jejak;
+  - "penghapusan apa pun" belum diaudit: hanya akun pengguna. Pengiklan, kampanye, creative (W4) dan koleksi konten lain (celah sejak W2) tidak tercatat.
+- **Perbaikan:** hook `hookAuditHapus` di semua koleksi yang bisa dihapus dan `hookAuditPengaturan` di site settings (`src/lib/audit.ts`). Lead hanya dicatat id-nya (tanpa nama/email).
+- **Celah kecil lain:** TDD §11.2 mencantumkan `AD_TOKEN_SECRET`, sedangkan token iklan memakai kunci turunan `PAYLOAD_SECRET`. Ditambahkan `AD_TOKEN_SECRET` opsional (≥ 32 karakter); kosong = tetap memakai `PAYLOAD_SECRET`, jadi environment yang ada tidak rusak dan token iklan bisa dirotasi terpisah.
+- **Verifikasi:** 2 unit env baru; 5 integrasi audit (hapus kampanye/tag tercatat dengan aktor dan judul, hapus lead tanpa data pribadi, hapus yang ditolak tidak tercatat, kill switch nyala/mati dengan nilai dari/ke, simpan tanpa perubahan tidak dicatat).

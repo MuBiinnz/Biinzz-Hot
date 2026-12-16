@@ -2,6 +2,7 @@ import { APIError, type CollectionConfig } from 'payload'
 
 import { bacaPublik, kelolaEditorPlus } from '@/access/editorial'
 import { hookSlugUnik } from '@/lib/slug-unik'
+import { hookAuditHapus } from '@/lib/audit'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const Categories: CollectionConfig = {
@@ -17,7 +18,7 @@ export const Categories: CollectionConfig = {
   },
   hooks: {
     afterChange: [hookRevalidasiUbah],
-    afterDelete: [hookRevalidasiHapus],
+    afterDelete: [hookAuditHapus, hookRevalidasiHapus],
     beforeValidate: [hookSlugUnik('categories', 'slug', 'name')],
     beforeDelete: [
       // Kategori yang masih dipakai artikel tidak boleh dihapus (TDD §4.2, restrict).

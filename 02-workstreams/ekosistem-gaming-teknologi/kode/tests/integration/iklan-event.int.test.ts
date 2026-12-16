@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { MASA_TOKEN_MS, PembatasEvent, buatToken } from '@/domain/iklan/metrik'
-import { getEnv } from '@/lib/env'
+import { rahasiaTokenIklan } from '@/lib/env'
 import { catatEvent } from '@/lib/iklan/event'
 import type { AdCreative, Campaign, User } from '@/payload-types'
 
@@ -58,7 +58,7 @@ const jumlahEvent = async (c: Pick<AdCreative, 'id'> = creative) =>
 
 beforeAll(async () => {
   payload = await getTestPayload()
-  rahasia = getEnv().PAYLOAD_SECRET
+  rahasia = rahasiaTokenIklan()
   await buatPengguna(payload, 'super-admin')
   admin = await buatPengguna(payload, 'admin')
   kontributor = await buatPengguna(payload, 'contributor', { canManageAds: true })

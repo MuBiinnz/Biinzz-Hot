@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { kelolaIklan } from '@/access/iklan'
 import { hookPengiklanSebelumHapus } from '@/lib/iklan/hook-iklan'
+import { hookAuditHapus } from '@/lib/audit'
 
 export const Advertisers: CollectionConfig = {
   slug: 'advertisers',
@@ -12,7 +13,10 @@ export const Advertisers: CollectionConfig = {
     defaultColumns: ['companyName', 'contactName', 'status', 'updatedAt'],
   },
   access: { read: kelolaIklan, create: kelolaIklan, update: kelolaIklan, delete: kelolaIklan },
-  hooks: { beforeDelete: [hookPengiklanSebelumHapus] },
+  hooks: {
+    afterDelete: [hookAuditHapus],
+    beforeDelete: [hookPengiklanSebelumHapus],
+  },
   fields: [
     { name: 'companyName', label: 'Nama perusahaan', type: 'text', required: true, maxLength: 120 },
     { name: 'contactName', label: 'Nama kontak', type: 'text', required: true, maxLength: 120 },

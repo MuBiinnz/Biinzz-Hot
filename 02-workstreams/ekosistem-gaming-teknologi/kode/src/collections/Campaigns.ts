@@ -12,6 +12,7 @@ import {
 import { hookKampanyeAuditBayar, hookKampanyeSebelumHapus } from '@/lib/iklan/hook-iklan'
 import { endpointLaporanKampanye } from '@/lib/iklan/laporan'
 import { endpointTransisiKampanye } from '@/lib/iklan/transisi-kampanye'
+import { hookAuditHapus } from '@/lib/audit'
 
 /** Field yang hanya berubah lewat endpoint transisi kampanye (TDD §5.3). */
 const FIELD_TRANSISI = ['status', 'statusReason'] as const
@@ -53,7 +54,7 @@ export const Campaigns: CollectionConfig = {
       },
     ],
     afterChange: [hookKampanyeAuditBayar, hookRevalidasiUbah],
-    afterDelete: [hookRevalidasiHapus],
+    afterDelete: [hookAuditHapus, hookRevalidasiHapus],
     beforeDelete: [hookKampanyeSebelumHapus],
   },
   fields: [
