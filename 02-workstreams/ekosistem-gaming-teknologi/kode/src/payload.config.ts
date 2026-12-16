@@ -69,6 +69,8 @@ export default buildConfig({
   // GraphQL tidak dipakai (TDD §7.3, asumsi A7): memperkecil permukaan serangan.
   graphQL: { disable: true },
   secret: env.PAYLOAD_SECRET,
+  // CSRF (TDD §9): cookie sesi hanya diterima dari origin situs sendiri.
+  csrf: [new URL(env.NEXT_PUBLIC_SITE_URL).origin],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

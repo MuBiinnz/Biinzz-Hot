@@ -72,6 +72,17 @@ docker compose -p biinzzhot-edge --env-file .env.edge -f compose.edge.yml logs -
 Log app berupa JSON terstruktur dengan `requestId`. Pesan error ke pengguna menyertakan
 `requestId` yang sama, jadi cari dengan `logs app | grep <requestId>`.
 
+Gejala keamanan yang wajar (QA-03):
+
+- **Admin "keluar sendiri" saat menyimpan**: `NEXT_PUBLIC_SITE_URL` di `.env.<lingkungan>` tidak
+  sama persis dengan alamat di browser. Nilai itu juga origin CSRF Payload: cookie dari origin
+  lain diabaikan. Samakan (termasuk `https://`), lalu deploy ulang.
+- **Login dibalas "Terlalu banyak percobaan dari jaringan Anda"**: 10 login gagal dari satu IP
+  dalam 15 menit. Tunggu 15 menit, atau restart app (`./dc.sh <L> restart app`) bila IP kantor
+  sendiri yang terblokir. Riwayatnya ada di admin → Log audit, aksi `users.login_gagal`.
+- **Editor JSON kosong di admin**: CSP `/admin` mengizinkan `cdn.jsdelivr.net` untuk editor Monaco.
+  Bila jaringan memblokir CDN itu, field JSON tampil kosong; field lain tidak terpengaruh.
+
 ## 4. Rollback
 
 1. Lihat tag sebelumnya: `tail -n 5 .riwayat-production`.

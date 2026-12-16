@@ -25,5 +25,7 @@ export default defineConfig({
     url: `${BASE_URL}/api/sehat`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Origin CSRF Payload = NEXT_PUBLIC_SITE_URL: samakan dengan port E2E bila tidak diisi.
+    env: { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? BASE_URL },
   },
 })
