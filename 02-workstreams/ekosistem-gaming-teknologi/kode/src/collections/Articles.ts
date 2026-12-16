@@ -14,6 +14,7 @@ import { hookSlugUnik } from '@/lib/slug-unik'
 import { validasiUrlHttp } from '@/lib/url'
 import { endpointTransisi } from '@/lib/editorial/endpoint-transisi'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
+import { hookAuditHapus } from '@/lib/audit'
 
 const pengguna = (u: unknown) => u as PenggunaAkses | null
 
@@ -58,7 +59,7 @@ export const Articles: CollectionConfig = {
   },
   hooks: {
     afterChange: [hookRevalidasiUbah],
-    afterDelete: [hookRevalidasiHapus],
+    afterDelete: [hookAuditHapus, hookRevalidasiHapus],
     beforeValidate: [hookSlugUnik('articles', 'slug', 'title')],
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {

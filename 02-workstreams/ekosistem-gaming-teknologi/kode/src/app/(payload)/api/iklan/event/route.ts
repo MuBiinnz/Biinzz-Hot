@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { getEnv } from '@/lib/env'
+import { rahasiaTokenIklan } from '@/lib/env'
 import { catatEvent } from '@/lib/iklan/event'
 import { ambilIp } from '@/lib/lead/keamanan'
 import { logger } from '@/lib/logger'
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       token: body.token,
       ip: ambilIp(request.headers),
       userAgent: request.headers.get('user-agent'),
-      rahasia: getEnv().PAYLOAD_SECRET,
+      rahasia: rahasiaTokenIklan(),
     })
   } catch (err) {
     if (!(err instanceof SyntaxError)) logger.error('event iklan gagal', { err })

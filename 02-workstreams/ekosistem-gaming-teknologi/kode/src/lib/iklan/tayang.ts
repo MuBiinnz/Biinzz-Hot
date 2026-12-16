@@ -5,7 +5,7 @@ import { isCreativeEligible, pilihBerbobot, type KandidatTayang } from '@/domain
 import type { FormatIklan, KunciSlot, StatusKampanye } from '@/domain/iklan/konstanta'
 import { buatToken } from '@/domain/iklan/metrik'
 import { denganCache } from '@/lib/cache'
-import { getEnv } from '@/lib/env'
+import { rahasiaTokenIklan } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { halamanTerbit } from '@/lib/perusahaan/query'
 import type { Media } from '@/payload-types'
@@ -161,7 +161,7 @@ export async function ambilIklanSlot(
         slotKey: publik.slotKey,
         issuedAt: now.getTime(),
       },
-      getEnv().PAYLOAD_SECRET,
+      rahasiaTokenIklan(),
     )
     const kebijakan = (await halamanTerbit()).has('kebijakan-iklan')
     return { ...publik, token, kebijakan }

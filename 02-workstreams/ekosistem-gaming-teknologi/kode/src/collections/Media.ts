@@ -2,6 +2,7 @@ import path from 'path'
 import { APIError, type CollectionConfig } from 'payload'
 
 import { isAktif, isEditorPlus, type PenggunaAkses } from '@/access/peran'
+import { hookAuditHapus } from '@/lib/audit'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 
 export const UKURAN_MAKS_MEDIA = 5 * 1024 * 1024 // 5 MB (TDD §8)
@@ -25,7 +26,7 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     afterChange: [hookRevalidasiUbah],
-    afterDelete: [hookRevalidasiHapus],
+    afterDelete: [hookAuditHapus, hookRevalidasiHapus],
     beforeOperation: [
       ({ operation, req }) => {
         const file = req.file

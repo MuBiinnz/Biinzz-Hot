@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseEnv } from './env'
+import { parseEnv, rahasiaTokenIklan } from './env'
 
 const valid = {
   DATABASE_URL: 'postgres://user:pass@localhost:5433/biinzzhot',
@@ -65,6 +65,32 @@ describe('parseEnv: Turnstile', () => {
       parseEnv({ ...dasar, TURNSTILE_SECRET_KEY: 'nilai-rahasia-xyz' })
     } catch (e) {
       expect(String(e)).not.toContain('nilai-rahasia-xyz')
+    }
+  })
+})
+
+describe('parseEnv: AD_TOKEN_SECRET', () => {
+  const dasar = {
+    DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+    PAYLOAD_SECRET: 'p'.repeat(32),
+  }
+
+  it('kosong = memakai PAYLOAD_SECRET', () => {
+    expect(rahasiaTokenIklan(parseEnv(dasar))).toBe('p'.repeat(32))
+    expect(rahasiaTokenIklan(parseEnv({ ...dasar, AD_TOKEN_SECRET: '' }))).toBe('p'.repeat(32))
+  })
+
+  it('terisi = dipakai; terlalu pendek ditolak tanpa menampilkan nilainya', () => {
+    expect(rahasiaTokenIklan(parseEnv({ ...dasar, AD_TOKEN_SECRET: 'i'.repeat(32) }))).toBe(
+      'i'.repeat(32),
+    )
+    expect(() => parseEnv({ ...dasar, AD_TOKEN_SECRET: 'pendek-rahasia' })).toThrow(
+      /AD_TOKEN_SECRET/,
+    )
+    try {
+      parseEnv({ ...dasar, AD_TOKEN_SECRET: 'pendek-rahasia' })
+    } catch (e) {
+      expect(String(e)).not.toContain('pendek-rahasia')
     }
   })
 })

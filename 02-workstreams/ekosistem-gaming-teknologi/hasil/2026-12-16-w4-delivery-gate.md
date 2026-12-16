@@ -47,3 +47,13 @@
 2. Nyalakan kill switch iklan di `Pengaturan situs` saat kampanye pertama siap.
 3. Hal yang masih terbuka dari W2/W3: penyedia email, kunci Turnstile, `NEXT_PUBLIC_SITE_URL`, halaman legal lain, centang layanan "Tampil di situs", `seed:dev` dijalankan sendiri.
 4. Tindak lanjut W5: audit login gagal berulang, bahasa admin Indonesia, penyimpanan bersama untuk pembatas laju bila server lebih dari satu.
+
+## Tambahan: cek menyeluruh setelah gate (2026-12-16)
+
+Atas permintaan user, W4 dicek ulang terhadap backlog dan TDD (§4.1, §5.2, §6.2–6.4, §7.3, §8, §9) serta migrasi DB.
+
+- **Celah:** TDD §8 meminta audit untuk perubahan site settings dan "penghapusan apa pun". Keduanya belum ada, sehingga kill switch iklan dan penghapusan kampanye/pengiklan/creative tidak meninggalkan jejak.
+- **Ditutup di #51:** audit `site-settings.diubah` (nilai kill switch sebelum/sesudah) dan `<koleksi>.dihapus` untuk semua koleksi yang bisa dihapus (lead tanpa data pribadi). 5 integrasi baru.
+- **Celah kecil:** TDD §11.2 menyebut `AD_TOKEN_SECRET`; kini tersedia sebagai variabel opsional (kosong = `PAYLOAD_SECRET`), juga di #51.
+- **Lainnya sesuai:** acceptance criteria ADS-01–06, matriks izin iklan dan laporan, endpoint §7.3, kontrol fraud dan open redirect, migrasi sinkron dengan skema.
+- **Status gate:** tetap ✅ PASS setelah #51.
