@@ -86,6 +86,10 @@ export const SiteSettings: GlobalConfig = {
       label: 'Iklan aktif (kill switch)',
       type: 'checkbox',
       defaultValue: false,
+      admin: {
+        description:
+          'Matikan untuk menyembunyikan semua iklan di seluruh situs dalam hitungan detik. Kampanye, jadwal, dan laporan tidak berubah.',
+      },
     },
     { name: 'analyticsEnabled', label: 'Analitik aktif', type: 'checkbox', defaultValue: false },
   ],

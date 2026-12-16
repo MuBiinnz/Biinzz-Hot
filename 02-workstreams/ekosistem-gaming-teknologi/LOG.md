@@ -466,3 +466,14 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - E2E: setelah impresi dan klik tercatat, laporan API berisi 1 impresi, 1 klik, CTR 1, dan panel admin menampilkan "100,00%" serta creative-nya ✓ desktop + mobile;
   - cek visual panel laporan desktop terang dan mobile gelap ✓.
   - suite E2E penuh 96 lulus tanpa flaky.
+
+### ADS-06 kill switch dan kebijakan iklan
+- **Dikerjakan:** E2E kill switch untuk ketiga slot, keterangan field kill switch di admin, tautan "Tentang iklan" di label sponsor menuju halaman kebijakan iklan.
+- **Keputusan:**
+  - halaman `/kebijakan-iklan` sudah ada sejak PUB-04 (halaman CMS). Isinya tetap ditulis pemilik; tidak ada teks kebijakan yang dikarang. Tautan di label hanya muncul bila halamannya terbit, sehingga tidak pernah ada tautan ke 404;
+  - kill switch hanya mengatur tayang. Token yang terbit sebelum dimatikan (paling lama 30 menit) masih bisa mencatat impresi/klik dari halaman yang sudah terbuka, karena iklannya memang terlihat oleh pembaca.
+- **Verifikasi:**
+  - integrasi: tautan kebijakan muncul saat halaman terbit, hilang saat ditarik ✓;
+  - E2E: kampanye di tiga slot tampil di beranda dan artikel; setelah kill switch dimatikan, tidak ada satu pun slot di kedua halaman ✓ desktop + mobile;
+  - cek visual label + tautan (desktop terang, mobile gelap; target tautan 24 px) dan keterangan kill switch di admin ✓;
+  - 528 test unit + integrasi ✓, typecheck dan lint ✓, build ✓, suite E2E penuh 98 lulus tanpa flaky.
