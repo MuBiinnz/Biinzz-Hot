@@ -392,3 +392,29 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 ### W3 selesai
 - Delivery Gate W3: **PASS** (`hasil/2026-12-15-w3-delivery-gate.md`). EDT-01 s.d. EDT-08 selesai lewat PR #36–#42; 310 test unit + integrasi, 90 E2E, CI hijau.
 - W4 (Advertising MVP) menunggu persetujuan user.
+
+## 2026-12-16
+
+### W4 dimulai: ADS-01 koleksi iklan + ADS-02 alur kampanye
+- **Perintah user:** "lanjutkan hingga tuntas" (jawaban atas pertanyaan persetujuan W4).
+- **Dikerjakan:**
+  - koleksi `advertisers`, `campaigns` (+ pembayaran manual), `ad-creatives`, `ad-slots` + migrasi `20261216_032913_iklan`; akses admin+ atau editor ber-flag `canManageAds`;
+  - slot iklan dibuat oleh `onInit` (bukan INSERT di migrasi), karena DB dev dan test memakai push, bukan migrasi;
+  - hook hapus aman (pengiklan berkampanye, kampanye non-draf/ber-creative → 409) dan audit pembayaran;
+  - domain murni kampanye (§6.2), endpoint transisi dalam satu transaksi + kunci baris, job perapian status, panel status admin.
+- **Keputusan:**
+  - `active → completed` saat `now ≥ endAt` (TDD menulis `now > endAt`), agar konsisten dengan periode tayang setengah-terbuka `startAt ≤ now < endAt` di §6.3;
+  - transisi tambahan yang tidak disebut TDD tetapi dibutuhkan: `scheduled/paused → completed` (periode lewat) dan `paused → active` hanya dalam periode;
+  - pengajuan butuh minimal satu slot; penjadwalan butuh periode yang belum lewat;
+  - ADS-01 dan ADS-02 digabung dalam satu PR karena koleksi kampanye memuat keduanya.
+- **Temuan:**
+  - FK Payload `ON DELETE SET NULL` pada relasi wajib (kampanye → pengiklan, creative → kampanye) akan membuat penghapusan gagal dengan galat DB (pola yang sama dengan bug notifikasi EDT-07). Ditutup dengan hook `beforeDelete` dan pesan yang jelas;
+  - tes konkurensi pertama salah desain: `under_review → awaiting_payment` lalu `→ rejected` memang sah berurutan. Diganti dua persetujuan bersamaan. Mutasi tanpa kunci baris: tes gagal 2 dari 3 kali; dengan kunci: lulus 4 dari 4;
+  - cek visual menemukan tombol "Tayangkan sekarang"/"Selesaikan" muncul sebelum waktunya (pasti ditolak server). `daftarTransisiKampanye` kini menyaring transisi yang syarat waktunya belum terpenuhi;
+  - E2E `admin-transisi` (EDT-04) sempat flaky di profil mobile: muat ulang halaman admin > 5 detik. Batas tunggu setelah reload dinaikkan ke 15 detik;
+  - lingkungan: cache browser Playwright kosong pagi ini (semua E2E gagal saat launch). Chromium untuk Playwright 1.66.0 dipasang ulang; bukan dependensi baru.
+- **Verifikasi:**
+  - 115 test unit domain iklan (termasuk tabel 10×10 transisi), 11 integrasi koleksi iklan, 8 integrasi transisi kampanye ✓;
+  - 443 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E penuh 92 lulus tanpa flaky; E2E kampanye (buat via API → status di body diabaikan → 401/400 → panel: ajukan, tinjau, setujui, jadwalkan ditolak tanpa alasan lalu berhasil dengan override) ✓ desktop + mobile;
+  - cek visual form dan daftar kampanye desktop terang, mobile gelap ✓.

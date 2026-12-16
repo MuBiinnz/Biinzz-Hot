@@ -91,6 +91,16 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - email undangan hanya dikirim bila adapter email sungguhan terpasang (adapter bawaan `console` dianggap belum terpasang); akun baru buatan admin otomatis dikirimi undangan saat itu. Token tidak pernah masuk log atau audit;
   - kunci login: 5 kali gagal → terkunci 10 menit (sandi benar pun ditolak);
   - audit akun (`src/lib/pengguna/hook-pengguna.ts`): dibuat, perubahan peran/status/izin iklan, dihapus, undangan dibuat.
+- **Iklan (ADS-01, ADS-02):**
+  - koleksi grup "Iklan": `advertisers`, `campaigns` (pembayaran dicatat manual, tanpa data kartu), `ad-creatives` (URL tujuan wajib https, alt wajib, bobot 1–10, label default "Iklan"), `ad-slots`;
+  - akses (`src/access/iklan.ts`): admin+, atau editor dengan flag `canManageAds`. Contributor tidak pernah, walau flag tercentang;
+  - slot tetap (`beranda-atas`, `artikel-tengah`, `artikel-sidebar`) dibuat otomatis saat Payload mulai (`onInit` → `pastikanSlotIklan`, idempoten). Slot tidak bisa dibuat/dihapus dari admin, hanya dinyalakan/dimatikan dan diubah ukurannya;
+  - hapus aman: pengiklan yang masih punya kampanye dan kampanye non-draf atau yang punya creative ditolak (409);
+  - state machine kampanye murni (`src/domain/iklan/kampanye.ts`, TDD §6.2) + `POST /api/campaigns/:id/transition` `{to, reason?, override?}` (401/403/404/409/422, kunci baris `FOR UPDATE`, audit `kampanye.transisi`). Status hanya berubah lewat endpoint ini;
+  - jadwalkan butuh pembayaran lunas ≥ harga, atau override dengan alasan (tercatat di status dan audit); jeda/tolak/batal wajib alasan; pengajuan butuh minimal satu slot;
+  - `statusEfektif`: kampanye terjadwal dihitung tayang/selesai menurut jam; job `rapikanStatusKampanye` (antrean `jadwal`, tiap 5 menit) merapikan status tersimpan;
+  - panel status di sidebar kampanye (`PanelKampanye`): hanya tombol yang sah untuk status dan jam sekarang; alasan/override diminta di panel;
+  - audit `kampanye.pembayaran` setiap kali daftar pembayaran berubah (jumlah saja, tanpa nomor referensi).
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

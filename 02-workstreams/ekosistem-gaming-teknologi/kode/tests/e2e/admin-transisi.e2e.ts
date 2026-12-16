@@ -12,6 +12,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 // EDT-04: tombol transisi kontekstual di panel admin; error server tampil jelas.
+// Panel memuat ulang halaman admin setelah transisi; di profil mobile CI muatan ulang bisa > 5 detik.
+const SETELAH_RELOAD = { timeout: 15_000 }
+
 test('panel transisi di admin: kirim, review, minta revisi dengan catatan wajib', async ({
   page,
 }, info) => {
@@ -50,10 +53,14 @@ test('panel transisi di admin: kirim, review, minta revisi dengan catatan wajib'
   await expect(panel.getByRole('button', { name: 'Terbitkan sekarang' })).toHaveCount(0)
 
   await panel.getByRole('button', { name: 'Kirim ke editor' }).click()
-  await expect(panel.getByRole('heading', { name: 'Status: Dikirim ke editor' })).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Status: Dikirim ke editor' })).toBeVisible(
+    SETELAH_RELOAD,
+  )
 
   await panel.getByRole('button', { name: 'Mulai review' }).click()
-  await expect(panel.getByRole('heading', { name: 'Status: Sedang direview' })).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Status: Sedang direview' })).toBeVisible(
+    SETELAH_RELOAD,
+  )
   await expect(panel.getByRole('button', { name: 'Setujui' })).toBeVisible()
 
   await panel.getByRole('button', { name: 'Minta revisi' }).click()
@@ -62,7 +69,9 @@ test('panel transisi di admin: kirim, review, minta revisi dengan catatan wajib'
 
   await panel.getByLabel('Catatan untuk penulis (wajib)').fill('Tambahkan sumber resmi.')
   await panel.getByRole('button', { name: 'Minta revisi' }).click()
-  await expect(panel.getByRole('heading', { name: 'Status: Perlu revisi' })).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Status: Perlu revisi' })).toBeVisible(
+    SETELAH_RELOAD,
+  )
   await expect(panel.getByRole('button', { name: 'Kirim ulang ke editor' })).toBeVisible()
   // EDT-08: catatan editor tampil di riwayat status panel.
   await expect(panel.locator('.panel-transisi__riwayat blockquote').first()).toHaveText(
