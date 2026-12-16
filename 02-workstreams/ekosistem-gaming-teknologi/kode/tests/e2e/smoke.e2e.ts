@@ -20,6 +20,19 @@ test.describe('smoke publik', () => {
     await expect(page).toHaveURL(/\/$/)
   })
 
+  test('beranda tanpa error konsol; ikon situs tersedia', async ({ page }) => {
+    const galat: string[] = []
+    page.on('console', (m) => {
+      if (m.type() === 'error') galat.push(m.text())
+    })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    const ikon = await page.locator('link[rel="icon"]').first().getAttribute('href')
+    expect(ikon).toBeTruthy()
+    expect((await page.request.get(ikon!)).status()).toBe(200)
+    expect(galat).toEqual([])
+  })
+
   test('tidak ada overflow horizontal di beranda', async ({ page }) => {
     await page.goto('/')
     const meluap = await page.evaluate(
