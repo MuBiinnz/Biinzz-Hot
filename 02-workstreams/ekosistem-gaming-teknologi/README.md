@@ -1,7 +1,7 @@
 # Workstream: ekosistem-gaming-teknologi
 
 - **Dibuat:** 2026-12-14
-- **Status:** 🔄 Berjalan
+- **Status:** 🔄 Berjalan (W4 selesai; W5 menunggu persetujuan user)
 - **Tujuan:** Membangun website *Gaming & Technology Digital Ecosystem*. Website ini menggabungkan profil perusahaan dan jasa teknologi, portal berita gaming/teknologi, platform kontributor, dan sistem iklan manual, semuanya di satu fondasi akun dan admin.
 - **Dokumen acuan:** [hasil/2026-12-14-dokumen-induk-v1.md](hasil/2026-12-14-dokumen-induk-v1.md) (PRD, TDD, master prompt, roadmap, workflow, testing plan; disalin dari PDF user).
 - **Hasil W0:**
@@ -18,7 +18,7 @@
 | W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ✅ Selesai ([Delivery Gate](hasil/2026-12-15-w2-delivery-gate.md)) |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ✅ Selesai (Delivery Gate PASS) |
-| W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | 🔄 Berjalan (disetujui user 2026-12-16) |
+| W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ✅ Selesai ([Delivery Gate](hasil/2026-12-16-w4-delivery-gate.md)) |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
 | W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |
 
