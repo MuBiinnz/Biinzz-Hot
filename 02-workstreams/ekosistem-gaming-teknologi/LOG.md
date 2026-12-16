@@ -418,3 +418,15 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 443 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
   - E2E penuh 92 lulus tanpa flaky; E2E kampanye (buat via API → status di body diabaikan → 401/400 → panel: ajukan, tinjau, setujui, jadwalkan ditolak tanpa alasan lalu berhasil dengan override) ✓ desktop + mobile;
   - cek visual form dan daftar kampanye desktop terang, mobile gelap ✓.
+
+### ADS-03 eligibilitas tayang + komponen slot
+- **Dikerjakan:** domain `isCreativeEligible` + `pilihBerbobot`, query kandidat per slot (cache bertag, filter waktu saat render), komponen `SlotIklan`/`KotakIklan`, slot di beranda dan artikel, revalidasi cache untuk koleksi iklan.
+- **Keputusan:**
+  - kandidat di-cache (60 dtk, dihapus saat data iklan berubah), tetapi periode kampanye selalu dicek ulang saat render;
+  - di ADS-03 tautan iklan langsung ke URL tujuan; ADS-04 menggantinya dengan tautan klik bertoken.
+- **Temuan (cek visual):** iklan samping pertama dipasang sebagai kolom di sebelah isi saja, sehingga isi bergeser ke kiri sementara judul tetap di tengah. Diperbaiki: halaman artikel menanyakan iklan samping lebih dulu; bila tayang, seluruh artikel menjadi kolom kiri. Tanpa iklan, tata letak tidak berubah.
+- **Verifikasi:**
+  - 23 test unit eligibilitas (setiap syarat, tepi periode, zona waktu +07:00, distribusi bobot), 15 integrasi tayang (data publik saja, slot tak dipilih, 12 kondisi tidak tayang, kampanye terjadwal yang sedang berjalan tetap tayang) ✓;
+  - 484 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E: iklan tampil di beranda dengan label "Iklan", `rel=sponsored`, rasio 970:250, lalu hilang setelah kampanye dijeda ✓ desktop + mobile; suite E2E penuh 94 lulus tanpa flaky;
+  - cek visual beranda (desktop terang), artikel dengan iklan samping (desktop gelap, 1024 px terang), artikel mobile gelap, dan artikel tanpa iklan (tata letak lama) ✓.

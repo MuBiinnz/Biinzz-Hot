@@ -10,10 +10,12 @@ import { jsonLdNewsArticle } from '@/lib/seo'
 import { metadataSeo, urlSitus } from '@/lib/seo-situs'
 
 import { IsiArtikel } from '@/components/berita/IsiArtikel'
+import { KotakIklan, SlotIklan } from '@/components/iklan/SlotIklan'
 import { KartuArtikel } from '@/components/berita/KartuArtikel'
 import { Lencana } from '@/components/ui/Lencana'
 import { gambarMedia } from '@/lib/berita/gambar'
 import { ambilArtikel, ambilArtikelTerkait, ambilPenulisPublik } from '@/lib/berita/query'
+import { ambilIklanSlot } from '@/lib/iklan/tayang'
 import { formatTanggal } from '@/lib/tanggal'
 import { hrefAman } from '@/lib/url'
 
@@ -41,9 +43,10 @@ export default async function ArtikelPage({ params }: Props) {
   const artikel = await ambilArtikel((await params).slug)
   if (!artikel) notFound()
 
-  const [penulis, terkait] = await Promise.all([
+  const [penulis, terkait, iklanSamping] = await Promise.all([
     ambilPenulisPublik(artikel.author),
     ambilArtikelTerkait(artikel),
+    ambilIklanSlot('artikel-sidebar'),
   ])
   const kategori = typeof artikel.category === 'object' ? artikel.category : null
   const tags = (artikel.tags ?? []).filter((t) => typeof t === 'object')
@@ -70,9 +73,8 @@ export default async function ArtikelPage({ params }: Props) {
     penerbit: { nama: siteName, url: urlSitus('/') },
   })
 
-  return (
-    <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <JsonLd data={jsonLd} />
+  const konten = (
+    <>
       <header className="mx-auto max-w-3xl">
         <div className="flex flex-wrap items-center gap-3">
           {kategori && (
@@ -126,6 +128,8 @@ export default async function ArtikelPage({ params }: Props) {
           />
         )}
 
+        <SlotIklan kunci="artikel-tengah" className="mt-10" />
+
         {sumber.length > 0 && (
           <section aria-labelledby="judul-sumber" className="mt-10 border-t border-garis pt-6">
             <h2 id="judul-sumber" className="text-lg font-bold">
@@ -162,6 +166,24 @@ export default async function ArtikelPage({ params }: Props) {
           </ul>
         )}
       </div>
+    </>
+  )
+
+  return (
+    <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd data={jsonLd} />
+      {iklanSamping ? (
+        // Dengan iklan samping: seluruh artikel menjadi kolom kiri agar judul dan isi tetap sejajar.
+        <div className="lg:flex lg:items-start lg:gap-12">
+          <div className="min-w-0 lg:flex-1">{konten}</div>
+          <KotakIklan
+            iklan={iklanSamping}
+            className="mt-10 lg:sticky lg:top-24 lg:mt-0 lg:w-[300px] lg:shrink-0"
+          />
+        </div>
+      ) : (
+        konten
+      )}
 
       {terkait.length > 0 && (
         <section aria-labelledby="judul-terkait" className="mt-16 border-t border-garis pt-10">

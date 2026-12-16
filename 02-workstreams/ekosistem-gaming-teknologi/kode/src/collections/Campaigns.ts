@@ -1,6 +1,7 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { kelolaIklan } from '@/access/iklan'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 import {
   LABEL_STATUS_KAMPANYE,
   METODE_PEMBAYARAN,
@@ -50,7 +51,8 @@ export const Campaigns: CollectionConfig = {
         return data
       },
     ],
-    afterChange: [hookKampanyeAuditBayar],
+    afterChange: [hookKampanyeAuditBayar, hookRevalidasiUbah],
+    afterDelete: [hookRevalidasiHapus],
     beforeDelete: [hookKampanyeSebelumHapus],
   },
   fields: [
