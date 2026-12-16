@@ -1,0 +1,3 @@
+.riwayat-*
+.env.*
+!env.*.example

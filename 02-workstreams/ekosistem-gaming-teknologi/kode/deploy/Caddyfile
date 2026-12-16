@@ -1,0 +1,31 @@
+# DOMAIN = production, STAGING_DOMAIN = staging (keduanya dari .env.edge).
+# Caddy mengurus sertifikat HTTPS otomatis setelah DNS kedua domain mengarah ke VPS.
+
+(umum) {
+	encode zstd gzip
+	request_body {
+		max_size 16MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	import umum
+	# X-Forwarded-For ditimpa dengan IP klien yang dilihat Caddy. Tanpa ini, klien bisa
+	# memalsukan IP (aplikasi memakai entri pertama untuk rate limit dan hash pengunjung).
+	reverse_proxy web-production:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+{$STAGING_DOMAIN} {
+	import umum
+	# Staging tidak boleh diindeks mesin pencari.
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy web-staging:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}

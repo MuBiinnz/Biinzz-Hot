@@ -1,7 +1,7 @@
 # Workstream: ekosistem-gaming-teknologi
 
 - **Dibuat:** 2026-12-14
-- **Status:** 🔄 Berjalan (W4 selesai; W5 menunggu persetujuan user)
+- **Status:** 🔄 Berjalan (W5)
 - **Tujuan:** Membangun website *Gaming & Technology Digital Ecosystem*. Website ini menggabungkan profil perusahaan dan jasa teknologi, portal berita gaming/teknologi, platform kontributor, dan sistem iklan manual, semuanya di satu fondasi akun dan admin.
 - **Dokumen acuan:** [hasil/2026-12-14-dokumen-induk-v1.md](hasil/2026-12-14-dokumen-induk-v1.md) (PRD, TDD, master prompt, roadmap, workflow, testing plan; disalin dari PDF user).
 - **Hasil W0:**
@@ -19,7 +19,7 @@
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ✅ Selesai ([Delivery Gate](hasil/2026-12-15-w2-delivery-gate.md)) |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ✅ Selesai (Delivery Gate PASS) |
 | W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ✅ Selesai ([Delivery Gate](hasil/2026-12-16-w4-delivery-gate.md)) |
-| W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
+| W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | 🔄 Berjalan (disetujui user 2026-12-16) |
 | W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |
 
 ## Status task W1
@@ -67,6 +67,16 @@
 | ADS-04 Token HMAC, event, klik | ✅ Done | #46 |
 | ADS-05 Laporan kampanye | ✅ Done | #47 |
 | ADS-06 Kill switch + kebijakan iklan | ✅ Done | #48 |
+
+## Status task W5
+| Task | Status | PR |
+|---|---|---|
+| QA-01 Docker + compose staging/production + Caddy + RUNBOOK | 🔄 Berjalan | |
+| QA-02 Backup harian ke R2 + restore drill | Ready | |
+| QA-03 Security pass | Ready | |
+| QA-04 A11y & performa | Ready | |
+| QA-05 Konten & legal | Butuh pemilik | |
+| QA-06 Staging acceptance → rilis | Butuh pemilik | |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

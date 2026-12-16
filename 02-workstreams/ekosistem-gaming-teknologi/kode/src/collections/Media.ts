@@ -63,6 +63,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    // Lokal: kode/media. Di container: MEDIA_DIR menunjuk ke volume (deploy/compose.app.yml).
+    staticDir: process.env.MEDIA_DIR || path.resolve(process.cwd(), 'media'),
     mimeTypes: MIME_MEDIA,
     // Original dikonversi ke webp: ukuran kecil, dan metadata EXIF (mis. lokasi GPS) terbuang.
     formatOptions: { format: 'webp', options: { quality: 82 } },

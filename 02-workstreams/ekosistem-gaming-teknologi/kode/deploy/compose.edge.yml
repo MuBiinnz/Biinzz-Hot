@@ -1,0 +1,29 @@
+# Caddy: satu-satunya yang membuka port 80/443, HTTPS otomatis (TDD §11.1).
+# Jalankan sekali:  docker compose -p biinzzhot-edge --env-file .env.edge -f compose.edge.yml up -d
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+      - '${HTTPS_PORT:-443}:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN wajib diisi}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?STAGING_DOMAIN wajib diisi}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  edge:
+    name: biinzzhot-edge
+    external: true

@@ -1,0 +1,72 @@
+# Image Docker aplikasi web (QA-01, TDD §11.3).
+# PR: build + smoke (container + PostgreSQL, /api/sehat harus hijau), tanpa push.
+# Push ke main: build + smoke + push ke GHCR dengan tag sha commit dan `main`.
+name: Image web
+
+on:
+  pull_request:
+    paths:
+      - '02-workstreams/ekosistem-gaming-teknologi/kode/**'
+      - '.github/workflows/image-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - '02-workstreams/ekosistem-gaming-teknologi/kode/**'
+      - '.github/workflows/image-web.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: 02-workstreams/ekosistem-gaming-teknologi/kode
+
+env:
+  IMAGE: ghcr.io/mubiinnz/biinzzhot-web
+
+jobs:
+  image:
+    name: Build, smoke, push image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t "$IMAGE:${{ github.sha }}" .
+
+      - name: Smoke (PostgreSQL + app, migrasi saat start, /api/sehat)
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_USER=biinzz \
+            -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=biinzzhot postgres:17
+          for i in $(seq 1 30); do docker exec db pg_isready -U biinzz -d biinzzhot && break; sleep 2; done
+          docker run -d --name app --network smoke -p 3000:3000 \
+            -e DATABASE_URL=postgres://biinzz:smoke@db:5432/biinzzhot \
+            -e PAYLOAD_SECRET=smoke-secret-smoke-secret-smoke-secret \
+            -e NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+            "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:3000/api/sehat && break
+            sleep 3
+          done
+          curl -fsS http://localhost:3000/api/sehat
+          curl -fsS -o /dev/null -w 'beranda %{http_code}\n' http://localhost:3000/
+          test "$(docker inspect -f '{{.Config.User}}' app)" = app
+
+      - name: Log app (bila gagal)
+        if: failure()
+        run: docker logs app || true
+
+      - name: Push ke GHCR
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:main"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:main"

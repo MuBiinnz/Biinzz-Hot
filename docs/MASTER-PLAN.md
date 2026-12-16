@@ -26,7 +26,7 @@ Acuan: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-dokumen-induk
 | T4 | W2: Public MVP | ✅ Selesai | 2026-12-15 |
 | T5 | W3: Identity & Editorial MVP | ✅ Selesai | 2026-12-15 |
 | T6 | W4: Advertising MVP | ✅ Selesai | 2026-12-16 |
-| T7 | W5: Quality & launch (PASS) | ⏳ Belum | |
+| T7 | W5: Quality & launch (PASS) | 🔄 Berjalan | |
 
 Fase Growth (W6) berada di luar PASS awal.
 
@@ -34,10 +34,11 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Tahap berikutnya
 
-- T7/W5 Quality & launch: **menunggu persetujuan user**. Isi W5: QA-01–QA-06 di `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-14-backlog-mvp.md`.
+- T7/W5 Quality & launch berjalan (disetujui user 2026-12-16). Status per task: `02-workstreams/ekosistem-gaming-teknologi/README.md`. QA-05 (isi legal, merek/domain) dan QA-06 (acceptance, rilis) butuh pemilik.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-16: W4 dicek ulang menyeluruh (celah audit TDD §8 ditutup di #51); W5 disetujui user ("jikalau sudah lanjut ke W5"); T7 dimulai.
 - 2026-12-16: T6/W4 selesai (ADS-01 s.d. ADS-06, PR #44–#49, Delivery Gate PASS); W5 menunggu persetujuan.
 - 2026-12-16: W4 disetujui user ("lanjutkan hingga tuntas"); T6 dimulai.
 - 2026-12-15: T5/W3 selesai (EDT-01 s.d. EDT-08, PR #36–#42, Delivery Gate PASS); W4 menunggu persetujuan. Angka progress dikoreksi ke rumus aturan (✅/total tahap): sebelumnya tertulis 38%, seharusnya 63% untuk T0–T4.
