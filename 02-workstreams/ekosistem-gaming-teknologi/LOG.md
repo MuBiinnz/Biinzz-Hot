@@ -483,3 +483,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Kenapa tetap ter-merge:** skrip PR lokal salah membaca kode keluar `gh pr checks` (1 = gagal) sebagai "tidak ada check", lalu tetap me-merge. Skrip diperbaiki: merge hanya bila setiap check `SUCCESS`/`SKIPPED`/`NEUTRAL`; selain itu berhenti tanpa merge.
 - **Perbaikan:** `payload-types.ts` dibuat ulang dan di-commit (hanya komentar, tanpa perubahan tipe). Main kembali hijau setelah PR ini.
 - **Pelajaran:** setelah mengubah field Payload (termasuk `admin.description`), selalu jalankan `generate:types` + `generate:importmap` dan cek `git status` sebelum commit.
+
+### Delivery Gate W4
+- **Hasil:** ✅ PASS. Laporan: `hasil/2026-12-16-w4-delivery-gate.md`.
+- **Bukti:** 528 test unit + integrasi, 98 E2E tanpa flaky, CI hijau (#48 merah ditutup #49), cek visual desktop/mobile terang/gelap.
+- **Berikutnya:** W5 menunggu persetujuan user.

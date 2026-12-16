@@ -8,7 +8,7 @@ _Dibuat otomatis oleh `scripts/ws.sh index`. Jangan edit manual._
 
 ## Workstream aktif
 
-- [ekosistem-gaming-teknologi](02-workstreams/ekosistem-gaming-teknologi/) — 🔄 Berjalan
+- [ekosistem-gaming-teknologi](02-workstreams/ekosistem-gaming-teknologi/) — 🔄 Berjalan (W4 selesai; W5 menunggu persetujuan user)
 
 ## Catatan harian terbaru
 
