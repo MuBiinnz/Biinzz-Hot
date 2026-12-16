@@ -138,6 +138,7 @@ describe('ADS-03 iklan tayang', () => {
         'label',
         'slotId',
         'slotKey',
+        'token',
         'weight',
         'width',
       ].sort(),

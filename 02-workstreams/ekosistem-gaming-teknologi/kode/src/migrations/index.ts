@@ -7,6 +7,7 @@ import * as migration_20261215_074625_editorial_review_audit from './20261215_07
 import * as migration_20261215_082338_jobs_jadwal from './20261215_082338_jobs_jadwal';
 import * as migration_20261215_090312_notifikasi from './20261215_090312_notifikasi';
 import * as migration_20261216_032913_iklan from './20261216_032913_iklan';
+import * as migration_20261216_041554_event_iklan from './20261216_041554_event_iklan';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261216_032913_iklan.up,
     down: migration_20261216_032913_iklan.down,
-    name: '20261216_032913_iklan'
+    name: '20261216_032913_iklan',
+  },
+  {
+    up: migration_20261216_041554_event_iklan.up,
+    down: migration_20261216_041554_event_iklan.down,
+    name: '20261216_041554_event_iklan'
   },
 ];

@@ -107,6 +107,14 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - `SlotIklan`/`KotakIklan` (`src/components/iklan/SlotIklan.tsx`): tanpa iklan tidak merender apa pun; dengan iklan, label sponsor tampil dan kotak memakai rasio slot (tanpa layout shift). Tautan `rel="sponsored noopener noreferrer"`;
   - penempatan: `beranda-atas` (di bawah hero), `artikel-tengah` (setelah isi), `artikel-sidebar` (desktop: artikel menjadi kolom kiri hanya bila iklan samping tayang; mobile: setelah isi);
   - perubahan kampanye, creative, dan slot merevalidasi cache publik.
+- **Event impresi & klik (ADS-04):**
+  - setiap iklan yang tayang membawa token HMAC-SHA256 (`src/domain/iklan/metrik.ts`, kunci turunan `PAYLOAD_SECRET`) berisi creative, kampanye, slot, dan waktu terbit; masa berlaku 30 menit;
+  - impresi: `PemantauIklan` mengirim `POST /api/iklan/event` sekali, setelah ≥ 50% kotak terlihat selama 1 detik (`sendBeacon`, cadangan `fetch keepalive`). Respons selalu 204;
+  - klik: tautan iklan menuju `GET /api/iklan/klik/:token` → 302 ke URL tujuan (https saja). Token palsu → 302 ke `/`; token sah yang kedaluwarsa tetap diarahkan tetapi tidak dihitung;
+  - event ditolak bila: token tidak sah/kedaluwarsa, user-agent bot/headless/kosong, lebih dari 60 event per menit per pengunjung (pembatas di memori, cukup untuk satu server), creative bukan milik kampanye, atau kampanye di luar periode tayang;
+  - dedupe: kunci `jenis + creative + hash pengunjung + jendela 30 menit` unik di DB (`insert … on conflict do nothing`), aman untuk permintaan bersamaan;
+  - privasi: IP dan user-agent hanya dipakai untuk hash harian bergaram (garam berganti tiap hari UTC); tabel `ad_events` tidak menyimpan IP, user-agent, atau hash pengunjung mentah;
+  - koleksi `ad-events` hanya bisa dibaca admin/`canManageAds`, tidak bisa dibuat/diubah/dihapus dari admin. Creative yang sudah punya event tidak bisa dihapus (409), cukup ubah persetujuannya.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

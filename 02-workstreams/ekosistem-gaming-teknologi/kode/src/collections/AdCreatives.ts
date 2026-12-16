@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { kelolaIklan } from '@/access/iklan'
+import { hookCreativeSebelumHapus } from '@/lib/iklan/hook-iklan'
 import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 import { FORMAT_IKLAN, LABEL_FORMAT, STATUS_PERSETUJUAN } from '@/domain/iklan/konstanta'
 
@@ -23,7 +24,11 @@ export const AdCreatives: CollectionConfig = {
   },
   access: { read: kelolaIklan, create: kelolaIklan, update: kelolaIklan, delete: kelolaIklan },
   // Slot iklan publik membaca koleksi ini lewat cache bertag `konten`.
-  hooks: { afterChange: [hookRevalidasiUbah], afterDelete: [hookRevalidasiHapus] },
+  hooks: {
+    afterChange: [hookRevalidasiUbah],
+    beforeDelete: [hookCreativeSebelumHapus],
+    afterDelete: [hookRevalidasiHapus],
+  },
   fields: [
     {
       name: 'campaign',

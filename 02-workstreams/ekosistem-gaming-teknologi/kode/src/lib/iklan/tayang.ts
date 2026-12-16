@@ -3,7 +3,9 @@ import { getPayload } from 'payload'
 
 import { isCreativeEligible, pilihBerbobot, type KandidatTayang } from '@/domain/iklan/eligibilitas'
 import type { FormatIklan, KunciSlot, StatusKampanye } from '@/domain/iklan/konstanta'
+import { buatToken } from '@/domain/iklan/metrik'
 import { denganCache } from '@/lib/cache'
+import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import type { Media } from '@/payload-types'
 
@@ -20,12 +22,14 @@ export interface IklanTayang {
   label: string
   destinationUrl: string
   weight: number
+  /** Token HMAC untuk impresi dan klik, berlaku 30 menit sejak dipilih (TDD §6.4). */
+  token: string
 }
 
 interface DataSlot {
   adsEnabled: boolean
   slot: KandidatTayang['slot'] & { key: KunciSlot; width: number; height: number }
-  kandidat: (IklanTayang & {
+  kandidat: (Omit<IklanTayang, 'token'> & {
     campaign: KandidatTayang['campaign']
     creative: KandidatTayang['creative']
   })[]
@@ -147,7 +151,16 @@ export async function ambilIklanSlot(
     const pilih = pilihBerbobot(eligible, acak)
     if (!pilih) return null
     const { campaign: _k, creative: _c, ...publik } = pilih
-    return publik
+    const token = buatToken(
+      {
+        creativeId: publik.creativeId,
+        campaignId: publik.campaignId,
+        slotKey: publik.slotKey,
+        issuedAt: now.getTime(),
+      },
+      getEnv().PAYLOAD_SECRET,
+    )
+    return { ...publik, token }
   } catch (err) {
     logger.error('iklan slot gagal dimuat', { slot: key, err })
     return null

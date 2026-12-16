@@ -64,7 +64,7 @@
 | ADS-01 Koleksi iklan + akses | ✅ Done | #44 |
 | ADS-02 Domain kampanye + transisi + audit | ✅ Done | #44 |
 | ADS-03 Eligibilitas + komponen slot | ✅ Done | #45 |
-| ADS-04 Token HMAC, event, klik | Ready | |
+| ADS-04 Token HMAC, event, klik | ✅ Done | #46 |
 | ADS-05 Laporan kampanye | Ready | |
 | ADS-06 Kill switch + kebijakan iklan | Ready | |
 

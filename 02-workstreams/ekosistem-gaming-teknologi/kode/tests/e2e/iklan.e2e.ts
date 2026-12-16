@@ -70,6 +70,13 @@ async function kampanyeTayang(api: APIRequestContext, nama: string): Promise<num
   return k.id
 }
 
+/** Kampanye uji selalu dibatalkan agar tidak ikut tayang di test lain (pemilihan acak berbobot). */
+const batalkan = (api: APIRequestContext, id: number) =>
+  api.post(`/api/campaigns/${id}/transition`, {
+    headers: { Authorization: `JWT ${token}` },
+    data: { to: 'cancelled', reason: 'Selesai uji E2E' },
+  })
+
 const setelIklan = (api: APIRequestContext, adsEnabled: boolean) =>
   api.post('/api/globals/site-settings', {
     headers: { Authorization: `JWT ${token}` },
@@ -113,5 +120,81 @@ test('iklan tayang di beranda dengan label, lalu hilang saat kampanye dijeda', a
     await expect(page.locator('aside[data-slot-iklan]')).toHaveCount(0)
   } finally {
     await setelIklan(request, false)
+    await batalkan(request, id)
   }
+})
+
+// ADS-04: impresi saat terlihat ≥1 detik, klik lewat token, dedupe, dan penolakan diam.
+test.describe('pencatatan impresi & klik', () => {
+  // UA browser biasa: UA bawaan Playwright (HeadlessChrome) sengaja ditolak filter bot.
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  })
+
+  test('impresi dan klik tercatat sekali; token palsu ke beranda', async ({
+    page,
+    request,
+  }, info) => {
+    test.skip(!token, 'DB bukan DB uji kosong: data E2E tidak bisa disiapkan.')
+    test.setTimeout(90_000)
+    const headers = { Authorization: `JWT ${token}` }
+    const nama = `Event E2E ${info.project.name} ${Date.now()}`
+    const id = await kampanyeTayang(request, nama)
+    const jumlah = async (type: string) =>
+      (
+        await (
+          await request.get(
+            `/api/ad-events?where[campaign][equals]=${id}&where[type][equals]=${type}&limit=0`,
+            { headers },
+          )
+        ).json()
+      ).totalDocs as number
+    expect((await setelIklan(request, true)).ok()).toBe(true)
+    try {
+      await page.goto('/')
+      const slot = page.locator('aside[data-slot-iklan="beranda-atas"]')
+      await slot.scrollIntoViewIfNeeded()
+      await expect.poll(() => jumlah('impression'), { timeout: 10_000 }).toBe(1)
+
+      // Muat ulang: pengunjung & jendela 30 menit sama → tidak dihitung lagi.
+      await page.reload()
+      await page.locator('aside[data-slot-iklan="beranda-atas"]').scrollIntoViewIfNeeded()
+      await page.waitForTimeout(2000)
+      expect(await jumlah('impression')).toBe(1)
+
+      // Klik: server mencatat lalu 302 ke URL tujuan dari DB. Diuji lewat HTTP karena Playwright
+      // tidak mencegat navigasi lanjutan setelah redirect ke domain luar.
+      const href = await slot.getByRole('link', { name: `Promo ${nama}` }).getAttribute('href')
+      expect(href).toMatch(/^\/api\/iklan\/klik\//)
+      const klik = await request.get(href!, {
+        maxRedirects: 0,
+        headers: { 'user-agent': await page.evaluate(() => navigator.userAgent) },
+      })
+      expect(klik.status()).toBe(302)
+      expect(klik.headers().location).toBe('https://pengiklan.example/promo')
+      await expect.poll(() => jumlah('click')).toBe(1)
+
+      // Bot: diam-diam 204, tidak dihitung.
+      const tokenIklan = (
+        await (await request.get('/', { headers: { 'user-agent': 'x' } })).text()
+      ).match(/\/api\/iklan\/klik\/([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/)?.[1]
+      expect(tokenIklan).toBeTruthy()
+      const bot = await request.post('/api/iklan/event', {
+        headers: { 'user-agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)' },
+        data: JSON.stringify({ token: tokenIklan }),
+      })
+      expect(bot.status()).toBe(204)
+      expect(await jumlah('impression')).toBe(1)
+
+      // Token palsu atau body rusak: klik ke beranda, event 204.
+      const palsu = await request.get('/api/iklan/klik/palsu.token', { maxRedirects: 0 })
+      expect(palsu.status()).toBe(302)
+      expect(new URL(palsu.headers().location).pathname).toBe('/')
+      expect((await request.post('/api/iklan/event', { data: 'bukan json' })).status()).toBe(204)
+    } finally {
+      await setelIklan(request, false)
+      await batalkan(request, id)
+    }
+  })
 })

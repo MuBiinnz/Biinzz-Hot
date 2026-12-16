@@ -430,3 +430,21 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 484 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
   - E2E: iklan tampil di beranda dengan label "Iklan", `rel=sponsored`, rasio 970:250, lalu hilang setelah kampanye dijeda ✓ desktop + mobile; suite E2E penuh 94 lulus tanpa flaky;
   - cek visual beranda (desktop terang), artikel dengan iklan samping (desktop gelap, 1024 px terang), artikel mobile gelap, dan artikel tanpa iklan (tata letak lama) ✓.
+
+### ADS-04 token HMAC, event impresi dan klik
+- **Dikerjakan:** token bertanda tangan per iklan tayang, endpoint impresi (`POST /api/iklan/event`) dan klik (`GET /api/iklan/klik/:token`), koleksi `ad-events` baca-saja, dedupe di DB, filter bot, pembatas laju, pemantau visibilitas di klien.
+- **Keputusan:**
+  - pembatas laju disimpan di memori proses (60 event/menit per pengunjung). Cukup untuk satu server; bila nanti lebih dari satu instance, perlu penyimpanan bersama;
+  - klik dengan token sah tetapi kedaluwarsa tetap diarahkan ke pengiklan (pembaca tidak dirugikan), hanya tidak dihitung. Token palsu diarahkan ke beranda;
+  - hash pengunjung = HMAC(IP + user-agent, garam harian); hash tidak disimpan, hanya dipakai di kunci dedupe;
+  - filter bot juga menolak "HeadlessChrome", sehingga E2E memakai user-agent Chrome biasa untuk menguji pencatatan;
+  - creative yang sudah punya event tidak bisa dihapus (FK `SET NULL` pada kolom wajib akan gagal di DB; laporan juga butuh datanya).
+- **Temuan:**
+  - DB test dipakai bersama: kampanye uji event yang tayang di `beranda-atas` membuat tes "tidak tayang" ADS-03 gagal. Tes event dipindah ke slot `artikel-tengah` dan kampanye uji dibatalkan di `afterAll`;
+  - E2E meninggalkan kampanye aktif sehingga pemilihan acak sesekali menampilkan iklan lain. Ditambah pembersihan (batalkan kampanye) di setiap tes;
+  - Playwright tidak bisa mencegat navigasi setelah 302 ke domain luar; redirect klik diuji lewat `request.get(..., { maxRedirects: 0 })`.
+- **Verifikasi:**
+  - 10 test unit metrik (token, kedaluwarsa, tanda palsu, dedupe, bot, pembatas, CTR), 11 integrasi event (dedupe, 5 permintaan bersamaan → 1 baris, klik + URL tujuan, token palsu/kedaluwarsa, bot, batas laju, creative salah kampanye, kampanye dijeda, tanpa kolom IP/UA, akses, hapus creative ditolak) ✓;
+  - 505 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E: impresi tercatat sekali (tidak bertambah setelah muat ulang), klik → 302 ke URL tujuan dan tercatat, POST bot tidak dihitung, token palsu → `/`, body rusak → 204 ✓ desktop + mobile.
+  - suite E2E penuh 96 lulus tanpa flaky.
