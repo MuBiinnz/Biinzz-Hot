@@ -536,3 +536,18 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - kegagalan: R2 tak terjangkau → exit ≠ 0, tidak ada penghapusan, folder tidak berubah;
   - deploy production kedua mengambil backup otomatis sebelum menjalankan image; production tidak diberi `noindex`.
 - **Belum bisa diverifikasi:** unggah ke R2 sungguhan (butuh bucket dan token dari pemilik). Setelah tersedia: `./backup/backup.sh staging` lalu `./backup/restore.sh staging <nama>` di VPS.
+
+### QA-03 security pass
+- **Dikerjakan:** checklist TDD §9 + dokumen induk §6 (baris Keamanan) diperiksa dengan bukti test per ancaman; `npm audit`; pindai rahasia di repo. Laporan: `hasil/2026-12-16-qa-03-keamanan.md`.
+- **Celah yang ditutup:**
+  - CSP masih report-only → di-enforce (`buatCsp`, `aturanHeaderKeamanan`). Ternyata editor JSON Payload (Monaco, dipakai field `meta` Log audit) dimuat dari `cdn.jsdelivr.net`: izin CDN dan `worker-src blob:` hanya untuk `/admin`; `unsafe-eval` hanya di `next dev`;
+  - `csrf` Payload kosong (cookie diterima dari Origin mana pun) → origin `NEXT_PUBLIC_SITE_URL`. Playwright kini mengisi `NEXT_PUBLIC_SITE_URL` = URL E2E bila kosong;
+  - tidak ada batas per IP untuk login → hook `beforeOperation` Users: 10 login gagal per IP per 15 menit → 429 (dihitung di hook `afterError`), lupa sandi 5 per IP per 15 menit; hanya request REST;
+  - login gagal belum diaudit (catatan EDT-06) → `afterError` Users mencatat `users.login_gagal` (alasan, id akun bila ada, hash IP 16 karakter).
+  - `PembatasEvent` diberi `penuh()` (cek tanpa mencatat) agar bisa dipakai ulang.
+- **Keputusan:** `script-src` tetap `'unsafe-inline'` (bukan nonce): nonce memaksa semua halaman dinamis; XSS ditutup di sumber. Temuan `npm audit` moderat (esbuild dev server lewat `drizzle-kit`) tidak diperbaiki: tidak ada di image production, `audit fix --force` menurunkan versi adapter DB.
+- **Verifikasi:**
+  - tsc, eslint ✓; vitest 541 ✓ (test baru: `header-keamanan.test` 4, `PembatasEvent.penuh` 1);
+  - E2E build production: 108 lulus tanpa retry (baru: `keamanan.e2e.ts` 5 test × 2 project: header CSP, nol pelanggaran CSP di 5 halaman, audit login gagal, blokir per IP 10× → 429 dan IP lain 200, CSRF Origin asing → tanpa user);
+  - visual (server production, DB sementara): detail Log audit menampilkan editor JSON Monaco tanpa pelanggaran CSP, meta tanpa email/IP mentah; form login admin menampilkan "Terlalu banyak percobaan dari jaringan Anda. Coba lagi dalam 15 menit." saat IP diblokir; cookie sesi `HttpOnly`, `Secure`, `SameSite=Lax`.
+  - RUNBOOK §3 ditambah gejala keamanan (origin CSRF, IP terblokir, CDN editor).
