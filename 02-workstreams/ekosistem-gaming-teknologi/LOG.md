@@ -477,3 +477,9 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - E2E: kampanye di tiga slot tampil di beranda dan artikel; setelah kill switch dimatikan, tidak ada satu pun slot di kedua halaman ✓ desktop + mobile;
   - cek visual label + tautan (desktop terang, mobile gelap; target tautan 24 px) dan keterangan kill switch di admin ✓;
   - 528 test unit + integrasi ✓, typecheck dan lint ✓, build ✓, suite E2E penuh 98 lulus tanpa flaky.
+
+### Perbaikan: CI merah setelah #48
+- **Masalah:** keterangan field kill switch ikut tertulis sebagai komentar di `payload-types.ts`, tetapi file itu tidak ikut di-commit (hanya path tertentu yang di-stage). Langkah CI "File generate Payload sinkron" gagal.
+- **Kenapa tetap ter-merge:** skrip PR lokal salah membaca kode keluar `gh pr checks` (1 = gagal) sebagai "tidak ada check", lalu tetap me-merge. Skrip diperbaiki: merge hanya bila setiap check `SUCCESS`/`SKIPPED`/`NEUTRAL`; selain itu berhenti tanpa merge.
+- **Perbaikan:** `payload-types.ts` dibuat ulang dan di-commit (hanya komentar, tanpa perubahan tipe). Main kembali hijau setelah PR ini.
+- **Pelajaran:** setelah mengubah field Payload (termasuk `admin.description`), selalu jalankan `generate:types` + `generate:importmap` dan cek `git status` sebelum commit.
