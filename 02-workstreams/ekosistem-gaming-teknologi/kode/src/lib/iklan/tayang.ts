@@ -7,6 +7,7 @@ import { buatToken } from '@/domain/iklan/metrik'
 import { denganCache } from '@/lib/cache'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
+import { halamanTerbit } from '@/lib/perusahaan/query'
 import type { Media } from '@/payload-types'
 
 /** Data iklan yang boleh sampai ke halaman publik (tanpa harga, pembayaran, atau data pengiklan). */
@@ -24,12 +25,14 @@ export interface IklanTayang {
   weight: number
   /** Token HMAC untuk impresi dan klik, berlaku 30 menit sejak dipilih (TDD §6.4). */
   token: string
+  /** Halaman kebijakan iklan sudah terbit: label sponsor diberi tautan ke sana. */
+  kebijakan: boolean
 }
 
 interface DataSlot {
   adsEnabled: boolean
   slot: KandidatTayang['slot'] & { key: KunciSlot; width: number; height: number }
-  kandidat: (Omit<IklanTayang, 'token'> & {
+  kandidat: (Omit<IklanTayang, 'token' | 'kebijakan'> & {
     campaign: KandidatTayang['campaign']
     creative: KandidatTayang['creative']
   })[]
@@ -160,7 +163,8 @@ export async function ambilIklanSlot(
       },
       getEnv().PAYLOAD_SECRET,
     )
-    return { ...publik, token }
+    const kebijakan = (await halamanTerbit()).has('kebijakan-iklan')
+    return { ...publik, token, kebijakan }
   } catch (err) {
     logger.error('iklan slot gagal dimuat', { slot: key, err })
     return null

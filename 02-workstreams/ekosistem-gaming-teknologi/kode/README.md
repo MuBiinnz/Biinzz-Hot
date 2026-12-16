@@ -120,6 +120,9 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - isi: total, per creative (termasuk yang belum tayang), per slot, dan per hari. Hari dihitung dalam WIB (`occurred_at at time zone 'Asia/Jakarta'`);
   - CTR = klik ÷ impresi, 0 bila impresi 0 dan tampil "—" di UI (`src/domain/iklan/laporan.ts`, `metrik.ts`);
   - tampil di halaman edit kampanye (`LaporanKampanye`) dengan pilihan rentang tanggal dan catatan cara angka dihitung, termasuk keterbatasan adblock dan beacon gagal.
+- **Kill switch & kebijakan iklan (ADS-06):**
+  - `Pengaturan situs → Iklan aktif (kill switch)`: dimatikan = semua slot di semua halaman hilang saat itu juga (perubahan pengaturan merevalidasi cache publik). Kampanye, jadwal, dan laporan tidak berubah. Bawaan: mati;
+  - label sponsor iklan diberi tautan "Tentang iklan" ke `/kebijakan-iklan` hanya bila halaman itu sudah diterbitkan pemilik. Isi kebijakan ditulis pemilik di admin, tidak di-seed.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

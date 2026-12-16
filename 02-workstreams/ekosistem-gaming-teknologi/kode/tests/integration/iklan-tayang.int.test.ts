@@ -114,6 +114,27 @@ afterAll(async () => {
 })
 
 describe('ADS-03 iklan tayang', () => {
+  it('label ditautkan ke kebijakan iklan hanya bila halamannya terbit (ADS-06)', async () => {
+    expect((await ambilIklanSlot('beranda-atas'))?.kebijakan).toBe(false)
+    const halaman = await payload.create({
+      collection: 'pages',
+      overrideAccess: true,
+      data: { title: 'Kebijakan Iklan', slug: 'kebijakan-iklan', published: true } as never,
+    })
+    try {
+      expect((await ambilIklanSlot('beranda-atas'))?.kebijakan).toBe(true)
+      await payload.update({
+        collection: 'pages',
+        id: halaman.id,
+        overrideAccess: true,
+        data: { published: false } as never,
+      })
+      expect((await ambilIklanSlot('beranda-atas'))?.kebijakan).toBe(false)
+    } finally {
+      await payload.delete({ collection: 'pages', id: halaman.id, overrideAccess: true })
+    }
+  })
+
   it('kampanye aktif + creative disetujui → tayang, hanya data publik', async () => {
     const iklan = await ambilIklanSlot('beranda-atas')
     expect(iklan).toMatchObject({
@@ -135,6 +156,7 @@ describe('ADS-03 iklan tayang', () => {
         'destinationUrl',
         'gambar',
         'height',
+        'kebijakan',
         'label',
         'slotId',
         'slotKey',

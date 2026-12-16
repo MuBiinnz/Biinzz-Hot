@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 
 import type { KunciSlot } from '@/domain/iklan/konstanta'
 import { kelas } from '@/lib/kelas'
@@ -24,8 +25,16 @@ export function KotakIklan({ iklan, className }: { iklan: IklanTayang; className
       className={kelas('mx-auto w-full', className)}
       style={{ maxWidth: iklan.width }}
     >
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-teks-redup">
-        {iklan.label}
+      <p className="mb-1 flex items-baseline justify-between gap-3 text-xs text-teks-redup">
+        <span className="font-semibold uppercase tracking-wide">{iklan.label}</span>
+        {iklan.kebijakan && (
+          <Link
+            href="/kebijakan-iklan"
+            className="py-1 underline underline-offset-2 hover:text-teks focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Tentang iklan
+          </Link>
+        )}
       </p>
       <PemantauIklan token={iklan.token}>
         <a
