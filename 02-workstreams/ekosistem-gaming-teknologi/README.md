@@ -65,7 +65,7 @@
 | ADS-02 Domain kampanye + transisi + audit | ✅ Done | #44 |
 | ADS-03 Eligibilitas + komponen slot | ✅ Done | #45 |
 | ADS-04 Token HMAC, event, klik | ✅ Done | #46 |
-| ADS-05 Laporan kampanye | Ready | |
+| ADS-05 Laporan kampanye | ✅ Done | #47 |
 | ADS-06 Kill switch + kebijakan iklan | Ready | |
 
 ## Kriteria selesai

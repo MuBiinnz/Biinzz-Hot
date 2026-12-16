@@ -24,6 +24,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { PanelKampanye as PanelKampanye_ee7c0f2a5d8a0353c6c915e139b7028b } from '../../../components/admin/PanelKampanye'
+import { LaporanKampanye as LaporanKampanye_49812cce7e74a4f3abcaef7fdf3f530b } from '../../../components/admin/LaporanKampanye'
 import { DasborEditorial as DasborEditorial_8a032d061d6f560bb3b4524b04fa3aa7 } from '../../../components/admin/DasborEditorial'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -55,6 +56,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/PanelKampanye#PanelKampanye": PanelKampanye_ee7c0f2a5d8a0353c6c915e139b7028b,
+  "/components/admin/LaporanKampanye#LaporanKampanye": LaporanKampanye_49812cce7e74a4f3abcaef7fdf3f530b,
   "/components/admin/DasborEditorial#DasborEditorial": DasborEditorial_8a032d061d6f560bb3b4524b04fa3aa7,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
