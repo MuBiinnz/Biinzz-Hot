@@ -24,6 +24,11 @@ didorong ke `ghcr.io/mubiinnz/biinzzhot-web` dengan tag sha commit dan `main`.
 5. Akses image GHCR. Paket baru di GHCR bersifat privat. Pilih salah satu:
    - jadikan paket `biinzzhot-web` publik di GitHub (Packages → Package settings), atau
    - di VPS: `docker login ghcr.io -u <user-github>` dengan token klasik berizin `read:packages` saja.
+
+   Bila image belum ada di GHCR (push dari Actions ditolak, lihat LOG workstream), build di VPS:
+   `git clone https://github.com/MuBiinnz/Biinzz-Hot.git && cd Biinzz-Hot/02-workstreams/ekosistem-gaming-teknologi/kode`,
+   `docker build -t ghcr.io/mubiinnz/biinzzhot-web:<sha> .`, lalu `PULL=0 ./deploy.sh <lingkungan> <sha>`.
+
 6. Buat berkas env (di folder `deploy/` VPS):
    - `cp env.edge.example .env.edge`, lalu isi `DOMAIN` dan `STAGING_DOMAIN`;
    - `cp env.app.example .env.staging`, isi semua nilai dengan `LINGKUNGAN=staging`;
@@ -73,8 +78,8 @@ Log app berupa JSON terstruktur dengan `requestId`. Pesan error ke pengguna meny
 2. Jalankan `./deploy.sh production <tag-sebelumnya>`.
 
 Migrasi DB hanya berjalan maju. Bila rilis yang di-rollback membawa migrasi baru, image lama
-bisa tidak cocok dengan skema. Dalam kasus itu kembalikan juga DB dari backup sebelum deploy
-(RUNBOOK bagian backup, QA-02), baru deploy tag lama.
+bisa tidak cocok dengan skema. Dalam kasus itu pulihkan DB dari backup yang diambil otomatis
+sebelum deploy (bagian 7), baru deploy tag lama.
 
 ## 5. Ganti rahasia
 
@@ -93,3 +98,62 @@ Setelah mengubah `.env.<lingkungan>`, jalankan `./deploy.sh <lingkungan> <tag-se
 ```
 
 `down -v` **menghapus volume DB dan media**. Jangan dipakai di production.
+
+## 7. Backup & restore (QA-02, TDD §11.5)
+
+Satu backup = dua berkas dengan nama dasar sama, mis. `biinzzhot-production-20261216-0300-1a2b3c4d`:
+`.dump` (database, `pg_dump -Fc`) dan `.media.tar.gz` (isi volume media).
+
+### 7.1 Persiapan (sekali)
+
+1. Di Cloudflare R2 buat bucket **privat** khusus backup (mis. `biinzzhot-backup`), terpisah dari
+   bucket media. Buat token API R2 dengan izin Object Read & Write **hanya untuk bucket itu**.
+2. `cp env.backup.example .env.backup`, isi `R2_BACKUP_*`, lalu `chmod 600 .env.backup`.
+   Tanpa `.env.backup`, backup disimpan di `deploy/backup-lokal/` (hanya untuk uji).
+3. Uji sekali: `./backup/backup.sh production`. Baris terakhir = nama dasar backup.
+4. Jadwal harian (crontab user yang menjalankan Docker, `crontab -e`):
+
+   ```
+   15 3 * * * cd /opt/biinzzhot/deploy && ./backup/backup.sh production >> backup.log 2>&1
+   45 3 * * * cd /opt/biinzzhot/deploy && ./backup/backup.sh staging >> backup.log 2>&1
+   ```
+
+   Waktu cron mengikuti zona VPS. Retensi otomatis: 14 harian + 8 mingguan per lingkungan
+   (`KEEP_DAILY`, `KEEP_WEEKLY`). Rotasi hanya berjalan setelah unggahan baru terverifikasi.
+
+5. Pantau `backup.log`. Backup yang gagal berhenti dengan `GAGAL: ...` dan tidak menghapus apa pun.
+
+`deploy.sh production` juga mengambil backup otomatis sebelum menjalankan image baru (migrasi).
+Bila backup gagal, deploy dibatalkan. `SKIP_BACKUP=1` hanya untuk keadaan darurat.
+
+### 7.2 Restore
+
+```bash
+./backup/restore.sh staging <nama-dasar>              # staging
+./backup/restore.sh production <nama-dasar> --yakin   # production: menimpa data nyata
+BACKUP_DARI=production ./backup/restore.sh staging <nama-dasar-production>   # salin data prod ke staging
+```
+
+Nama dasar backup terlihat di dashboard R2 (bucket backup, folder `backup/<lingkungan>/`) atau di
+`backup.log`.
+
+Skrip menghentikan app, memulihkan DB dalam **satu transaksi** (gagal = DB tidak berubah),
+mengganti isi volume media, lalu menjalankan app dan menunggu sehat. Selama restore situs
+lingkungan itu tidak bisa diakses (Caddy menjawab 502).
+
+### 7.3 Restore drill (wajib di W5 dan setiap kuartal)
+
+Drill membuktikan backup benar-benar bisa dipulihkan ke DB kosong. Jalankan di **staging** yang
+baru dideploy (drill menghapus volume staging):
+
+```bash
+./dc.sh staging down -v && ./deploy.sh staging <tag>
+./backup/drill.sh          # backup → hapus semua data → restore ke DB kosong → cocokkan
+./backup/uji-rotasi.sh     # rotasi 14+8 dan kegagalan unggah tidak menghapus backup lama
+```
+
+`drill.sh` mencocokkan jumlah baris tabel utama, login akun uji, dan hash gambar. Catat hasil
+dan durasinya di LOG workstream. Drill dengan R2 sungguhan: isi `.env.backup` lalu jalankan
+`./backup/backup.sh staging` dan `./backup/restore.sh staging <nama-dasar>`.
+
+Hasil drill pertama (2026-12-16, lokal, mode folder): **lulus**, restore 17 detik.

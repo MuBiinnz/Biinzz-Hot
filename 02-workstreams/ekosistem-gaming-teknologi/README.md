@@ -72,7 +72,7 @@
 | Task | Status | PR |
 |---|---|---|
 | QA-01 Docker + compose staging/production + Caddy + RUNBOOK | 🔄 Berjalan | |
-| QA-02 Backup harian ke R2 + restore drill | Ready | |
+| QA-02 Backup harian ke R2 + restore drill | ✅ Done (drill lokal lulus; R2 butuh kunci pemilik) | #53 |
 | QA-03 Security pass | Ready | |
 | QA-04 A11y & performa | Ready | |
 | QA-05 Konten & legal | Butuh pemilik | |

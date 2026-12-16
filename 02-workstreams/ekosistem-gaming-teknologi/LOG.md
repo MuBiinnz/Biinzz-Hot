@@ -516,3 +516,23 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - perintah RUNBOOK `docker compose ... down/ps/logs` gagal karena `TAG`/`ENV_FILE` wajib. Ditambah `dc.sh` yang mengisinya dari riwayat deploy;
   - mesin lokal: konfigurasi Docker menunjuk `docker-credential-desktop` yang tidak terpasang. Build lokal memakai `DOCKER_CONFIG` sementara; konfigurasi user tidak diubah.
 - **Verifikasi (smoke lokal, Caddy di port 18080/18443):** `deploy.sh staging` sehat ±10 detik; lewat HTTPS Caddy: `/api/sehat` ok, beranda 200, HSTS, `noindex` staging, HTTP → HTTPS 308; 10 migrasi tercatat; app berjalan sebagai user `app`; akun pertama + unggah media 200; setelah `down` (Caddy 502) lalu deploy ulang, media tetap ada.
+
+### Catatan setelah #52: push image ke GHCR ditolak
+- Workflow `Image web` di main: build dan smoke lulus, tetapi `docker push` ke `ghcr.io/mubiinnz/biinzzhot-web` ditolak registry (`denied`), padahal token workflow berizin `packages: write`.
+- Dugaan: pengaturan paket GHCR di akun pemilik (mis. paket bernama sama sudah ada tanpa akses Actions untuk repo ini). Token sesi AI tidak punya `read:packages`, jadi tidak bisa diperiksa dari sini.
+- Dampak: run `Image web` di main merah sampai pengaturan diperbaiki. Tidak memblokir deploy: RUNBOOK menyediakan jalur build image langsung di VPS.
+- **Tindakan pemilik:** buka GitHub → Packages → `biinzzhot-web` (bila ada) → Package settings → Manage Actions access → tambah repo `Biinzz-Hot` dengan peran Write; atau hapus paket itu agar dibuat ulang oleh workflow.
+
+### QA-02 backup harian + restore drill
+- **Dikerjakan:** `deploy/backup/backup.sh` (pg_dump di container DB + arsip volume media → R2 privat lewat image `rclone`, atau folder lokal), `restore.sh` (satu transaksi, pengaman `--yakin` untuk production), `drill.sh`, `uji-rotasi.sh`, `env.backup.example`; `deploy.sh production` mengambil backup otomatis sebelum migrasi (TDD §11.4); RUNBOOK bagian 7 (persiapan R2, cron, restore, drill).
+- **Keputusan:**
+  - pola diadaptasi dari skrip lama (commit `3ff463d`): dump → verifikasi `pg_restore --list` → unggah → cek ukuran di tujuan → rotasi hanya setelah backup baru terbukti ada. Bedanya: DB kini di compose (bukan Neon), jadi `pg_dump` dijalankan di container DB (versi klien selalu cocok);
+  - media ikut di-backup karena masih di volume (belum R2);
+  - dependensi baru: image Docker `rclone/rclone:1.76.0` (versi dipatok), hanya dipakai skrip backup di VPS untuk akses R2. Tanpa paket npm baru;
+  - rahasia R2 diteruskan ke container lewat env tanpa nilai di argv, jadi tidak terlihat di `ps`.
+- **Verifikasi (lokal, stack compose penuh + Caddy):**
+  - drill: data penanda → backup → `down -v` (DB dan media hilang, DB baru 0 tabel) → restore ke DB kosong (17 detik) → jumlah baris sama, login akun uji berhasil, gambar sama persis (sha256), health hijau; restore production tanpa `--yakin` dan nama tidak valid ditolak. Dijalankan dua kali, lulus keduanya;
+  - rotasi: 60 hari backup palsu → tersisa 19 (13 hari terakhir lengkap + mingguan), tidak ada yang > 9 minggu, pasangan dump/media lengkap, berkas asing dan backup production tidak tersentuh;
+  - kegagalan: R2 tak terjangkau → exit ≠ 0, tidak ada penghapusan, folder tidak berubah;
+  - deploy production kedua mengambil backup otomatis sebelum menjalankan image; production tidak diberi `noindex`.
+- **Belum bisa diverifikasi:** unggah ke R2 sungguhan (butuh bucket dan token dari pemilik). Setelah tersedia: `./backup/backup.sh staging` lalu `./backup/restore.sh staging <nama>` di VPS.

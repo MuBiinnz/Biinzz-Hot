@@ -5,7 +5,8 @@
 #
 # Langkah: cek .env.<lingkungan> → tarik image → jalankan app + DB → tunggu /api/sehat hijau.
 # Migrasi DB berjalan otomatis saat app start. Tag yang berhasil dicatat di .riwayat-<lingkungan>
-# (untuk rollback, lihat RUNBOOK.md). Opsional: PULL=0 untuk image lokal (uji smoke).
+# (untuk rollback, lihat RUNBOOK.md). Production: backup otomatis dulu (backup/backup.sh).
+# Opsional: PULL=0 untuk image lokal (uji smoke).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -29,6 +30,16 @@ docker network inspect biinzzhot-edge >/dev/null 2>&1 || docker network create b
 if [ "${PULL:-1}" = 1 ]; then
   log "tarik image tag $TAG"
   dc pull app || gagal "image tidak bisa ditarik"
+fi
+
+# TDD §11.4: backup production selalu diambil sebelum migrasi (deploy pertama dilewati).
+if [ "$LINGKUNGAN" = production ] && [ -n "$(dc ps -q app 2>/dev/null)" ]; then
+  if [ "${SKIP_BACKUP:-0}" = 1 ]; then
+    log "PERINGATAN: backup sebelum deploy dilewati (SKIP_BACKUP=1)"
+  else
+    log "backup production sebelum deploy"
+    ./backup/backup.sh production >/dev/null || gagal "backup gagal; deploy dibatalkan (SKIP_BACKUP=1 untuk memaksa)"
+  fi
 fi
 
 log "jalankan biinzzhot-$LINGKUNGAN"

@@ -43,6 +43,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 - `deploy/`: compose per lingkungan (app + PostgreSQL), Caddy (HTTPS otomatis, satu-satunya yang membuka 80/443), `deploy.sh <staging|production> <tag>` (satu perintah, menunggu sehat), `dc.sh` (compose per lingkungan), contoh env, dan [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
 - CI `image-web.yml`: build + smoke (container + PostgreSQL, migrasi saat start, `/api/sehat`) di setiap PR; push ke `ghcr.io/mubiinnz/biinzzhot-web` (tag sha + `main`) saat merge ke main.
 - Media: `MEDIA_DIR` (container: volume `/app/media`; lokal: `kode/media`).
+- Backup (QA-02): `deploy/backup/backup.sh <lingkungan>` (DB + media ke bucket R2 privat, retensi 14 harian + 8 mingguan, otomatis sebelum deploy production), `restore.sh`, `drill.sh` (restore ke DB kosong), `uji-rotasi.sh`. Lihat RUNBOOK bagian 7.
 
 - **GraphQL Payload dimatikan** (TDD §7.3, A7).
 - `.npmrc` memakai `legacy-peer-deps=true` bawaan template Payload. Alasannya, peer range React/Next di paket Payload belum selalu sinkron.
