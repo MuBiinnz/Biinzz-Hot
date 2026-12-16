@@ -1346,6 +1346,9 @@ export interface SiteSetting {
     description?: string | null;
     ogImage?: (number | null) | Media;
   };
+  /**
+   * Matikan untuk menyembunyikan semua iklan di seluruh situs dalam hitungan detik. Kampanye, jadwal, dan laporan tidak berubah.
+   */
   adsEnabled?: boolean | null;
   analyticsEnabled?: boolean | null;
   updatedAt?: string | null;
