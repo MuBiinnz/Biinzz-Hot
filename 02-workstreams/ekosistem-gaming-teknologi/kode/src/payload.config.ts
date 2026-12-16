@@ -5,8 +5,12 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { AdCreatives } from './collections/AdCreatives'
+import { AdSlots } from './collections/AdSlots'
+import { Advertisers } from './collections/Advertisers'
 import { Articles } from './collections/Articles'
 import { AuditLogs } from './collections/AuditLogs'
+import { Campaigns } from './collections/Campaigns'
 import { Categories } from './collections/Categories'
 import { ContactLeads } from './collections/ContactLeads'
 import { EditorialReviews } from './collections/EditorialReviews'
@@ -20,6 +24,8 @@ import { Media, UKURAN_MAKS_MEDIA } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 import { jobs } from './jobs'
 import { getEnv } from './lib/env'
+import { pastikanSlotIklan } from './lib/iklan/slot'
+import { logger } from './lib/logger'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -47,6 +53,10 @@ export default buildConfig({
     PortfolioItems,
     Pages,
     ContactLeads,
+    Advertisers,
+    Campaigns,
+    AdCreatives,
+    AdSlots,
     AuditLogs,
     Notifications,
   ],
@@ -84,6 +94,14 @@ export default buildConfig({
         censor: '[REDACTED]',
       },
     },
+  },
+  // Slot iklan dipasang di kode halaman, jadi wajib ada di setiap DB (dev push, test, production).
+  onInit: async (payload) => {
+    try {
+      await pastikanSlotIklan(payload)
+    } catch (err) {
+      logger.error('gagal memastikan slot iklan', { err })
+    }
   },
   plugins: [],
 })

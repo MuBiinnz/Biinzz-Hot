@@ -18,7 +18,7 @@
 | W1 | Foundation | Build stabil, schema awal, environment, layout responsif | ✅ Selesai |
 | W2 | Public MVP | Pengunjung bisa menemukan layanan & membaca berita (SEO dasar) | ✅ Selesai ([Delivery Gate](hasil/2026-12-15-w2-delivery-gate.md)) |
 | W3 | Identity & Editorial MVP | Artikel bisa ditulis, direview, diterbitkan dengan RBAC server-side | ✅ Selesai (Delivery Gate PASS) |
-| W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | ⏳ Belum |
+| W4 | Advertising MVP | Admin kelola kampanye, iklan tayang sesuai aturan, metrik dasar | 🔄 Berjalan (disetujui user 2026-12-16) |
 | W5 | Quality & launch | Release checklist lulus, backup/restore teruji, rilis | ⏳ Belum |
 | W6 | Growth | Menurut data & kebutuhan nyata (di luar PASS awal) | ⏳ Belum |
 
@@ -57,6 +57,16 @@
 | EDT-06 Undangan kontributor + kunci login | ✅ Done | #40 |
 | EDT-07 Dashboard kontributor + notifikasi | ✅ Done | #41 |
 | EDT-08 Riwayat revisi | ✅ Done | #42 |
+
+## Status task W4
+| Task | Status | PR |
+|---|---|---|
+| ADS-01 Koleksi iklan + akses | ✅ Done | #44 |
+| ADS-02 Domain kampanye + transisi + audit | ✅ Done | #44 |
+| ADS-03 Eligibilitas + komponen slot | Ready | |
+| ADS-04 Token HMAC, event, klik | Ready | |
+| ADS-05 Laporan kampanye | Ready | |
+| ADS-06 Kill switch + kebijakan iklan | Ready | |
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.

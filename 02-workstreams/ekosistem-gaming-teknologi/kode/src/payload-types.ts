@@ -77,6 +77,10 @@ export interface Config {
     'portfolio-items': PortfolioItem;
     pages: Page;
     'contact-leads': ContactLead;
+    advertisers: Advertiser;
+    campaigns: Campaign;
+    'ad-creatives': AdCreative;
+    'ad-slots': AdSlot;
     'audit-logs': AuditLog;
     notifications: Notification;
     'payload-kv': PayloadKv;
@@ -97,6 +101,10 @@ export interface Config {
     'portfolio-items': PortfolioItemsSelect<false> | PortfolioItemsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'contact-leads': ContactLeadsSelect<false> | ContactLeadsSelect<true>;
+    advertisers: AdvertisersSelect<false> | AdvertisersSelect<true>;
+    campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
+    'ad-creatives': AdCreativesSelect<false> | AdCreativesSelect<true>;
+    'ad-slots': AdSlotsSelect<false> | AdSlotsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -125,6 +133,7 @@ export interface Config {
   jobs: {
     tasks: {
       rapikanJadwalArtikel: TaskRapikanJadwalArtikel;
+      rapikanStatusKampanye: TaskRapikanStatusKampanye;
       inline: {
         input: unknown;
         output: unknown;
@@ -487,6 +496,104 @@ export interface ContactLead {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advertisers".
+ */
+export interface Advertiser {
+  id: number;
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone?: string | null;
+  status: 'aktif' | 'nonaktif';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaigns".
+ */
+export interface Campaign {
+  id: number;
+  advertiser: number | Advertiser;
+  name: string;
+  objective?: string | null;
+  startAt: string;
+  endAt: string;
+  slots?: (number | AdSlot)[] | null;
+  agreedPrice: number;
+  /**
+   * Catat pembayaran yang sudah diterima. Data kartu tidak pernah disimpan di sini.
+   */
+  payments?:
+    | {
+        amount: number;
+        paidAt: string;
+        method: 'transfer' | 'tunai' | 'lainnya';
+        reference?: string | null;
+        status: 'menunggu' | 'lunas' | 'batal';
+        id?: string | null;
+      }[]
+    | null;
+  status:
+    | 'draft'
+    | 'submitted'
+    | 'under_review'
+    | 'awaiting_payment'
+    | 'scheduled'
+    | 'active'
+    | 'paused'
+    | 'completed'
+    | 'rejected'
+    | 'cancelled';
+  statusReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-slots".
+ */
+export interface AdSlot {
+  id: number;
+  key: 'beranda-atas' | 'artikel-tengah' | 'artikel-sidebar';
+  placement: string;
+  format: 'banner' | 'sidebar' | 'in-article' | 'featured';
+  width: number;
+  height: number;
+  enabled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-creatives".
+ */
+export interface AdCreative {
+  id: number;
+  campaign: number | Campaign;
+  name: string;
+  /**
+   * Harus sama dengan format slot tempat iklan tayang.
+   */
+  format: 'banner' | 'sidebar' | 'in-article' | 'featured';
+  media: number | Media;
+  destinationUrl: string;
+  /**
+   * Deskripsi gambar untuk pembaca layar.
+   */
+  altText: string;
+  sponsorLabel: string;
+  approvalStatus: 'menunggu' | 'disetujui' | 'ditolak';
+  /**
+   * Makin besar, makin sering tampil.
+   */
+  weight: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Catatan tindakan penting. Tidak bisa diubah atau dihapus.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -601,7 +708,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'rapikanJadwalArtikel';
+        taskSlug: 'inline' | 'rapikanJadwalArtikel' | 'rapikanStatusKampanye';
         taskID: string;
         input?:
           | {
@@ -634,7 +741,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'rapikanJadwalArtikel') | null;
+  taskSlug?: ('inline' | 'rapikanJadwalArtikel' | 'rapikanStatusKampanye') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -696,6 +803,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contact-leads';
         value: number | ContactLead;
+      } | null)
+    | ({
+        relationTo: 'advertisers';
+        value: number | Advertiser;
+      } | null)
+    | ({
+        relationTo: 'campaigns';
+        value: number | Campaign;
+      } | null)
+    | ({
+        relationTo: 'ad-creatives';
+        value: number | AdCreative;
+      } | null)
+    | ({
+        relationTo: 'ad-slots';
+        value: number | AdSlot;
       } | null)
     | ({
         relationTo: 'audit-logs';
@@ -981,6 +1104,78 @@ export interface ContactLeadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advertisers_select".
+ */
+export interface AdvertisersSelect<T extends boolean = true> {
+  companyName?: T;
+  contactName?: T;
+  email?: T;
+  phone?: T;
+  status?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaigns_select".
+ */
+export interface CampaignsSelect<T extends boolean = true> {
+  advertiser?: T;
+  name?: T;
+  objective?: T;
+  startAt?: T;
+  endAt?: T;
+  slots?: T;
+  agreedPrice?: T;
+  payments?:
+    | T
+    | {
+        amount?: T;
+        paidAt?: T;
+        method?: T;
+        reference?: T;
+        status?: T;
+        id?: T;
+      };
+  status?: T;
+  statusReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-creatives_select".
+ */
+export interface AdCreativesSelect<T extends boolean = true> {
+  campaign?: T;
+  name?: T;
+  format?: T;
+  media?: T;
+  destinationUrl?: T;
+  altText?: T;
+  sponsorLabel?: T;
+  approvalStatus?: T;
+  weight?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-slots_select".
+ */
+export interface AdSlotsSelect<T extends boolean = true> {
+  key?: T;
+  placement?: T;
+  format?: T;
+  width?: T;
+  height?: T;
+  enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs_select".
  */
 export interface AuditLogsSelect<T extends boolean = true> {
@@ -1208,6 +1403,17 @@ export interface TaskRapikanJadwalArtikel {
   output: {
     diterbitkan: number;
     gagal: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRapikanStatusKampanye".
+ */
+export interface TaskRapikanStatusKampanye {
+  input?: unknown;
+  output: {
+    diaktifkan: number;
+    diselesaikan: number;
   };
 }
 /**
