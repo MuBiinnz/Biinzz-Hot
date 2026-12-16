@@ -71,9 +71,9 @@
 ## Status task W5
 | Task | Status | PR |
 |---|---|---|
-| QA-01 Docker + compose staging/production + Caddy + RUNBOOK | 🔄 Berjalan | |
+| QA-01 Docker + compose staging/production + Caddy + RUNBOOK | ✅ Done (smoke lokal; staging nyata butuh VPS pemilik) | #52 |
 | QA-02 Backup harian ke R2 + restore drill | ✅ Done (drill lokal lulus; R2 butuh kunci pemilik) | #53 |
-| QA-03 Security pass | Ready | |
+| QA-03 Security pass | ✅ Done (0 critical/high; CSP enforce, CSRF origin, batas login per IP, audit login gagal) | PR QA-03 |
 | QA-04 A11y & performa | Ready | |
 | QA-05 Konten & legal | Butuh pemilik | |
 | QA-06 Staging acceptance → rilis | Butuh pemilik | |

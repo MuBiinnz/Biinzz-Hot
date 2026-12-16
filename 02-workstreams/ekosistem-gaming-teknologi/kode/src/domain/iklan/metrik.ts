@@ -138,6 +138,12 @@ export class PembatasEvent {
     return true
   }
 
+  /** Cek tanpa mencatat: true bila kunci sudah mencapai batas di jendela berjalan. */
+  penuh(kunci: string, now: number): boolean {
+    const awal = now - this.jendelaMs
+    return (this.catatan.get(kunci) ?? []).filter((t) => t > awal).length >= this.batas
+  }
+
   private bersihkan(now: number) {
     const awal = now - this.jendelaMs
     for (const [k, v] of this.catatan) if (!v.some((t) => t > awal)) this.catatan.delete(k)

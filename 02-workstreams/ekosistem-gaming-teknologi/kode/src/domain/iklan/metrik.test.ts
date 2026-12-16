@@ -107,6 +107,16 @@ describe('PembatasEvent', () => {
     expect(p.boleh('a', T0 + 60_001)).toBe(true)
   })
 
+  it('penuh() memeriksa tanpa mencatat', () => {
+    const p = new PembatasEvent(2, 1000)
+    expect(p.penuh('a', T0)).toBe(false)
+    p.boleh('a', T0)
+    expect(p.penuh('a', T0)).toBe(false)
+    p.boleh('a', T0 + 1)
+    expect(p.penuh('a', T0 + 2)).toBe(true)
+    expect(p.penuh('a', T0 + 1001)).toBe(false)
+  })
+
   it('jumlah kunci di memori dibatasi', () => {
     const p = new PembatasEvent(60, 60_000, 10)
     for (let i = 0; i < 50; i++) p.boleh(`k${i}`, T0)

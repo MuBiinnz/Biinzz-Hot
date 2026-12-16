@@ -12,6 +12,7 @@ import {
 import { periksaPerubahanPengguna } from '@/domain/pengguna/aturan'
 import { hookSlugUnik } from '@/lib/slug-unik'
 import { endpointUndangan } from '@/lib/pengguna/endpoint-undangan'
+import { hookAuditLoginGagal, hookBatasLoginPerIp } from '@/lib/pengguna/keamanan-login'
 import {
   hookPenggunaSebelumHapus,
   hookPenggunaSetelahHapus,
@@ -73,6 +74,8 @@ export const Users: CollectionConfig = {
   },
   endpoints: [endpointUndangan],
   hooks: {
+    beforeOperation: [hookBatasLoginPerIp],
+    afterError: [hookAuditLoginGagal],
     afterChange: [hookRevalidasiPenulis, hookPenggunaSetelahUbah],
     beforeDelete: [hookPenggunaSebelumHapus],
     afterDelete: [hookRevalidasiHapus, hookPenggunaSetelahHapus],
