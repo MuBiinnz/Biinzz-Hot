@@ -59,6 +59,20 @@ describe('parseEnv: Turnstile', () => {
     ).not.toThrow()
   })
 
+  it('baris kosong di berkas env (NAMA=) sama dengan tidak diisi', () => {
+    const env = parseEnv({
+      ...dasar,
+      TURNSTILE_SITE_KEY: '',
+      TURNSTILE_SECRET_KEY: '',
+      NEXT_PUBLIC_SITE_URL: '',
+    })
+    expect(env.TURNSTILE_SITE_KEY).toBeUndefined()
+    expect(env.NEXT_PUBLIC_SITE_URL).toBe('http://localhost:3000')
+    expect(() =>
+      parseEnv({ ...dasar, TURNSTILE_SITE_KEY: 'situs', TURNSTILE_SECRET_KEY: '' }),
+    ).toThrow(/berpasangan/)
+  })
+
   it('hanya satu yang terisi ditolak tanpa menampilkan nilainya', () => {
     expect(() => parseEnv({ ...dasar, TURNSTILE_SITE_KEY: 'situs-publik' })).toThrow(/berpasangan/)
     try {

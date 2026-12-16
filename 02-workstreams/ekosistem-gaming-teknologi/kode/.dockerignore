@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+.env
+.env.*
+!.env.example
+media
+tests
+test-results
+playwright-report
+*.tsbuildinfo
+deploy
+cloudflared.deb
+Dockerfile
+.dockerignore

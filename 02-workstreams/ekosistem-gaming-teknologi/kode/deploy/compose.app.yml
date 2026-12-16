@@ -1,0 +1,49 @@
+# Satu lingkungan (staging ATAU production) = satu compose project: app + PostgreSQL (TDD §11.1).
+# Dijalankan lewat deploy.sh, mis.:  ./deploy.sh staging <tag>
+#   docker compose -p biinzzhot-staging --env-file .env.staging -f compose.app.yml up -d
+# Caddy (compose.edge.yml) menjangkau app lewat jaringan bersama `biinzzhot-edge` dengan alias
+# web-staging / web-production.
+services:
+  app:
+    image: ${IMAGE:-ghcr.io/mubiinnz/biinzzhot-web}:${TAG:?TAG wajib diisi}
+    env_file: ${ENV_FILE:?ENV_FILE wajib diisi}
+    environment:
+      DATABASE_URL: postgres://biinzz:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi}@db:5432/biinzzhot
+    restart: unless-stopped
+    mem_limit: ${APP_MEM:-1g}
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default:
+      edge:
+        aliases:
+          - web-${LINGKUNGAN:?LINGKUNGAN wajib diisi (staging/production)}
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    mem_limit: ${DB_MEM:-512m}
+    environment:
+      POSTGRES_USER: biinzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: biinzzhot
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U biinzz -d biinzzhot']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Tidak ada port yang dibuka ke host: DB hanya bisa dijangkau dari jaringan compose.
+
+volumes:
+  media:
+  db:
+
+networks:
+  edge:
+    name: biinzzhot-edge
+    external: true

@@ -498,3 +498,21 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Perbaikan:** hook `hookAuditHapus` di semua koleksi yang bisa dihapus dan `hookAuditPengaturan` di site settings (`src/lib/audit.ts`). Lead hanya dicatat id-nya (tanpa nama/email).
 - **Celah kecil lain:** TDD §11.2 mencantumkan `AD_TOKEN_SECRET`, sedangkan token iklan memakai kunci turunan `PAYLOAD_SECRET`. Ditambahkan `AD_TOKEN_SECRET` opsional (≥ 32 karakter); kosong = tetap memakai `PAYLOAD_SECRET`, jadi environment yang ada tidak rusak dan token iklan bisa dirotasi terpisah.
 - **Verifikasi:** 2 unit env baru; 5 integrasi audit (hapus kampanye/tag tercatat dengan aktor dan judul, hapus lead tanpa data pribadi, hapus yang ditolak tidak tercatat, kill switch nyala/mati dengan nilai dari/ke, simpan tanpa perubahan tidak dicatat).
+
+### W5 dimulai: QA-01 Docker, compose staging/production, Caddy, RUNBOOK
+- **Perintah user:** "apakah W4 sudah selesai hingga tuntas cek menyeluruh jikalau sudah lanjut ke W5" (W4 dicek dan dilengkapi di #51, lalu W5 dimulai).
+- **Dikerjakan:** `Dockerfile` standalone, `.dockerignore`, `deploy/` (compose app+DB per lingkungan, compose Caddy, `Caddyfile`, `deploy.sh`, `dc.sh`, contoh env, `RUNBOOK.md`), workflow `image-web.yml` (build + smoke di PR, push GHCR di main), `output: 'standalone'`, `MEDIA_DIR`.
+- **Keputusan:**
+  - mengikuti TDD §11.1 (rekomendasi yang dipakai sejak W0 atas arahan "pakai saran dokumen"): satu VPS, staging dan production sebagai dua compose project terpisah, satu Caddy di depan lewat jaringan `biinzzhot-edge`. DB tidak dibuka ke host;
+  - Caddy menimpa `X-Forwarded-For` dengan IP klien, karena aplikasi memakai entri pertama header itu untuk rate limit dan hash pengunjung iklan;
+  - staging diberi `X-Robots-Tag: noindex`;
+  - image GHCR baru bernama `biinzzhot-web` (paket lama `biinzz-web` tetap untuk dihapus pemilik);
+  - workflow image memakai perintah `docker` biasa, tanpa action pihak ketiga baru;
+  - media tetap di volume disk sampai kunci R2 tersedia (storage S3/R2 ditunda, butuh dependensi `@payloadcms/storage-s3` dan kunci pemilik).
+- **Temuan dari smoke test lokal:**
+  - `npm ci` di image gagal karena `.npmrc` (`legacy-peer-deps=true`) tidak ikut disalin. Diperbaiki;
+  - folder `public/` tidak ada, sehingga `COPY` gagal. Baris dihapus;
+  - **bug nyata:** baris env kosong (`TURNSTILE_SECRET_KEY=`), persis seperti contoh env, membuat app gagal start. `env.ts` kini memperlakukan nilai kosong sebagai tidak diisi (+ test). Jalur gagal `deploy.sh` terbukti: app tidak sehat, log ditampilkan, skrip berhenti;
+  - perintah RUNBOOK `docker compose ... down/ps/logs` gagal karena `TAG`/`ENV_FILE` wajib. Ditambah `dc.sh` yang mengisinya dari riwayat deploy;
+  - mesin lokal: konfigurasi Docker menunjuk `docker-credential-desktop` yang tidak terpasang. Build lokal memakai `DOCKER_CONFIG` sementara; konfigurasi user tidak diubah.
+- **Verifikasi (smoke lokal, Caddy di port 18080/18443):** `deploy.sh staging` sehat ±10 detik; lewat HTTPS Caddy: `/api/sehat` ok, beranda 200, HSTS, `noindex` staging, HTTP → HTTPS 308; 10 migrasi tercatat; app berjalan sebagai user `app`; akun pertama + unggah media 200; setelah `down` (Caddy 502) lalu deploy ulang, media tetap ada.

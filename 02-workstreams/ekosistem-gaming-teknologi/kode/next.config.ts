@@ -9,6 +9,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Image Docker memakai server standalone (deploy/RUNBOOK.md). `next start` tetap jalan untuk E2E.
+  output: 'standalone',
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: HEADER_KEAMANAN }]

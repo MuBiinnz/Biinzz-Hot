@@ -37,7 +37,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 | `npm run generate:types`                               | Regenerasi `src/payload-types.ts`                                                                                                                                                                                                     |
 | `npm run generate:importmap`                           | Regenerasi import map admin                                                                                                                                                                                                           |
 
-## Catatan teknis
+## Deploy (QA-01)
+
+- Image produksi: `Dockerfile` (Next.js standalone, Node 24, user non-root, health check `/api/sehat`). Tidak ada rahasia atau domain di image; semuanya dari env saat runtime.
+- `deploy/`: compose per lingkungan (app + PostgreSQL), Caddy (HTTPS otomatis, satu-satunya yang membuka 80/443), `deploy.sh <staging|production> <tag>` (satu perintah, menunggu sehat), `dc.sh` (compose per lingkungan), contoh env, dan [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
+- CI `image-web.yml`: build + smoke (container + PostgreSQL, migrasi saat start, `/api/sehat`) di setiap PR; push ke `ghcr.io/mubiinnz/biinzzhot-web` (tag sha + `main`) saat merge ke main.
+- Media: `MEDIA_DIR` (container: volume `/app/media`; lokal: `kode/media`).
 
 - **GraphQL Payload dimatikan** (TDD §7.3, A7).
 - `.npmrc` memakai `legacy-peer-deps=true` bawaan template Payload. Alasannya, peer range React/Next di paket Payload belum selalu sinkron.
