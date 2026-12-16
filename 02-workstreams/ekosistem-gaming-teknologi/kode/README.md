@@ -101,6 +101,12 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - `statusEfektif`: kampanye terjadwal dihitung tayang/selesai menurut jam; job `rapikanStatusKampanye` (antrean `jadwal`, tiap 5 menit) merapikan status tersimpan;
   - panel status di sidebar kampanye (`PanelKampanye`): hanya tombol yang sah untuk status dan jam sekarang; alasan/override diminta di panel;
   - audit `kampanye.pembayaran` setiap kali daftar pembayaran berubah (jumlah saja, tanpa nomor referensi).
+- **Iklan tayang (ADS-03):**
+  - `isCreativeEligible` (`src/domain/iklan/eligibilitas.ts`, TDD §6.3): kill switch, slot aktif, slot dipilih kampanye, kampanye `scheduled`/`active`, `startAt ≤ now < endAt`, creative disetujui, format cocok, media ada. Lebih dari satu kandidat: acak berbobot `weight`;
+  - kandidat per slot di-cache bertag `konten` (`src/lib/iklan/tayang.ts`), tetapi periode disaring saat render, jadi cache tidak menayangkan iklan yang sudah lewat. Hanya data publik yang keluar (tanpa harga, pembayaran, atau pengiklan). Galat = tanpa iklan;
+  - `SlotIklan`/`KotakIklan` (`src/components/iklan/SlotIklan.tsx`): tanpa iklan tidak merender apa pun; dengan iklan, label sponsor tampil dan kotak memakai rasio slot (tanpa layout shift). Tautan `rel="sponsored noopener noreferrer"`;
+  - penempatan: `beranda-atas` (di bawah hero), `artikel-tengah` (setelah isi), `artikel-sidebar` (desktop: artikel menjadi kolom kiri hanya bila iklan samping tayang; mobile: setelah isi);
+  - perubahan kampanye, creative, dan slot merevalidasi cache publik.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);

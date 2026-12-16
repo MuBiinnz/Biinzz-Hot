@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { kelolaIklan } from '@/access/iklan'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 import { FORMAT_IKLAN, LABEL_FORMAT, STATUS_PERSETUJUAN } from '@/domain/iklan/konstanta'
 
 const urlHttps = (v: unknown) => {
@@ -21,6 +22,8 @@ export const AdCreatives: CollectionConfig = {
     defaultColumns: ['name', 'campaign', 'format', 'approvalStatus', 'weight'],
   },
   access: { read: kelolaIklan, create: kelolaIklan, update: kelolaIklan, delete: kelolaIklan },
+  // Slot iklan publik membaca koleksi ini lewat cache bertag `konten`.
+  hooks: { afterChange: [hookRevalidasiUbah], afterDelete: [hookRevalidasiHapus] },
   fields: [
     {
       name: 'campaign',

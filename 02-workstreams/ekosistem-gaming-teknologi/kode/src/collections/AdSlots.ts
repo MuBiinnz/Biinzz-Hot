@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { kelolaIklan } from '@/access/iklan'
+import { hookRevalidasiHapus, hookRevalidasiUbah } from '@/lib/revalidasi'
 import { FORMAT_IKLAN, KUNCI_SLOT, LABEL_FORMAT } from '@/domain/iklan/konstanta'
 
 const ukuran = (v: unknown) =>
@@ -21,6 +22,8 @@ export const AdSlots: CollectionConfig = {
     defaultColumns: ['key', 'placement', 'format', 'enabled'],
   },
   access: { read: kelolaIklan, create: () => false, update: kelolaIklan, delete: () => false },
+  // Slot iklan publik membaca koleksi ini lewat cache bertag `konten`.
+  hooks: { afterChange: [hookRevalidasiUbah], afterDelete: [hookRevalidasiHapus] },
   fields: [
     {
       name: 'key',

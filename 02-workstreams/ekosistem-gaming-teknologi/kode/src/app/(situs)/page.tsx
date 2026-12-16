@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { KartuArtikel } from '@/components/berita/KartuArtikel'
+import { SlotIklan } from '@/components/iklan/SlotIklan'
 import { KartuLayanan } from '@/components/perusahaan/KartuLayanan'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Tombol } from '@/components/ui/Tombol'
@@ -73,6 +74,8 @@ export default async function BerandaPage() {
           </Tombol>
         </div>
       </section>
+
+      <SlotIklan kunci="beranda-atas" className="mb-12" />
 
       <section aria-labelledby="judul-berita" className="border-t border-garis py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
