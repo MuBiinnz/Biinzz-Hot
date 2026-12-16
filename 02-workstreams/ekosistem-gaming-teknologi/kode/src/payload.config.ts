@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { AdCreatives } from './collections/AdCreatives'
+import { AdEvents } from './collections/AdEvents'
 import { AdSlots } from './collections/AdSlots'
 import { Advertisers } from './collections/Advertisers'
 import { Articles } from './collections/Articles'
@@ -57,6 +58,7 @@ export default buildConfig({
     Campaigns,
     AdCreatives,
     AdSlots,
+    AdEvents,
     AuditLogs,
     Notifications,
   ],

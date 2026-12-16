@@ -81,6 +81,7 @@ export interface Config {
     campaigns: Campaign;
     'ad-creatives': AdCreative;
     'ad-slots': AdSlot;
+    'ad-events': AdEvent;
     'audit-logs': AuditLog;
     notifications: Notification;
     'payload-kv': PayloadKv;
@@ -105,6 +106,7 @@ export interface Config {
     campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
     'ad-creatives': AdCreativesSelect<false> | AdCreativesSelect<true>;
     'ad-slots': AdSlotsSelect<false> | AdSlotsSelect<true>;
+    'ad-events': AdEventsSelect<false> | AdEventsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -594,6 +596,23 @@ export interface AdCreative {
   createdAt: string;
 }
 /**
+ * Impresi dan klik yang lolos filter. Tidak bisa diubah atau dihapus.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-events".
+ */
+export interface AdEvent {
+  id: number;
+  creative: number | AdCreative;
+  campaign: number | Campaign;
+  slot: number | AdSlot;
+  type: 'impression' | 'click';
+  occurredAt: string;
+  dedupeKey: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Catatan tindakan penting. Tidak bisa diubah atau dihapus.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -819,6 +838,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ad-slots';
         value: number | AdSlot;
+      } | null)
+    | ({
+        relationTo: 'ad-events';
+        value: number | AdEvent;
       } | null)
     | ({
         relationTo: 'audit-logs';
@@ -1171,6 +1194,20 @@ export interface AdSlotsSelect<T extends boolean = true> {
   width?: T;
   height?: T;
   enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-events_select".
+ */
+export interface AdEventsSelect<T extends boolean = true> {
+  creative?: T;
+  campaign?: T;
+  slot?: T;
+  type?: T;
+  occurredAt?: T;
+  dedupeKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }

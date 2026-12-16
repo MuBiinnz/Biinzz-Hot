@@ -71,3 +71,15 @@ export const hookKampanyeAuditBayar: CollectionAfterChangeHook = async ({
   })
   return doc
 }
+
+/** Creative yang sudah punya event tidak bisa dihapus: laporan kampanye harus tetap utuh. */
+export const hookCreativeSebelumHapus: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const { totalDocs } = await req.payload.count({
+    collection: 'ad-events',
+    where: { creative: { equals: id } },
+    overrideAccess: true,
+    req,
+  })
+  if (totalDocs > 0)
+    throw tolakHapus('Creative ini sudah tayang dan tercatat di laporan. Ubah persetujuannya saja.')
+}
