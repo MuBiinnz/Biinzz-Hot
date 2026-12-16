@@ -1,3 +1,4 @@
 .riwayat-*
 .env.*
 !env.*.example
+backup-lokal/
