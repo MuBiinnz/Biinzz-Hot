@@ -137,7 +137,7 @@ test.describe('pencatatan impresi & klik', () => {
     request,
   }, info) => {
     test.skip(!token, 'DB bukan DB uji kosong: data E2E tidak bisa disiapkan.')
-    test.setTimeout(90_000)
+    test.setTimeout(120_000)
     const headers = { Authorization: `JWT ${token}` }
     const nama = `Event E2E ${info.project.name} ${Date.now()}`
     const id = await kampanyeTayang(request, nama)
@@ -192,6 +192,26 @@ test.describe('pencatatan impresi & klik', () => {
       expect(palsu.status()).toBe(302)
       expect(new URL(palsu.headers().location).pathname).toBe('/')
       expect((await request.post('/api/iklan/event', { data: 'bukan json' })).status()).toBe(204)
+
+      // ADS-05: laporan kampanye memuat angka yang sama, lewat API dan di halaman admin.
+      const laporan = await request.get(`/api/campaigns/${id}/report`, { headers })
+      expect(laporan.ok()).toBe(true)
+      expect((await laporan.json()).laporan.total).toEqual({ impresi: 1, klik: 1, ctr: 1 })
+      await page.request.post('/api/users/login', {
+        data: {
+          email: 'e2e@biinzzhot.test',
+          password: process.env.E2E_PASSWORD ?? 'sandi-e2e-db-sekali-pakai',
+        },
+      })
+      await page.goto(`/admin/collections/campaigns/${id}`)
+      const panel = page.locator('.laporan-kampanye')
+      await expect(panel.getByRole('heading', { name: 'Laporan kampanye' })).toBeVisible({
+        timeout: 15_000,
+      })
+      await expect(panel.locator('dl')).toContainText('100,00%')
+      await expect(panel.getByRole('table', { name: 'Per creative' })).toContainText(
+        `Creative ${nama}`,
+      )
     } finally {
       await setelIklan(request, false)
       await batalkan(request, id)

@@ -10,6 +10,7 @@ import {
   cekPeriode,
 } from '@/domain/iklan/konstanta'
 import { hookKampanyeAuditBayar, hookKampanyeSebelumHapus } from '@/lib/iklan/hook-iklan'
+import { endpointLaporanKampanye } from '@/lib/iklan/laporan'
 import { endpointTransisiKampanye } from '@/lib/iklan/transisi-kampanye'
 
 /** Field yang hanya berubah lewat endpoint transisi kampanye (TDD §5.3). */
@@ -39,7 +40,7 @@ export const Campaigns: CollectionConfig = {
   },
   defaultSort: '-startAt',
   indexes: [{ fields: ['status', 'startAt', 'endAt'] }],
-  endpoints: [endpointTransisiKampanye],
+  endpoints: [endpointTransisiKampanye, endpointLaporanKampanye],
   access: { read: kelolaIklan, create: kelolaIklan, update: kelolaIklan, delete: kelolaIklan },
   hooks: {
     beforeChange: [
@@ -156,6 +157,11 @@ export const Campaigns: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'laporanKampanye',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/LaporanKampanye#LaporanKampanye' } },
     },
     {
       name: 'status',

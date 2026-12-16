@@ -448,3 +448,21 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - 505 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
   - E2E: impresi tercatat sekali (tidak bertambah setelah muat ulang), klik → 302 ke URL tujuan dan tercatat, POST bot tidak dihitung, token palsu → `/`, body rusak → 204 ✓ desktop + mobile.
   - suite E2E penuh 96 lulus tanpa flaky.
+
+### ADS-05 laporan kampanye
+- **Dikerjakan:** endpoint `GET /api/campaigns/:id/report`, fungsi domain rentang WIB dan agregasi, panel laporan di halaman edit kampanye.
+- **Keputusan:**
+  - rentang bawaan = periode kampanye sampai hari ini; hari terakhir dihitung dari `endAt − 1 ms`, sehingga kampanye yang berakhir 00.00 WIB tidak menambah satu hari kosong;
+  - rentang maksimum 366 hari agar tabel per hari dan query tetap kecil;
+  - agregasi di DB (`group by` creative, slot, tanggal WIB, jenis), penyusunan laporan di fungsi murni;
+  - creative kampanye yang belum punya event tetap tampil dengan angka nol; slot di luar pilihan kampanye hanya tampil bila punya event;
+  - tidak ada ekspor CSV (tidak diminta backlog).
+- **Temuan:**
+  - lint `react-hooks/set-state-in-effect` menolak fungsi muat yang mengubah state dari effect. Pengambilan data dipisah ke fungsi murni yang mengembalikan hasil, dan state hanya diisi setelah respons tiba (pola yang sama dengan riwayat status EDT-08);
+  - cek visual: judul panel dan catatan tampil tipis karena gaya bawaan admin, dan tombol "Tampilkan" lebih pendek dari kolom tanggal. Keduanya dirapikan.
+- **Verifikasi:**
+  - 15 test unit laporan (pergantian hari 17.00 UTC, tanggal tidak sah, rentang bawaan/maksimum, agregasi, hari kosong, klik tanpa impresi), 7 integrasi (akses per peran, 404/400, batas hari WIB, per creative/slot/hari, rentang khusus, kampanye kosong) ✓;
+  - 527 test unit + integrasi ✓, typecheck dan lint ✓, build ✓;
+  - E2E: setelah impresi dan klik tercatat, laporan API berisi 1 impresi, 1 klik, CTR 1, dan panel admin menampilkan "100,00%" serta creative-nya ✓ desktop + mobile;
+  - cek visual panel laporan desktop terang dan mobile gelap ✓.
+  - suite E2E penuh 96 lulus tanpa flaky.

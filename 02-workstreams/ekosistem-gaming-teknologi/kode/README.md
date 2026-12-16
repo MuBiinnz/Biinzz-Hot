@@ -115,6 +115,11 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - dedupe: kunci `jenis + creative + hash pengunjung + jendela 30 menit` unik di DB (`insert … on conflict do nothing`), aman untuk permintaan bersamaan;
   - privasi: IP dan user-agent hanya dipakai untuk hash harian bergaram (garam berganti tiap hari UTC); tabel `ad_events` tidak menyimpan IP, user-agent, atau hash pengunjung mentah;
   - koleksi `ad-events` hanya bisa dibaca admin/`canManageAds`, tidak bisa dibuat/diubah/dihapus dari admin. Creative yang sudah punya event tidak bisa dihapus (409), cukup ubah persetujuannya.
+- **Laporan kampanye (ADS-05):**
+  - `GET /api/campaigns/:id/report?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` (admin+ atau editor dengan `canManageAds`; 401/403/404/400). Tanpa tanggal: periode kampanye sampai hari ini; rentang maksimum 366 hari;
+  - isi: total, per creative (termasuk yang belum tayang), per slot, dan per hari. Hari dihitung dalam WIB (`occurred_at at time zone 'Asia/Jakarta'`);
+  - CTR = klik ÷ impresi, 0 bila impresi 0 dan tampil "—" di UI (`src/domain/iklan/laporan.ts`, `metrik.ts`);
+  - tampil di halaman edit kampanye (`LaporanKampanye`) dengan pilihan rentang tanggal dan catatan cara angka dihitung, termasuk keterbatasan adblock dan beacon gagal.
 - **Detail artikel & penulis (PUB-03):**
   - `/berita/[slug]` (draft, jadwal belum tiba, atau slug salah menghasilkan 404) dan `/penulis/[slug]`;
   - halaman penulis hanya ada bila penulis punya artikel publik, dan hanya menampilkan nama, bio, dan avatar (tanpa email atau peran);
