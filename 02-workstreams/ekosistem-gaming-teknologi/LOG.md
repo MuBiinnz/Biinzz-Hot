@@ -551,3 +551,11 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
   - E2E build production: 108 lulus tanpa retry (baru: `keamanan.e2e.ts` 5 test × 2 project: header CSP, nol pelanggaran CSP di 5 halaman, audit login gagal, blokir per IP 10× → 429 dan IP lain 200, CSRF Origin asing → tanpa user);
   - visual (server production, DB sementara): detail Log audit menampilkan editor JSON Monaco tanpa pelanggaran CSP, meta tanpa email/IP mentah; form login admin menampilkan "Terlalu banyak percobaan dari jaringan Anda. Coba lagi dalam 15 menit." saat IP diblokir; cookie sesi `HttpOnly`, `Secure`, `SameSite=Lax`.
   - RUNBOOK §3 ditambah gejala keamanan (origin CSRF, IP terblokir, CDN editor).
+
+### QA-04 a11y & performa (sebagian)
+- **Dikerjakan:** skrip Playwright (Chromium yang sudah ada, tanpa dependensi baru) pada build production + DB sementara hasil `seed:dev` (bukan DB dev asli): emulasi Pixel 7, 4G lambat, CPU 4×; 9 halaman × tema terang/gelap; cek lang/title/h1/main, urutan heading, alt, label, nama link/tombol, skip link, LCP, CLS; Tab melewati semua kontrol di 4 halaman × 2 tema × desktop/mobile. Laporan: `hasil/2026-12-16-qa-04-a11y-performa.md`.
+- **Temuan & perbaikan:** situs tanpa ikon → `/favicon.ico` 404 di setiap halaman (error konsol). Ditambah `src/app/(situs)/icon.svg` sementara (huruf B warna aksen, mengikuti wordmark sementara; diganti logo resmi di QA-05). Test baru di `smoke.e2e`: beranda tanpa error konsol, ikon 200.
+- **Hasil:** a11y 0 masalah; fokus terlihat di semua kontrol; LCP halaman konten 0,8–1,1 dtk (cache hangat), CLS 0. Kunjungan pertama setelah build 3,5–5,7 dtk (render ISR); 404 dirender per request (2–3,7 dtk), dicatat.
+- **Belum:** skor Lighthouse. `npx -y lighthouse` ditahan oleh pengaman sesi karena mengunduh paket baru; menunggu izin pemilik.
+- **Catatan lingkungan:** server lokal sempat macet di prompt migrasi Payload karena `seed:dev` mem-push skema ke DB sementara; penanda push (batch -1) dihapus dari DB sementara itu saja.
+- **Verifikasi:** eslint, prettier ✓; E2E smoke + tata-letak 24 lulus; cek visual ikon dan cincin fokus (kontak, gelap).

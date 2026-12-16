@@ -38,6 +38,7 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-16: QA-04 sebagian: a11y dan LCP/CLS lulus; skor Lighthouse menunggu izin (alat diunduh lewat npx).
 - 2026-12-16: QA-03 security pass PASS (0 critical/high): CSP enforce, CSRF origin, batas login per IP, audit login gagal.
 - 2026-12-16: W4 dicek ulang menyeluruh (celah audit TDD §8 ditutup di #51); W5 disetujui user ("jikalau sudah lanjut ke W5"); T7 dimulai.
 - 2026-12-16: T6/W4 selesai (ADS-01 s.d. ADS-06, PR #44–#49, Delivery Gate PASS); W5 menunggu persetujuan.
