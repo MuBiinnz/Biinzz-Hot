@@ -580,3 +580,9 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Hasil:** ✅ PASS bagian engineering (QA-01–04, QA-07). QA-05 dan QA-06 menunggu pemilik, jadi T7 belum ✅.
 - **Bukti tambahan:** CI "Image web" di main kini hijau termasuk push ke GHCR (run commit 6fa0f6a), sebelumnya gagal di langkah push karena akses paket.
 
+### QA-05 draf halaman legal
+- **Perintah user:** "bantu siapkan teks halaman legal untuk QA-05".
+- **Dikerjakan:** draf teks 5 halaman (`tentang`, `kebijakan-privasi`, `syarat`, `kebijakan-editorial`, `kebijakan-iklan`) beserta judul dan SEO-nya, dalam `hasil/2026-12-17-qa-05-draf-halaman-legal.md`. Isinya disusun dari perilaku sistem yang sebenarnya: data form lead, hash IP, hash pengunjung harian untuk iklan, tanpa analitik dan tanpa cookie iklan, Turnstile, akun lewat undangan, log audit, backup 14+8, retensi A6. Klaim teknis dicek ulang ke kode (definisi impresi ≥ 50% terlihat selama 1 dtk, dedupe 30 menit, label "Iklan").
+- **Celah yang ditemukan:** retensi lead 24 bulan dan event iklan 13 bulan (keputusan A6) tertulis di kebijakan, tetapi belum ada job penghapus otomatis. Retensi akun/log audit juga belum ada. Dicatat di draf untuk diputuskan pemilik.
+- **Status:** menunggu pemilik: isi penanda `[...]` (pengelola, alamat, email, lokasi server, penyedia email, tanggal), pilih opsi (lisensi kontributor, penggunaan AI, iklan politik), tinjau hukum, lalu terbitkan di admin.
+

@@ -38,6 +38,7 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-17: QA-05 draf teks 5 halaman legal disiapkan; menunggu data dan tinjauan pemilik.
 - 2026-12-17: Delivery Gate W5 ditulis: PASS bagian engineering (QA-01–04, QA-07); T7 tetap berjalan sampai QA-05/QA-06 dikerjakan pemilik.
 - 2026-12-17: QA-04 ditutup (dicatat dengan alasan, #55/#56); QA-07 alert error ke webhook + panduan uptime selesai di kode.
 - 2026-12-16: QA-04 sebagian: a11y dan LCP/CLS lulus; skor Lighthouse menunggu izin (alat diunduh lewat npx).
