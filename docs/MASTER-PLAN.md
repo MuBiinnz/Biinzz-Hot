@@ -38,6 +38,7 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-17: QA-04 ditutup (dicatat dengan alasan, #55/#56); QA-07 alert error ke webhook + panduan uptime selesai di kode.
 - 2026-12-16: QA-04 sebagian: a11y dan LCP/CLS lulus; skor Lighthouse menunggu izin (alat diunduh lewat npx).
 - 2026-12-16: QA-04 Lighthouse lokal: a11y 100, SEO/BP lulus di halaman terindeks, performa 93–99 kecuali beranda 59 (ukur ulang di staging); pelanggaran CSP eval di /kontak diperbaiki.
 - 2026-12-16: QA-03 security pass PASS (0 critical/high): CSP enforce, CSRF origin, batas login per IP, audit login gagal.

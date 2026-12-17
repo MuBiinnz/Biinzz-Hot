@@ -82,6 +82,9 @@ Gejala keamanan yang wajar (QA-03):
   sendiri yang terblokir. Riwayatnya ada di admin → Log audit, aksi `users.login_gagal`.
 - **Editor JSON kosong di admin**: CSP `/admin` mengizinkan `cdn.jsdelivr.net` untuk editor Monaco.
   Bila jaringan memblokir CDN itu, field JSON tampil kosong; field lain tidak terpengaruh.
+- **Situs tampil kosong setelah deploy, health check hijau**: cek nama DB di `DATABASE_URL`.
+  Adapter Payload membuat database baru otomatis bila namanya belum ada, jadi salah ketik nama
+  DB tidak membuat app gagal start, melainkan jalan di DB kosong.
 
 ## 4. Rollback
 
@@ -168,3 +171,36 @@ dan durasinya di LOG workstream. Drill dengan R2 sungguhan: isi `.env.backup` la
 `./backup/backup.sh staging` dan `./backup/restore.sh staging <nama-dasar>`.
 
 Hasil drill pertama (2026-12-16, lokal, mode folder): **lulus**, restore 17 detik.
+
+## 8. Monitoring & alert (QA-07)
+
+Dua lapis, keduanya gratis dan tanpa agen tambahan di server.
+
+### 8.1 Alert error dari aplikasi
+
+Setiap log level error (health check gagal, job gagal, error render/route yang tidak
+tertangani) dikirim ke webhook chat bila `ALERT_WEBHOOK_URL` diisi di `.env.<lingkungan>`.
+
+1. Buat webhook kanal: Discord (Pengaturan kanal → Integrasi → Webhook), Slack (Incoming
+   Webhooks), Mattermost, atau Google Chat. Semua menerima format yang sama.
+2. Isi `ALERT_WEBHOOK_URL=https://...` lalu deploy ulang (`./deploy.sh <lingkungan> <tag>`).
+3. Uji: `./dc.sh <lingkungan> stop db`, buka `https://<domain>/api/sehat` (503), alert
+   "health check gagal" masuk dalam beberapa detik. Lalu `./dc.sh <lingkungan> start db`.
+   Lakukan di staging, bukan production.
+
+Perilaku:
+
+- Isi alert diambil dari log yang sudah disensor (password, token, email, cookie tidak ikut).
+  Query string dibuang dari path.
+- Error yang sama dikirim paling banyak sekali per 5 menit, total maksimal 20 alert per jam.
+  Alert berikutnya mencatat jumlah yang ditahan. Detail lengkap tetap ada di `logs app`.
+- Webhook mati atau ditolak tidak mengganggu situs; hanya tercatat di stderr.
+
+### 8.2 Uptime dari luar
+
+Alert aplikasi tidak bisa memberi tahu bila server atau VPS mati total. Pasang pemantau dari
+luar (mis. UptimeRobot, Better Stack, atau Uptime Kuma di mesin lain) ke:
+
+- `https://<domain>/api/sehat`, interval 1–5 menit, gagal bila status bukan 200.
+  Endpoint ini mengecek DB, jadi DB mati juga terdeteksi.
+- Kirim notifikasinya ke kanal yang sama dengan `ALERT_WEBHOOK_URL`.

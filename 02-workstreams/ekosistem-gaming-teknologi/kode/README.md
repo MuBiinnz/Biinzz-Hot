@@ -53,6 +53,8 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
 - **Logging:** `src/lib/logger.ts` menulis JSON satu baris dan menyensor key sensitif (password, token, secret, cookie, authorization, email, apiKey). Log Payload (pino) juga disensor. Level diatur lewat `LOG_LEVEL`.
 - **Request ID:** `src/proxy.ts` (Next 16 _proxy_, pengganti middleware) memberi header `x-request-id` di setiap request dan response. ID dari luar hanya dipakai kalau formatnya aman.
 - **Health check:** `GET /api/sehat` → `{ok, db}`, atau 503 tanpa detail bila DB bermasalah.
+- **Alert error (QA-07):** setiap `logger.error` dan error request yang tidak tertangani (`src/instrumentation.ts`, `onRequestError`) dikirim ke `ALERT_WEBHOOK_URL` (opsional; Slack/Discord/Mattermost/Google Chat) lewat `src/lib/alert.ts`. Isi tersensor, path tanpa query, maksimal sekali per 5 menit per error dan 20 per jam. Uptime dipantau dari luar ke `/api/sehat` (RUNBOOK §8).
+- **Catatan `NEXT_PUBLIC_*` di server:** jangan tulis `process.env.NEXT_PUBLIC_X` langsung, karena nilainya diganti saat build (image Docker di-build tanpa nilai situs). Pakai `getEnv()` atau teruskan `process.env` utuh ke fungsi.
 - **404 situs** memakai catch-all `(situs)/[...tidakAda]`, karena aplikasi punya dua root layout.
 - **Peran & akses:**
   - fungsi akses ada di `src/access/peran.ts`, aturan akun di `src/domain/pengguna/aturan.ts`;
