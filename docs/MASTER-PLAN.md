@@ -34,10 +34,11 @@ Fase Growth (W6) berada di luar PASS awal.
 
 ## Tahap berikutnya
 
-- T7/W5 Quality & launch berjalan (disetujui user 2026-12-16). Status per task: `02-workstreams/ekosistem-gaming-teknologi/README.md`. QA-05 (isi legal, merek/domain) dan QA-06 (acceptance, rilis) butuh pemilik.
+- T7/W5 Quality & launch: bagian engineering selesai (Delivery Gate W5 PASS engineering, 2026-12-17: `02-workstreams/ekosistem-gaming-teknologi/hasil/2026-12-17-w5-delivery-gate.md`). T7 menunggu pemilik: QA-05 (isi legal, merek/domain) dan QA-06 (acceptance, rilis production). Daftar langkah pemilik ada di dokumen gate.
 
 ## Riwayat perubahan master plan
 
+- 2026-12-17: Delivery Gate W5 ditulis: PASS bagian engineering (QA-01–04, QA-07); T7 tetap berjalan sampai QA-05/QA-06 dikerjakan pemilik.
 - 2026-12-17: QA-04 ditutup (dicatat dengan alasan, #55/#56); QA-07 alert error ke webhook + panduan uptime selesai di kode.
 - 2026-12-16: QA-04 sebagian: a11y dan LCP/CLS lulus; skor Lighthouse menunggu izin (alat diunduh lewat npx).
 - 2026-12-16: QA-04 Lighthouse lokal: a11y 100, SEO/BP lulus di halaman terindeks, performa 93–99 kecuali beranda 59 (ukur ulang di staging); pelanggaran CSP eval di /kontak diperbaiki.

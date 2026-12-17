@@ -575,3 +575,8 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Verifikasi:** unit 13 test baru; vitest 554; E2E production 110 (1 flaky `kampanye.e2e` lulus saat retry, 8/8 saat diulang tanpa retry); uji nyata: 3× health 503 → 1 alert; 500 di `/cari?q=<email>` → alert tanpa query.
 - **QA-04 ditutup:** kriteria backlog "target tercapai atau dicatat dengan alasan"; beranda 59 (run lokal) dicatat dengan alasan dan diukur ulang di staging.
 
+### Delivery Gate W5
+- **Dikerjakan:** gate W5 dipetakan ke acceptance criteria backlog QA-01–QA-07 dan release checklist dokumen induk §6. Laporan: `hasil/2026-12-17-w5-delivery-gate.md`.
+- **Hasil:** ✅ PASS bagian engineering (QA-01–04, QA-07). QA-05 dan QA-06 menunggu pemilik, jadi T7 belum ✅.
+- **Bukti tambahan:** CI "Image web" di main kini hijau termasuk push ke GHCR (run commit 6fa0f6a), sebelumnya gagal di langkah push karena akses paket.
+
