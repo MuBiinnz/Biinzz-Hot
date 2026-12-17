@@ -108,3 +108,28 @@ describe('parseEnv: AD_TOKEN_SECRET', () => {
     }
   })
 })
+
+describe('parseEnv: ALERT_WEBHOOK_URL', () => {
+  const dasar = { ...valid }
+
+  it('opsional; https diterima; http hanya untuk localhost', () => {
+    expect(parseEnv(dasar).ALERT_WEBHOOK_URL).toBeUndefined()
+    expect(parseEnv({ ...dasar, ALERT_WEBHOOK_URL: '' }).ALERT_WEBHOOK_URL).toBeUndefined()
+    expect(
+      parseEnv({ ...dasar, ALERT_WEBHOOK_URL: 'https://hooks.slack.com/services/x' })
+        .ALERT_WEBHOOK_URL,
+    ).toBe('https://hooks.slack.com/services/x')
+    expect(
+      parseEnv({ ...dasar, ALERT_WEBHOOK_URL: 'http://127.0.0.1:9999/hook' }).ALERT_WEBHOOK_URL,
+    ).toBe('http://127.0.0.1:9999/hook')
+  })
+
+  it('http ke host lain dan nilai bukan URL ditolak', () => {
+    expect(() => parseEnv({ ...dasar, ALERT_WEBHOOK_URL: 'http://hooks.example/x' })).toThrow(
+      /ALERT_WEBHOOK_URL: harus https/,
+    )
+    expect(() => parseEnv({ ...dasar, ALERT_WEBHOOK_URL: 'bukan-url' })).toThrow(
+      /ALERT_WEBHOOK_URL/,
+    )
+  })
+})

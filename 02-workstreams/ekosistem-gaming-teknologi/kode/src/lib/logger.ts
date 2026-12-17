@@ -3,6 +3,8 @@
  * Key sensitif disensor otomatis agar password, token, dan data pribadi tidak masuk log.
  */
 
+import { kirimAlert } from './alert'
+
 export type Level = 'debug' | 'info' | 'warn' | 'error'
 type Konteks = Record<string, unknown>
 
@@ -51,6 +53,8 @@ interface OpsiLogger {
   level?: Level
   base?: Konteks
   write?: (baris: string, level: Level) => void
+  /** Dipanggil untuk setiap entri level error, dengan konteks yang sudah disensor. */
+  saatError?: (msg: string, entri: Konteks) => void
 }
 
 const tulisDefault = (baris: string, level: Level) => {
@@ -62,11 +66,13 @@ export function createLogger({
   level = 'info',
   base = {},
   write = tulisDefault,
+  saatError,
 }: OpsiLogger = {}): Logger {
   const catat = (lv: Level, msg: string, ctx?: Konteks) => {
     if (URUTAN[lv] < URUTAN[level]) return
     const entri = redact({ ...base, ...ctx }) as Konteks
     write(JSON.stringify({ level: lv, time: new Date().toISOString(), msg, ...entri }), lv)
+    if (lv === 'error') saatError?.(msg, entri)
   }
 
   return {
@@ -74,10 +80,13 @@ export function createLogger({
     info: (m, c) => catat('info', m, c),
     warn: (m, c) => catat('warn', m, c),
     error: (m, c) => catat('error', m, c),
-    child: (ctx) => createLogger({ level, base: { ...base, ...ctx }, write }),
+    child: (ctx) => createLogger({ level, base: { ...base, ...ctx }, write, saatError }),
   }
 }
 
 const levelEnv = process.env.LOG_LEVEL as Level | undefined
 
-export const logger = createLogger({ level: levelEnv && levelEnv in URUTAN ? levelEnv : 'info' })
+export const logger = createLogger({
+  level: levelEnv && levelEnv in URUTAN ? levelEnv : 'info',
+  saatError: (msg, entri) => void kirimAlert(msg, entri),
+})

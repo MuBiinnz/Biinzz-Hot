@@ -69,3 +69,21 @@ describe('createLogger', () => {
     expect(JSON.parse(baris[0])).toMatchObject({ modul: 'iklan', msg: 'event' })
   })
 })
+
+describe('createLogger: saatError', () => {
+  it('dipanggil hanya untuk level error, dengan konteks tersensor, termasuk dari child', () => {
+    const dipanggil: [string, Record<string, unknown>][] = []
+    const log = createLogger({
+      write: () => {},
+      saatError: (msg, entri) => dipanggil.push([msg, entri]),
+    })
+    log.info('info')
+    log.warn('warn')
+    log.error('gagal', { token: 'rahasia', path: '/x' })
+    log.child({ modul: 'job' }).error('job gagal')
+    expect(dipanggil).toEqual([
+      ['gagal', { token: '[REDACTED]', path: '/x' }],
+      ['job gagal', { modul: 'job' }],
+    ])
+  })
+})

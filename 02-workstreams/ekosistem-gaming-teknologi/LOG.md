@@ -565,3 +565,13 @@ Format entri: lihat `docs/aturan/02-dokumentasi.md`.
 - **Hasil:** a11y 100 di semua halaman; best practices 100 kecuali `/kontak` 96 (diperbaiki) dan `/tentang` 96 (404, belum terbit); SEO 100 kecuali `/cari` (sengaja noindex) dan `/tentang` (404); performa 93–99, kecuali beranda 59 (TBT 2.040 ms). Lighthouse memperingatkan CPU mesin uji di bawah patokan; DOM beranda kecil (168 elemen), dan ukur ulang Playwright memberi TBT beranda 121–726 ms, berayun sama seperti halaman artikel, jadi tidak ada perbaikan kode yang dibenarkan. Target beranda ≥ 90 diukur ulang di staging.
 - **Temuan & perbaikan:** `/kontak` mencatat pelanggaran CSP `script-src` eval: `FormLead` mengimpor konstanta dari `domain/lead/skema.ts` sehingga zod masuk bundle klien, dan zod 4 menguji JIT dengan `Function("")`. Konstanta dipindah ke `domain/lead/konstanta.ts` (tanpa zod), `skema.ts` mengekspor ulang. Test `keamanan.e2e` kini juga merekam event `securitypolicyviolation` (eval yang ditangkap try/catch tidak muncul di konsol, makanya lolos di QA-03).
 - **Verifikasi:** tsc, eslint, prettier, vitest lead ✓; build production ulang: `/kontak` 0 pelanggaran CSP, tidak ada `Function("")` di chunk klien; E2E penuh di DB uji kosong (lihat PR).
+
+## 2026-12-17
+
+### QA-07 error monitoring & alert uptime
+- **Dikerjakan:** alert error ke webhook chat tanpa dependensi baru: `src/lib/alert.ts` (POST `{text, content}`, pembatas 1×/5 menit per error dan 20/jam, tidak pernah melempar), opsi `saatError` di logger (konteks sudah tersensor), `src/instrumentation.ts` `onRequestError`, env `ALERT_WEBHOOK_URL` (https; http hanya localhost), RUNBOOK §8 (alert + pemantau uptime luar ke `/api/sehat`). Sentry tidak dipakai (butuh akun dan dependensi besar). Laporan: `hasil/2026-12-17-qa-07-monitoring.md`.
+- **Temuan & perbaikan saat uji:** judul alert memakai host dari waktu build, karena Next mengganti `process.env.NEXT_PUBLIC_*` langsung, juga lewat konstanta; kini `process.env` diteruskan utuh. Validasi URL env melempar `Invalid URL` mentah; ditutup dengan `abort: true`.
+- **Temuan lingkungan:** adapter postgres Payload membuat DB otomatis bila namanya belum ada (DB `biinzzhot_tidakada` sempat terbuat saat uji, lalu dihapus).
+- **Verifikasi:** unit 13 test baru; vitest 554; E2E production 110 (1 flaky `kampanye.e2e` lulus saat retry, 8/8 saat diulang tanpa retry); uji nyata: 3× health 503 → 1 alert; 500 di `/cari?q=<email>` → alert tanpa query.
+- **QA-04 ditutup:** kriteria backlog "target tercapai atau dicatat dengan alasan"; beranda 59 (run lokal) dicatat dengan alasan dan diukur ulang di staging.
+

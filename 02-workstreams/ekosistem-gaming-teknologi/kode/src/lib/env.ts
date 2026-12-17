@@ -25,6 +25,17 @@ const envSchema = z
     // verifikasi dilewati (honeypot + rate limit tetap aktif). Wajib diisi sebelum rilis (W5).
     TURNSTILE_SITE_KEY: opsional(z.string()),
     TURNSTILE_SECRET_KEY: opsional(z.string()),
+    // Webhook alert error produksi (QA-07): Slack, Discord, Mattermost, Google Chat. Opsional:
+    // kosong = tanpa alert. Wajib https, kecuali localhost untuk uji lokal.
+    ALERT_WEBHOOK_URL: opsional(
+      z.url({ error: 'harus berupa URL', abort: true }).refine((u) => {
+        const { protocol, hostname } = new URL(u)
+        return (
+          protocol === 'https:' ||
+          (protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(hostname))
+        )
+      }, 'harus https (http hanya untuk localhost)'),
+    ),
   })
   .refine((e) => !!e.TURNSTILE_SITE_KEY === !!e.TURNSTILE_SECRET_KEY, {
     message: 'TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY harus diisi berpasangan',
