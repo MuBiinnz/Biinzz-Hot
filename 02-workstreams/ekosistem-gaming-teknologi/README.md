@@ -75,7 +75,7 @@
 | QA-02 Backup harian ke R2 + restore drill | ✅ Done (drill lokal lulus; R2 butuh kunci pemilik) | #53 |
 | QA-03 Security pass | ✅ Done (0 critical/high; CSP enforce, CSRF origin, batas login per IP, audit login gagal) | #54 |
 | QA-04 A11y & performa | ✅ Done (a11y 100; LCP/CLS lulus; Lighthouse perf 93–99 kecuali beranda 59 di run lokal, dicatat dengan alasan, ukur ulang di staging) | #55, #56 |
-| QA-05 Konten & legal | Butuh pemilik | |
+| QA-05 Konten & legal | 🔄 Draf teks 5 halaman legal siap (`hasil/2026-12-17-qa-05-draf-halaman-legal.md`); pemilik isi data, tinjau, terbitkan; merek/domain dan logo menunggu pemilik | |
 | QA-06 Staging acceptance → rilis | Butuh pemilik | |
 | QA-07 Error monitoring + alert uptime (P1) | ✅ Done di kode (alert webhook dari logger + `onRequestError`); aktif setelah pemilik isi `ALERT_WEBHOOK_URL` dan pasang pemantau uptime | #57 |
 
