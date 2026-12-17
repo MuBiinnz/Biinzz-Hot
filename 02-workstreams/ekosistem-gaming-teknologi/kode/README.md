@@ -147,6 +147,7 @@ npm run dev      # http://localhost:3000 dan http://localhost:3000/admin
   - urutan proses (`src/lib/lead/proses.ts`): honeypot `situs_web` (bot diberi "berhasil" palsu) → validasi Zod → Turnstile → batas 5 kiriman/jam per IP → simpan;
   - Turnstile aktif bila `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` diisi (wajib berpasangan); verifikasi gagal-tertutup;
   - notifikasi lead baru saat ini hanya log server (`lead baru diterima`). Email menyusul setelah adapter email dipasang.
+  - konstanta lead (sumber, status, anggaran, nama honeypot) ada di `src/domain/lead/konstanta.ts` tanpa zod. Komponen klien wajib mengimpor dari sana, bukan dari `skema.ts`: zod di bundle browser memicu pelanggaran CSP eval (uji JIT `Function("")`).
 - **SEO (PUB-07):**
   - semua halaman memakai `metadataSeo()` (`src/lib/seo-situs.ts`): title unik, description, canonical, Open Graph, Twitter. Gambar OG bawaan diambil dari pengaturan situs › SEO bawaan;
   - halaman daftar ke-2 dst. memakai canonical `?halaman=n` dan judul "(halaman n)";

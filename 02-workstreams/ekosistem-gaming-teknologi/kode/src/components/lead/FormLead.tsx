@@ -7,7 +7,7 @@ import { useActionState, useEffect, useRef } from 'react'
 import { AreaTeks, Centang, Pilihan } from '@/components/ui/Bidang'
 import { Masukan } from '@/components/ui/Masukan'
 import { Tombol } from '@/components/ui/Tombol'
-import { ANGGARAN, FIELD_HONEYPOT } from '@/domain/lead/skema'
+import { ANGGARAN, FIELD_HONEYPOT } from '@/domain/lead/konstanta'
 import type { HasilForm } from '@/lib/lead/proses'
 
 interface Props {

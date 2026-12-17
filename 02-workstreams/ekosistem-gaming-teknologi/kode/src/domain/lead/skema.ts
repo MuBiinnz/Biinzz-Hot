@@ -1,21 +1,15 @@
 import { z } from 'zod'
 
-export const SUMBER_LEAD = ['kontak', 'advertise'] as const
-export type SumberLead = (typeof SUMBER_LEAD)[number]
+import { ANGGARAN, type Anggaran } from './konstanta'
 
-export const STATUS_LEAD = ['baru', 'dihubungi', 'proposal', 'menang', 'kalah', 'spam'] as const
-
-export const ANGGARAN = {
-  'di-bawah-5jt': 'Di bawah Rp5 juta',
-  '5-15jt': 'Rp5–15 juta',
-  '15-50jt': 'Rp15–50 juta',
-  'di-atas-50jt': 'Di atas Rp50 juta',
-  'belum-tahu': 'Belum tahu',
-} as const
-export type Anggaran = keyof typeof ANGGARAN
-
-/** Nama field honeypot: disembunyikan dari manusia, biasanya diisi bot. */
-export const FIELD_HONEYPOT = 'situs_web'
+export {
+  ANGGARAN,
+  type Anggaran,
+  FIELD_HONEYPOT,
+  STATUS_LEAD,
+  SUMBER_LEAD,
+  type SumberLead,
+} from './konstanta'
 
 const teksOpsional = (maks: number, pesan: string) =>
   z

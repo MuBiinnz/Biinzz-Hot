@@ -35,9 +35,19 @@ async function tanpaPelanggaranCsp(page: Page, url: string) {
   page.on('console', (m) => {
     if (/Content Security Policy/i.test(m.text())) pelanggaran.push(m.text())
   })
+  // Eval yang ditangkap try/catch (mis. uji JIT zod) tidak muncul di konsol,
+  // jadi rekam juga event `securitypolicyviolation` dari dokumen.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __csp: string[] }
+    w.__csp = []
+    document.addEventListener('securitypolicyviolation', (e) =>
+      w.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}`),
+    )
+  })
   const res = await page.goto(url)
   expect(res?.ok(), url).toBe(true)
   await page.waitForLoadState('networkidle')
+  pelanggaran.push(...(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)))
   expect(pelanggaran, url).toEqual([])
 }
 
