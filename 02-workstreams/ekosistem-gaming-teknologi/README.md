@@ -77,7 +77,9 @@
 | QA-04 A11y & performa | ✅ Done (a11y 100; LCP/CLS lulus; Lighthouse perf 93–99 kecuali beranda 59 di run lokal, dicatat dengan alasan, ukur ulang di staging) | #55, #56 |
 | QA-05 Konten & legal | Butuh pemilik | |
 | QA-06 Staging acceptance → rilis | Butuh pemilik | |
-| QA-07 Error monitoring + alert uptime (P1) | ✅ Done di kode (alert webhook dari logger + `onRequestError`); aktif setelah pemilik isi `ALERT_WEBHOOK_URL` dan pasang pemantau uptime | (PR ini) |
+| QA-07 Error monitoring + alert uptime (P1) | ✅ Done di kode (alert webhook dari logger + `onRequestError`); aktif setelah pemilik isi `ALERT_WEBHOOK_URL` dan pasang pemantau uptime | #57 |
+
+Delivery Gate W5 (2026-12-17): ✅ PASS bagian engineering; QA-05 dan QA-06 menunggu pemilik. Lihat `hasil/2026-12-17-w5-delivery-gate.md`.
 
 ## Kriteria selesai
 - Kriteria penerimaan produk (dokumen induk §1.12) terpenuhi.
